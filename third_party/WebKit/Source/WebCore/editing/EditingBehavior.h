@@ -40,7 +40,7 @@ class EditingBehavior {
   // of the editable
   // content on Mac.
   bool shouldMoveCaretToHorizontalBoundaryWhenPastTopOrBottom() const {
-    return m_type != EditingWindowsBehavior;
+    return m_type != EditingWindowsBehavior && m_type != EditingAndroidBehavior;
   }
 
   // On Windows, selections should always be considered as directional,
@@ -83,7 +83,7 @@ class EditingBehavior {
   // word.
   bool shouldAllowSpellingSuggestionsWithoutSelection() const {
 #if !PLATFORM(CHROMIUM)
-    return m_type == EditingUnixBehavior;
+    return m_type == EditingUnixBehavior || m_type == EditingAndroidBehavior;
 #else
     return false;
 #endif
@@ -92,7 +92,7 @@ class EditingBehavior {
   // On Mac and Windows, pressing backspace (when it isn't handled otherwise)
   // should navigate back.
   bool shouldNavigateBackOnBackspace() const {
-    return m_type != EditingUnixBehavior;
+    return m_type != EditingUnixBehavior && m_type != EditingAndroidBehavior;
   }
 
   // On Mac, selecting backwards by word/line from the middle of a word/line,
