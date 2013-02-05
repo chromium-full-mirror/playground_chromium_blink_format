@@ -569,14 +569,11 @@ size_t DateTimeEditElement::fieldIndexOf(
 void DateTimeEditElement::focusIfNoFocus() {
   if (focusedFieldIndex() != invalidFieldIndex)
     return;
-
-  if (DateTimeFieldElement* field = fieldAt(0))
-    field->focus();
+  focusOnNextFocusableField(0);
 }
 
 void DateTimeEditElement::focusByOwner() {
-  if (DateTimeFieldElement* field = fieldAt(0))
-    field->focus();
+  focusOnNextFocusableField(0);
 }
 
 DateTimeFieldElement* DateTimeEditElement::focusedField() const {
@@ -597,11 +594,8 @@ void DateTimeEditElement::fieldValueChanged() {
     m_editControlOwner->editControlValueChanged();
 }
 
-bool DateTimeEditElement::focusOnNextField(const DateTimeFieldElement& field) {
-  const size_t startFieldIndex = fieldIndexOf(field);
-  if (startFieldIndex == invalidFieldIndex)
-    return false;
-  for (size_t fieldIndex = startFieldIndex + 1; fieldIndex < m_fields.size();
+bool DateTimeEditElement::focusOnNextFocusableField(size_t startIndex) {
+  for (size_t fieldIndex = startIndex; fieldIndex < m_fields.size();
        ++fieldIndex) {
     if (m_fields[fieldIndex]->isFocusable()) {
       m_fields[fieldIndex]->focus();
@@ -609,6 +603,13 @@ bool DateTimeEditElement::focusOnNextField(const DateTimeFieldElement& field) {
     }
   }
   return false;
+}
+
+bool DateTimeEditElement::focusOnNextField(const DateTimeFieldElement& field) {
+  const size_t startFieldIndex = fieldIndexOf(field);
+  if (startFieldIndex == invalidFieldIndex)
+    return false;
+  return focusOnNextFocusableField(startFieldIndex + 1);
 }
 
 bool DateTimeEditElement::focusOnPreviousField(
