@@ -133,7 +133,7 @@ class Image : public RefCounted<Image> {
   virtual void destroyDecodedData(bool destroyAll = true) = 0;
   virtual unsigned decodedSize() const = 0;
 
-  SharedBuffer* data() { return m_data.get(); }
+  SharedBuffer* data() { return m_encodedImageData.get(); }
 
   // Animation begins whenever someone draws the image, so startAnimation() is
   // not normally called.
@@ -252,7 +252,7 @@ class Image : public RefCounted<Image> {
   virtual Color solidColor() const { return Color(); }
 
  private:
-  RefPtr<SharedBuffer> m_data;  // The encoded raw data for the image.
+  RefPtr<SharedBuffer> m_encodedImageData;
   ImageObserver* m_imageObserver;
 };
 }
