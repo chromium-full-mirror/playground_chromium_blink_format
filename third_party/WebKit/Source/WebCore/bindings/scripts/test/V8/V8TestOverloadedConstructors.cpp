@@ -188,7 +188,7 @@ ConfigureV8TestOverloadedConstructorsTemplate(
   defaultSignature = V8DOMConfiguration::configureTemplate(
       desc, "TestOverloadedConstructors",
       v8::Persistent<v8::FunctionTemplate>(),
-      V8TestOverloadedConstructors::internalFieldCount, 0, 0, 0, 0);
+      V8TestOverloadedConstructors::internalFieldCount, 0, 0, 0, 0, isolate);
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
   desc->SetCallHandler(V8TestOverloadedConstructors::constructorCallback);
 
@@ -255,7 +255,7 @@ v8::Handle<v8::Object> V8TestOverloadedConstructors::createWrapper(
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
 
-  installPerContextProperties(wrapper, impl.get());
+  installPerContextProperties(wrapper, impl.get(), isolate);
   v8::Persistent<v8::Object> wrapperHandle =
       V8DOMWrapper::associateObjectWithWrapper(impl, &info, wrapper, isolate);
   if (!hasDependentLifetime)

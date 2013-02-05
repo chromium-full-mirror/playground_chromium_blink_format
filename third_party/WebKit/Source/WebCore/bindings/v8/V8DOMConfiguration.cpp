@@ -37,22 +37,24 @@ void V8DOMConfiguration::batchConfigureAttributes(
     v8::Handle<v8::ObjectTemplate> instance,
     v8::Handle<v8::ObjectTemplate> prototype,
     const BatchedAttribute* attributes,
-    size_t attributeCount) {
+    size_t attributeCount,
+    v8::Isolate* isolate) {
   for (size_t i = 0; i < attributeCount; ++i)
-    configureAttribute(instance, prototype, attributes[i]);
+    configureAttribute(instance, prototype, attributes[i], isolate);
 }
 
 void V8DOMConfiguration::batchConfigureConstants(
     v8::Handle<v8::FunctionTemplate> functionDescriptor,
     v8::Handle<v8::ObjectTemplate> prototype,
     const BatchedConstant* constants,
-    size_t constantCount) {
+    size_t constantCount,
+    v8::Isolate* isolate) {
   for (size_t i = 0; i < constantCount; ++i) {
     const BatchedConstant* constant = &constants[i];
     functionDescriptor->Set(v8::String::NewSymbol(constant->name),
-                            deprecatedV8Integer(constant->value), v8::ReadOnly);
+                            v8Integer(constant->value, isolate), v8::ReadOnly);
     prototype->Set(v8::String::NewSymbol(constant->name),
-                   deprecatedV8Integer(constant->value), v8::ReadOnly);
+                   v8Integer(constant->value, isolate), v8::ReadOnly);
   }
 }
 
@@ -61,7 +63,8 @@ void V8DOMConfiguration::batchConfigureCallbacks(
     v8::Handle<v8::Signature> signature,
     v8::PropertyAttribute attributes,
     const BatchedCallback* callbacks,
-    size_t callbackCount) {
+    size_t callbackCount,
+    v8::Isolate*) {
   for (size_t i = 0; i < callbackCount; ++i)
     prototype->Set(v8::String::NewSymbol(callbacks[i].name),
                    v8::FunctionTemplate::New(callbacks[i].callback,
@@ -77,7 +80,8 @@ v8::Local<v8::Signature> V8DOMConfiguration::configureTemplate(
     const BatchedAttribute* attributes,
     size_t attributeCount,
     const BatchedCallback* callbacks,
-    size_t callbackCount) {
+    size_t callbackCount,
+    v8::Isolate* isolate) {
   functionDescriptor->SetClassName(v8::String::NewSymbol(interfaceName));
   v8::Local<v8::ObjectTemplate> instance =
       functionDescriptor->InstanceTemplate();
@@ -86,14 +90,14 @@ v8::Local<v8::Signature> V8DOMConfiguration::configureTemplate(
     functionDescriptor->Inherit(parentClass);
   if (attributeCount)
     batchConfigureAttributes(instance, functionDescriptor->PrototypeTemplate(),
-                             attributes, attributeCount);
+                             attributes, attributeCount, isolate);
   v8::Local<v8::Signature> defaultSignature =
       v8::Signature::New(functionDescriptor);
   if (callbackCount)
     batchConfigureCallbacks(functionDescriptor->PrototypeTemplate(),
                             defaultSignature,
                             static_cast<v8::PropertyAttribute>(v8::DontDelete),
-                            callbacks, callbackCount);
+                            callbacks, callbackCount, isolate);
   return defaultSignature;
 }
 

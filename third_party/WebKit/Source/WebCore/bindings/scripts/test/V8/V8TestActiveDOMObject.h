@@ -53,7 +53,8 @@ class V8TestActiveDOMObject {
                                    v8::AccessType,
                                    v8::Local<v8::Value> data);
   static void installPerContextProperties(v8::Handle<v8::Object>,
-                                          TestActiveDOMObject*) {}
+                                          TestActiveDOMObject*,
+                                          v8::Isolate*) {}
   static void installPerContextPrototypeProperties(v8::Handle<v8::Object>) {}
 
  private:

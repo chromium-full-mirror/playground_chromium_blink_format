@@ -2732,7 +2732,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       desc, "TestObject", v8::Persistent<v8::FunctionTemplate>(),
       V8TestObj::internalFieldCount, V8TestObjAttrs,
       WTF_ARRAY_LENGTH(V8TestObjAttrs), V8TestObjCallbacks,
-      WTF_ARRAY_LENGTH(V8TestObjCallbacks));
+      WTF_ARRAY_LENGTH(V8TestObjCallbacks), isolate);
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
   desc->SetCallHandler(V8TestObj::constructorCallback);
   v8::Local<v8::ObjectTemplate> instance = desc->InstanceTemplate();
@@ -2751,7 +2751,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
          static_cast<v8::AccessControl>(v8::DEFAULT),
          static_cast<v8::PropertyAttribute>(v8::None),
          0 /* on instance */};
-    V8DOMConfiguration::configureAttribute(instance, proto, attrData);
+    V8DOMConfiguration::configureAttribute(instance, proto, attrData, isolate);
   }
   if (RuntimeEnabledFeatures::featureNameEnabled()) {
     static const V8DOMConfiguration::BatchedAttribute
@@ -2764,7 +2764,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
          static_cast<v8::AccessControl>(v8::DEFAULT),
          static_cast<v8::PropertyAttribute>(v8::None),
          0 /* on instance */};
-    V8DOMConfiguration::configureAttribute(instance, proto, attrData);
+    V8DOMConfiguration::configureAttribute(instance, proto, attrData, isolate);
   }
 
   // Custom Signature 'voidMethodWithArgs'
@@ -2939,7 +2939,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       v8::FunctionTemplate::New(TestObjV8Internal::variadicNodeMethodCallback,
                                 v8Undefined(), variadicNodeMethodSignature));
   V8DOMConfiguration::batchConfigureConstants(
-      desc, proto, V8TestObjConsts, WTF_ARRAY_LENGTH(V8TestObjConsts));
+      desc, proto, V8TestObjConsts, WTF_ARRAY_LENGTH(V8TestObjConsts), isolate);
 
   // Custom toString template
   desc->Set(v8::String::NewSymbol("toString"),
@@ -2987,7 +2987,8 @@ bool V8TestObj::HasInstance(v8::Handle<v8::Value> value, v8::Isolate* isolate) {
 }
 
 void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
-                                            TestObj* impl) {
+                                            TestObj* impl,
+                                            v8::Isolate* isolate) {
   v8::Local<v8::Object> proto =
       v8::Local<v8::Object>::Cast(instance->GetPrototype());
   // When building QtWebkit with V8 this variable is unused when none of the
@@ -3004,7 +3005,7 @@ void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
          static_cast<v8::AccessControl>(v8::DEFAULT),
          static_cast<v8::PropertyAttribute>(v8::None),
          0 /* on instance */};
-    V8DOMConfiguration::configureAttribute(instance, proto, attrData);
+    V8DOMConfiguration::configureAttribute(instance, proto, attrData, isolate);
   }
   if (ContextFeatures::featureNameEnabled(impl->document())) {
     static const V8DOMConfiguration::BatchedAttribute
@@ -3017,7 +3018,7 @@ void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
          static_cast<v8::AccessControl>(v8::DEFAULT),
          static_cast<v8::PropertyAttribute>(v8::None),
          0 /* on instance */};
-    V8DOMConfiguration::configureAttribute(instance, proto, attrData);
+    V8DOMConfiguration::configureAttribute(instance, proto, attrData, isolate);
   }
 }
 
@@ -3064,7 +3065,7 @@ v8::Handle<v8::Object> V8TestObj::createWrapper(
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
 
-  installPerContextProperties(wrapper, impl.get());
+  installPerContextProperties(wrapper, impl.get(), isolate);
   v8::Persistent<v8::Object> wrapperHandle =
       V8DOMWrapper::associateObjectWithWrapper(impl, &info, wrapper, isolate);
   if (!hasDependentLifetime)

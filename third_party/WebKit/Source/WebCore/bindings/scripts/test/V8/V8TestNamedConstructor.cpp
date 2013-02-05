@@ -162,7 +162,7 @@ ConfigureV8TestNamedConstructorTemplate(
   v8::Local<v8::Signature> defaultSignature;
   defaultSignature = V8DOMConfiguration::configureTemplate(
       desc, "TestNamedConstructor", v8::Persistent<v8::FunctionTemplate>(),
-      V8TestNamedConstructor::internalFieldCount, 0, 0, 0, 0);
+      V8TestNamedConstructor::internalFieldCount, 0, 0, 0, 0, isolate);
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
 
   // Custom toString template
@@ -232,7 +232,7 @@ v8::Handle<v8::Object> V8TestNamedConstructor::createWrapper(
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
 
-  installPerContextProperties(wrapper, impl.get());
+  installPerContextProperties(wrapper, impl.get(), isolate);
   v8::Persistent<v8::Object> wrapperHandle =
       V8DOMWrapper::associateObjectWithWrapper(impl, &info, wrapper, isolate);
   if (!hasDependentLifetime)

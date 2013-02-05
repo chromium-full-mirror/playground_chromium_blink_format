@@ -146,7 +146,7 @@ ConfigureV8TestEventConstructorTemplate(
   defaultSignature = V8DOMConfiguration::configureTemplate(
       desc, "TestEventConstructor", v8::Persistent<v8::FunctionTemplate>(),
       V8TestEventConstructor::internalFieldCount, V8TestEventConstructorAttrs,
-      WTF_ARRAY_LENGTH(V8TestEventConstructorAttrs), 0, 0);
+      WTF_ARRAY_LENGTH(V8TestEventConstructorAttrs), 0, 0, isolate);
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
   desc->SetCallHandler(V8TestEventConstructor::constructorCallback);
 
@@ -212,7 +212,7 @@ v8::Handle<v8::Object> V8TestEventConstructor::createWrapper(
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
 
-  installPerContextProperties(wrapper, impl.get());
+  installPerContextProperties(wrapper, impl.get(), isolate);
   v8::Persistent<v8::Object> wrapperHandle =
       V8DOMWrapper::associateObjectWithWrapper(impl, &info, wrapper, isolate);
   if (!hasDependentLifetime)

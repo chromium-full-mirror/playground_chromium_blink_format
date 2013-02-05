@@ -56,12 +56,14 @@ class V8DOMConfiguration {
   static void batchConfigureAttributes(v8::Handle<v8::ObjectTemplate>,
                                        v8::Handle<v8::ObjectTemplate>,
                                        const BatchedAttribute*,
-                                       size_t attributeCount);
+                                       size_t attributeCount,
+                                       v8::Isolate*);
 
   template <class ObjectOrTemplate>
   static inline void configureAttribute(v8::Handle<ObjectOrTemplate> instance,
                                         v8::Handle<ObjectOrTemplate> prototype,
-                                        const BatchedAttribute& attribute) {
+                                        const BatchedAttribute& attribute,
+                                        v8::Isolate*) {
     (attribute.onPrototype ? prototype : instance)
         ->SetAccessor(v8::String::NewSymbol(attribute.name), attribute.getter,
                       attribute.setter, v8::External::New(attribute.data),
@@ -79,7 +81,8 @@ class V8DOMConfiguration {
   static void batchConfigureConstants(v8::Handle<v8::FunctionTemplate>,
                                       v8::Handle<v8::ObjectTemplate>,
                                       const BatchedConstant*,
-                                      size_t constantCount);
+                                      size_t constantCount,
+                                      v8::Isolate*);
 
   // BatchedCallback translates into calls to Set() on the prototype
   // ObjectTemplate.
@@ -92,7 +95,8 @@ class V8DOMConfiguration {
                                       v8::Handle<v8::Signature>,
                                       v8::PropertyAttribute,
                                       const BatchedCallback*,
-                                      size_t callbackCount);
+                                      size_t callbackCount,
+                                      v8::Isolate*);
 
   static v8::Local<v8::Signature> configureTemplate(
       v8::Persistent<v8::FunctionTemplate>,
@@ -102,7 +106,8 @@ class V8DOMConfiguration {
       const BatchedAttribute*,
       size_t attributeCount,
       const BatchedCallback*,
-      size_t callbackCount);
+      size_t callbackCount,
+      v8::Isolate*);
 };
 
 }  // namespace WebCore

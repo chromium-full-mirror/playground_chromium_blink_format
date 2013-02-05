@@ -55,7 +55,9 @@ class V8TestObj {
                                        v8::Local<v8::Value>,
                                        const v8::AccessorInfo&);
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 0;
-  static void installPerContextProperties(v8::Handle<v8::Object>, TestObj*);
+  static void installPerContextProperties(v8::Handle<v8::Object>,
+                                          TestObj*,
+                                          v8::Isolate*);
   static void installPerContextPrototypeProperties(v8::Handle<v8::Object>);
 
  private:

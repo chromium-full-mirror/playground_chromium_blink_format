@@ -45,7 +45,8 @@ class V8TestException {
   static WrapperTypeInfo info;
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 0;
   static void installPerContextProperties(v8::Handle<v8::Object>,
-                                          TestException*) {}
+                                          TestException*,
+                                          v8::Isolate*) {}
   static void installPerContextPrototypeProperties(v8::Handle<v8::Object>) {}
 
  private:

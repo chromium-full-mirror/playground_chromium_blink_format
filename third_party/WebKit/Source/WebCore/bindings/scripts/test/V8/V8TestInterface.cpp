@@ -358,7 +358,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestInterfaceTemplate(
       desc, "TestInterface", v8::Persistent<v8::FunctionTemplate>(),
       V8TestInterface::internalFieldCount, V8TestInterfaceAttrs,
       WTF_ARRAY_LENGTH(V8TestInterfaceAttrs), V8TestInterfaceCallbacks,
-      WTF_ARRAY_LENGTH(V8TestInterfaceCallbacks));
+      WTF_ARRAY_LENGTH(V8TestInterfaceCallbacks), isolate);
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
 #if ENABLE(TEST_INTERFACE)
   desc->SetCallHandler(V8TestInterface::constructorCallback);
@@ -390,7 +390,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestInterfaceTemplate(
 #endif  // ENABLE(Condition11) || ENABLE(Condition12)
   V8DOMConfiguration::batchConfigureConstants(
       desc, proto, V8TestInterfaceConsts,
-      WTF_ARRAY_LENGTH(V8TestInterfaceConsts));
+      WTF_ARRAY_LENGTH(V8TestInterfaceConsts), isolate);
 
   // Custom toString template
   desc->Set(v8::String::NewSymbol("toString"),
@@ -459,7 +459,7 @@ v8::Handle<v8::Object> V8TestInterface::createWrapper(
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
 
-  installPerContextProperties(wrapper, impl.get());
+  installPerContextProperties(wrapper, impl.get(), isolate);
   v8::Persistent<v8::Object> wrapperHandle =
       V8DOMWrapper::associateObjectWithWrapper(impl, &info, wrapper, isolate);
   if (!hasDependentLifetime)

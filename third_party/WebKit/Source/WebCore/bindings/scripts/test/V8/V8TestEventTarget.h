@@ -52,7 +52,8 @@ class V8TestEventTarget {
       v8DefaultWrapperInternalFieldCount + 0;
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 1;
   static void installPerContextProperties(v8::Handle<v8::Object>,
-                                          TestEventTarget*) {}
+                                          TestEventTarget*,
+                                          v8::Isolate*) {}
   static void installPerContextPrototypeProperties(v8::Handle<v8::Object>) {}
 
  private:

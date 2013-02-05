@@ -347,7 +347,7 @@ ConfigureV8TestSerializedScriptValueInterfaceTemplate(
       V8TestSerializedScriptValueInterfaceAttrs,
       WTF_ARRAY_LENGTH(V8TestSerializedScriptValueInterfaceAttrs),
       V8TestSerializedScriptValueInterfaceCallbacks,
-      WTF_ARRAY_LENGTH(V8TestSerializedScriptValueInterfaceCallbacks));
+      WTF_ARRAY_LENGTH(V8TestSerializedScriptValueInterfaceCallbacks), isolate);
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
   desc->SetCallHandler(
       V8TestSerializedScriptValueInterface::constructorCallback);
@@ -420,7 +420,7 @@ v8::Handle<v8::Object> V8TestSerializedScriptValueInterface::createWrapper(
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
 
-  installPerContextProperties(wrapper, impl.get());
+  installPerContextProperties(wrapper, impl.get(), isolate);
   v8::Persistent<v8::Object> wrapperHandle =
       V8DOMWrapper::associateObjectWithWrapper(impl, &info, wrapper, isolate);
   if (!hasDependentLifetime)
