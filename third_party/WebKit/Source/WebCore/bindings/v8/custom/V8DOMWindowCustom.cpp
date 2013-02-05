@@ -271,7 +271,8 @@ v8::Handle<v8::Value> V8DOMWindow::addEventListenerCallback(
 
   if (listener) {
     imp->addEventListener(eventType, listener, useCapture);
-    createHiddenDependency(args.Holder(), args[1], eventListenerCacheIndex);
+    createHiddenDependency(args.Holder(), args[1], eventListenerCacheIndex,
+                           args.GetIsolate());
   }
 
   return v8::Undefined();
@@ -301,7 +302,8 @@ v8::Handle<v8::Value> V8DOMWindow::removeEventListenerCallback(
 
   if (listener) {
     imp->removeEventListener(eventType, listener.get(), useCapture);
-    removeHiddenDependency(args.Holder(), args[1], eventListenerCacheIndex);
+    removeHiddenDependency(args.Holder(), args[1], eventListenerCacheIndex,
+                           args.GetIsolate());
   }
 
   return v8::Undefined();

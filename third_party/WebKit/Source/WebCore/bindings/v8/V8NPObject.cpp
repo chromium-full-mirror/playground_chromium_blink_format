@@ -146,7 +146,8 @@ static v8::Handle<v8::Value> npObjectInvokeImpl(const v8::Arguments& args,
   // Unwrap return values.
   v8::Handle<v8::Value> returnValue;
   if (_NPN_IsAlive(npObject))
-    returnValue = convertNPVariantToV8Object(&result, npObject);
+    returnValue =
+        convertNPVariantToV8Object(&result, npObject, args.GetIsolate());
   _NPN_ReleaseVariantValue(&result);
 
   return returnValue;
@@ -230,7 +231,7 @@ static v8::Handle<v8::Value> npObjectGetProperty(v8::Local<v8::Object> self,
 
     v8::Handle<v8::Value> returnValue;
     if (_NPN_IsAlive(npObject))
-      returnValue = convertNPVariantToV8Object(&result, npObject);
+      returnValue = convertNPVariantToV8Object(&result, npObject, isolate);
     _NPN_ReleaseVariantValue(&result);
     return returnValue;
   }

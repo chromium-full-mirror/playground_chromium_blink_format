@@ -106,7 +106,8 @@ static v8::Handle<v8::Value> addEventListenerCallback(
     V8TestEventTarget::toNative(args.Holder())
         ->addEventListener(stringResource, listener, args[2]->BooleanValue());
     createHiddenDependency(args.Holder(), args[1],
-                           V8TestEventTarget::eventListenerCacheIndex);
+                           V8TestEventTarget::eventListenerCacheIndex,
+                           args.GetIsolate());
   }
   return v8Undefined();
 }
@@ -122,7 +123,8 @@ static v8::Handle<v8::Value> removeEventListenerCallback(
         ->removeEventListener(stringResource, listener.get(),
                               args[2]->BooleanValue());
     removeHiddenDependency(args.Holder(), args[1],
-                           V8TestEventTarget::eventListenerCacheIndex);
+                           V8TestEventTarget::eventListenerCacheIndex,
+                           args.GetIsolate());
   }
   return v8Undefined();
 }

@@ -48,16 +48,19 @@ class ScriptExecutionContext;
 // can be added more than once to the DOM object.
 void createHiddenDependency(v8::Handle<v8::Object>,
                             v8::Local<v8::Value>,
-                            int cacheIndex);
+                            int cacheIndex,
+                            v8::Isolate*);
 void removeHiddenDependency(v8::Handle<v8::Object>,
                             v8::Local<v8::Value>,
-                            int cacheIndex);
+                            int cacheIndex,
+                            v8::Isolate*);
 
 // Combo create/remove, for generated event-handler-setter bindings:
 void transferHiddenDependency(v8::Handle<v8::Object>,
                               EventListener* oldValue,
                               v8::Local<v8::Value> newValue,
-                              int cacheIndex);
+                              int cacheIndex,
+                              v8::Isolate*);
 
 ScriptExecutionContext* getScriptExecutionContext();
 
