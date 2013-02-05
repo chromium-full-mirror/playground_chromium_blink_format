@@ -192,7 +192,7 @@ static JSValue toJS(ExecState* exec,
   if (!extension)
     return jsNull();
   switch (extension->getName()) {
-    case WebGLExtension::WebKitWebGLLoseContextName:
+    case WebGLExtension::WebGLLoseContextName:
       return toJS(exec, globalObject,
                   static_cast<WebGLLoseContext*>(extension));
     case WebGLExtension::EXTTextureFilterAnisotropicName:
