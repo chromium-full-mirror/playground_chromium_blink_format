@@ -206,7 +206,7 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
           drawsContent(false),
           contentsVisible(true),
           contentsOpaque(false),
-          backfaceVisibility(false),
+          backfaceVisibility(true),
           visible(true),
           showDebugBorders(false),
           showRepaintCounter(false) {}
