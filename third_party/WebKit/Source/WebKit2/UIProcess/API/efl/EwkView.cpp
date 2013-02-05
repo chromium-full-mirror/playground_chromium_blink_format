@@ -39,6 +39,7 @@
 #include "WKNumber.h"
 #include "WKPageGroup.h"
 #include "WKString.h"
+#include "WKView.h"
 #include "WebContext.h"
 #include "WebImage.h"
 #include "WebPageGroup.h"
@@ -108,11 +109,11 @@ const Evas_Object* EwkView::viewFromPageViewMap(const WKPageRef page) {
   return pageViewMap().get(page);
 }
 
-EwkView::EwkView(Evas_Object* evasObject,
+EwkView::EwkView(Evas_Object* view,
                  PassRefPtr<EwkContext> context,
-                 PassRefPtr<WebPageGroup> pageGroup,
+                 WebPageGroup* pageGroup,
                  ViewBehavior behavior)
-    : m_evasObject(evasObject),
+    : m_evasObject(view),
       m_context(context)
 #if USE(ACCELERATED_COMPOSITING)
       ,
@@ -122,8 +123,10 @@ EwkView::EwkView(Evas_Object* evasObject,
       m_pageClient(behavior == DefaultBehavior
                        ? PageClientDefaultImpl::create(this)
                        : PageClientLegacyImpl::create(this)),
-      m_pageProxy(toImpl(m_context->wkContext())
-                      ->createWebPage(m_pageClient.get(), pageGroup.get())),
+      m_webView(adoptRef(new WebView(toImpl(m_context->wkContext()),
+                                     m_pageClient.get(),
+                                     pageGroup,
+                                     view))),
       m_pageLoadClient(PageLoadClientEfl::create(this)),
       m_pagePolicyClient(PagePolicyClientEfl::create(this)),
       m_pageUIClient(PageUIClientEfl::create(this)),
@@ -136,7 +139,7 @@ EwkView::EwkView(Evas_Object* evasObject,
 #endif
       ,
       m_backForwardList(
-          EwkBackForwardList::create(toAPI(m_pageProxy->backForwardList())))
+          EwkBackForwardList::create(WKPageGetBackForwardList(wkPage())))
 #if USE(TILED_BACKING_STORE)
       ,
       m_pageScaleFactor(1)
@@ -157,7 +160,8 @@ EwkView::EwkView(Evas_Object* evasObject,
       m_setDrawsBackground(false) {
   ASSERT(m_evasObject);
   ASSERT(m_context);
-  ASSERT(m_pageProxy);
+
+  WKViewInitialize(wkView());
 
   WKPageSetUseFixedLayout(wkPage(), behavior == DefaultBehavior);
 
@@ -168,26 +172,6 @@ EwkView::EwkView(Evas_Object* evasObject,
   WKPreferencesSetFullScreenEnabled(wkPreferences, true);
   WKPreferencesSetWebAudioEnabled(wkPreferences, true);
   WKPreferencesSetOfflineWebApplicationCacheEnabled(wkPreferences, true);
-
-#if USE(COORDINATED_GRAPHICS)
-  m_pageProxy->pageGroup()->preferences()->setAcceleratedCompositingEnabled(
-      true);
-  m_pageProxy->pageGroup()->preferences()->setForceCompositingMode(true);
-  char* debugVisualsEnvironment =
-      getenv("WEBKIT_SHOW_COMPOSITING_DEBUG_VISUALS");
-  bool showDebugVisuals =
-      debugVisualsEnvironment && !strcmp(debugVisualsEnvironment, "1");
-  m_pageProxy->pageGroup()->preferences()->setCompositingBordersVisible(
-      showDebugVisuals);
-  m_pageProxy->pageGroup()->preferences()->setCompositingRepaintCountersVisible(
-      showDebugVisuals);
-#endif
-
-  m_pageProxy->initializeWebPage();
-
-#if ENABLE(FULLSCREEN_API)
-  m_pageProxy->fullScreenManager()->setWebView(m_evasObject);
-#endif
 
   // Enable mouse events by default
   setMouseEventsEnabled(true);
@@ -203,8 +187,6 @@ EwkView::EwkView(Evas_Object* evasObject,
 }
 
 EwkView::~EwkView() {
-  m_pageProxy->close();
-
   // Unregister icon change callback.
   EwkFaviconDatabase* iconDatabase = m_context->faviconDatabase();
   ASSERT(iconDatabase);
@@ -229,7 +211,7 @@ EwkView* EwkView::fromEvasObject(const Evas_Object* view) {
 }
 
 WKPageRef EwkView::wkPage() const {
-  return toAPI(m_pageProxy.get());
+  return WKViewGetPage(wkView());
 }
 
 void EwkView::setCursor(const Cursor& cursor) {
@@ -565,7 +547,9 @@ const char* EwkView::themePath() const {
 void EwkView::setThemePath(const char* theme) {
   if (m_theme != theme) {
     m_theme = theme;
-    m_pageProxy->setThemePath(theme);
+    WKRetainPtr<WKStringRef> wkTheme =
+        adoptWK(WKStringCreateWithUTF8CString(theme));
+    WKViewSetThemePath(wkView(), wkTheme.get());
   }
 }
 
@@ -678,9 +662,6 @@ bool EwkView::createGLSurface(const IntSize& viewSize) {
     if (!m_evasGL) {
       WARN("Failed to create Evas_GL, falling back to software mode.");
       m_isHardwareAccelerated = false;
-#if ENABLE(WEBGL)
-      m_pageProxy->pageGroup()->preferences()->setWebGLEnabled(false);
-#endif
       return false;
     }
   }
@@ -1079,7 +1060,7 @@ void EwkView::onFaviconChanged(const char* pageURL, void* eventInfo) {
 
 PassRefPtr<cairo_surface_t> EwkView::takeSnapshot() {
   // Suspend all animations before taking the snapshot.
-  m_pageProxy->suspendActiveDOMObjectsAndAnimations();
+  WKViewSuspendActiveDOMObjectsAndAnimations(wkView());
 
   // Wait for the pending repaint events to be processed.
   while (m_displayTimer.isActive())
@@ -1091,7 +1072,7 @@ PassRefPtr<cairo_surface_t> EwkView::takeSnapshot() {
 #endif
     RefPtr<cairo_surface_t> snapshot = createSurfaceForImage(sd->image);
     // Resume all animations.
-    m_pageProxy->resumeActiveDOMObjectsAndAnimations();
+    WKViewResumeActiveDOMObjectsAndAnimations(wkView());
 
     return snapshot.release();
 #if USE(ACCELERATED_COMPOSITING)
@@ -1100,7 +1081,7 @@ PassRefPtr<cairo_surface_t> EwkView::takeSnapshot() {
   RefPtr<cairo_surface_t> snapshot =
       getImageSurfaceFromFrameBuffer(0, 0, sd->view.w, sd->view.h);
   // Resume all animations.
-  m_pageProxy->resumeActiveDOMObjectsAndAnimations();
+  WKViewResumeActiveDOMObjectsAndAnimations(wkView());
 
   return snapshot.release();
 #endif
