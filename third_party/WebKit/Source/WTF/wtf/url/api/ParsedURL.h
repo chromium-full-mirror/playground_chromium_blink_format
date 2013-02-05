@@ -52,6 +52,9 @@ class ParsedURL {
                                         URLQueryCharsetConverter*);
 
   WTF_EXPORT_PRIVATE ParsedURL isolatedCopy() const;
+  bool isSafeToSendToAnotherThread() const {
+    return m_spec.isSafeToSendToAnotherThread();
+  }
 
   bool isValid() const { return !m_spec.string().isNull(); }
 

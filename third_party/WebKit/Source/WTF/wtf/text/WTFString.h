@@ -548,6 +548,7 @@ class String {
   bool percentage(int& percentage) const;
 
   WTF_EXPORT_STRING_API String isolatedCopy() const;
+  bool isSafeToSendToAnotherThread() const;
 
   // Prevent Strings from being implicitly convertable to bool as it will be
   // ambiguous on any platform that

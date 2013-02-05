@@ -315,8 +315,7 @@ void HTMLDocumentParser::processParsedChunkFromBackgroundParser(
     PassOwnPtr<ParsedChunk> chunk) {
   ASSERT(shouldUseThreading());
 
-  // didReceiveTokensFromBackgroundParser can cause this parser to be detached
-  // from the Document,
+  // This method can cause this parser to be detached from the Document,
   // but we need to ensure it isn't deleted yet.
   RefPtr<HTMLDocumentParser> protect(this);
 
@@ -333,9 +332,10 @@ void HTMLDocumentParser::processParsedChunkFromBackgroundParser(
        it != tokens->end(); ++it) {
     ASSERT(!isWaitingForScripts());
 
-    // FIXME: Call m_xssAuditorDelegate.didBlockScript() with
-    // DidBlockScriptRequest from the CompactHTMLToken.
     m_textPosition = it->textPosition();
+
+    if (XSSInfo* xssInfo = it->xssInfo())
+      m_xssAuditorDelegate.didBlockScript(*xssInfo);
     constructTreeFromCompactHTMLToken(*it);
 
     if (isStopped())
@@ -400,10 +400,10 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode) {
 
       // We do not XSS filter innerHTML, which means we (intentionally) fail
       // http/tests/security/xssAuditor/dom-write-innerHTML.html
-      OwnPtr<DidBlockScriptRequest> request = m_xssAuditor.filterToken(
+      OwnPtr<XSSInfo> xssInfo = m_xssAuditor.filterToken(
           FilterTokenRequest(token(), m_sourceTracker, document()->decoder()));
-      if (request)
-        m_xssAuditorDelegate.didBlockScript(request.release());
+      if (xssInfo)
+        m_xssAuditorDelegate.didBlockScript(*xssInfo);
     }
 
     constructTreeFromHTMLToken(token());
