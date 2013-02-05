@@ -353,16 +353,6 @@ void HTMLInputElement::defaultBlur() {
   HTMLTextFormControlElement::blur();
 }
 
-void HTMLInputElement::defaultFocus(bool restorePreviousSelection,
-                                    FocusDirection direction) {
-  HTMLTextFormControlElement::focus(restorePreviousSelection, direction);
-}
-
-void HTMLInputElement::focus(bool restorePreviousSelection,
-                             FocusDirection direction) {
-  m_inputType->focus(restorePreviousSelection, direction);
-}
-
 bool HTMLInputElement::hasCustomFocusLogic() const {
   return m_inputType->hasCustomFocusLogic();
 }
@@ -412,9 +402,8 @@ bool HTMLInputElement::shouldUseInputMethod() {
   return m_inputType->shouldUseInputMethod();
 }
 
-void HTMLInputElement::handleFocusEvent(FocusDirection) {
-  // FIXME: Pass the FocusDirection argument to InputType:handleFocusEvent.
-  m_inputType->handleFocusEvent();
+void HTMLInputElement::handleFocusEvent(FocusDirection direction) {
+  m_inputType->handleFocusEvent(direction);
 }
 
 void HTMLInputElement::handleBlurEvent() {
@@ -1215,10 +1204,6 @@ bool HTMLInputElement::willRespondToMouseClickEvents() {
 bool HTMLInputElement::isURLAttribute(const Attribute& attribute) const {
   return attribute.name() == srcAttr || attribute.name() == formactionAttr ||
          HTMLTextFormControlElement::isURLAttribute(attribute);
-}
-
-bool HTMLInputElement::isFocusableByClickOnLabel() const {
-  return m_inputType->isFocusableByClickOnLabel();
 }
 
 String HTMLInputElement::defaultValue() const {

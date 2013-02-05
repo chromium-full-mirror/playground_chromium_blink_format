@@ -302,9 +302,6 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 
   virtual void blur() OVERRIDE;
   void defaultBlur();
-  void defaultFocus(bool restorePreviousSelection, FocusDirection);
-  virtual void focus(bool restorePreviousSelection = true,
-                     FocusDirection = FocusDirectionNone) OVERRIDE;
 
   virtual const AtomicString& name() const OVERRIDE;
 
@@ -393,7 +390,6 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   virtual void postDispatchEventHandler(Event*, void* dataFromPreDispatch);
 
   virtual bool isURLAttribute(const Attribute&) const OVERRIDE;
-  virtual bool isFocusableByClickOnLabel() const OVERRIDE;
   virtual bool isInRange() const;
   virtual bool isOutOfRange() const;
 
@@ -417,7 +413,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   virtual bool isEmptySuggestedValue() const {
     return suggestedValue().isEmpty();
   }
-  virtual void handleFocusEvent(FocusDirection);
+  virtual void handleFocusEvent(FocusDirection) OVERRIDE;
   virtual void handleBlurEvent();
 
   virtual bool isOptionalFormControl() const {

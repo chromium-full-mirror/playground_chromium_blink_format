@@ -85,8 +85,8 @@ bool PasswordInputType::isPasswordField() const {
   return true;
 }
 
-void PasswordInputType::handleFocusEvent() {
-  BaseTextInputType::handleFocusEvent();
+void PasswordInputType::handleFocusEvent(FocusDirection direction) {
+  BaseTextInputType::handleFocusEvent(direction);
   if (element()->document()->frame())
     element()->document()->setUseSecureKeyboardEntryWhenActive(true);
 }
