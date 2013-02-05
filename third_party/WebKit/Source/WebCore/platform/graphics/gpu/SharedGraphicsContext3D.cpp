@@ -89,7 +89,6 @@ static PassRefPtr<GraphicsContext3D> getOrCreateContextForImplThread(
 }
 
 PassRefPtr<GraphicsContext3D> SharedGraphicsContext3D::getForImplThread() {
-  ASSERT(!isMainThread());
   return getOrCreateContextForImplThread(Get);
 }
 

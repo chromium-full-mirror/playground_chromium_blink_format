@@ -737,7 +737,11 @@ class WebGraphicsContext3D : public WebNonCopyable {
                                           WGC3Denum type,
                                           const void* pixels) {}
 
-  GrGLInterface* createGrGLInterface();
+  // FIXME: Make implementations of this class override this method instead and
+  // then remove onCreateGrGLInterface().
+  virtual GrGLInterface* createGrGLInterface() {
+    return onCreateGrGLInterface();
+  }
 
  protected:
   virtual GrGLInterface* onCreateGrGLInterface() { return 0; }
