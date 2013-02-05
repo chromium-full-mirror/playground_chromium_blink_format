@@ -145,6 +145,8 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   template <typename U>
   void sendToNetworkingProcessRelaunchingIfNecessary(const U& message);
 
+  void processWillOpenConnection(WebProcessProxy*);
+  void processWillCloseConnection(WebProcessProxy*);
   void processDidFinishLaunching(WebProcessProxy*);
 
   // Disconnect the process from the context.
