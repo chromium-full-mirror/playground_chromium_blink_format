@@ -62,15 +62,16 @@ v8::Handle<v8::Value> V8NodeList::namedPropertyGetter(
 }
 
 void* V8NodeList::opaqueRootForGC(void* object,
-                                  v8::Persistent<v8::Object> wrapper) {
-  ASSERT(V8NodeList::HasInstance(wrapper));
+                                  v8::Persistent<v8::Object> wrapper,
+                                  v8::Isolate* isolate) {
+  ASSERT(V8NodeList::HasInstance(wrapper, isolate));
   NodeList* impl = static_cast<NodeList*>(object);
   if (!impl->isLiveNodeList())
     return object;
   Node* owner = static_cast<LiveNodeList*>(impl)->ownerNode();
   if (!owner)
     return object;
-  return V8GCController::opaqueRootForGC(owner);
+  return V8GCController::opaqueRootForGC(owner, isolate);
 }
 
 }  // namespace WebCore
