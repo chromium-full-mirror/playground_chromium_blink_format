@@ -116,10 +116,9 @@ void Pasteboard::writeSelection(Range* selectedRange,
 
   // Put CF_HTML format on the pasteboard
   if (::OpenClipboard(m_owner)) {
-    ExceptionCode ec = 0;
     Vector<char> data;
     markupToCF_HTML(createMarkup(selectedRange, 0, AnnotateForInterchange),
-                    selectedRange->startContainer(ec)->document()->url(), data);
+                    selectedRange->startContainer()->document()->url(), data);
     HGLOBAL cbData = createGlobalData(data);
     if (!::SetClipboardData(HTMLClipboardFormat, cbData))
       ::GlobalFree(cbData);

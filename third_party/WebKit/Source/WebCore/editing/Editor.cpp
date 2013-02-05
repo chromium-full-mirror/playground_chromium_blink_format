@@ -252,9 +252,8 @@ bool Editor::canDelete() const {
 }
 
 bool Editor::canDeleteRange(Range* range) const {
-  ExceptionCode ec = 0;
-  Node* startContainer = range->startContainer(ec);
-  Node* endContainer = range->endContainer(ec);
+  Node* startContainer = range->startContainer();
+  Node* endContainer = range->endContainer();
   if (!startContainer || !endContainer)
     return false;
 
@@ -262,6 +261,7 @@ bool Editor::canDeleteRange(Range* range) const {
       !endContainer->rendererIsEditable())
     return false;
 
+  ExceptionCode ec;
   if (range->collapsed(ec)) {
     VisiblePosition start(range->startPosition(), DOWNSTREAM);
     VisiblePosition previous = start.previous();
@@ -1706,8 +1706,8 @@ void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
   // we don't get foiled by any word boundary problems at the start.  It means
   // we might
   // do a tiny bit more searching.
-  Node* searchEndNodeAfterWrap = spellingSearchRange->endContainer(ec);
-  int searchEndOffsetAfterWrap = spellingSearchRange->endOffset(ec);
+  Node* searchEndNodeAfterWrap = spellingSearchRange->endContainer();
+  int searchEndOffsetAfterWrap = spellingSearchRange->endOffset();
 
   int misspellingOffset = 0;
   GrammarDetail grammarDetail;
@@ -1744,8 +1744,8 @@ void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
       // Stop looking at start of next misspelled word
       CharacterIterator chars(grammarSearchRange.get());
       chars.advance(misspellingOffset);
-      grammarSearchRange->setEnd(chars.range()->startContainer(ec),
-                                 chars.range()->startOffset(ec), ec);
+      grammarSearchRange->setEnd(chars.range()->startContainer(),
+                                 chars.range()->startOffset(), ec);
     }
 
     if (isGrammarCheckingEnabled())
@@ -1788,8 +1788,8 @@ void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
         // Stop looking at start of next misspelled word
         CharacterIterator chars(grammarSearchRange.get());
         chars.advance(misspellingOffset);
-        grammarSearchRange->setEnd(chars.range()->startContainer(ec),
-                                   chars.range()->startOffset(ec), ec);
+        grammarSearchRange->setEnd(chars.range()->startContainer(),
+                                   chars.range()->startOffset(), ec);
       }
 
       if (isGrammarCheckingEnabled())

@@ -188,12 +188,10 @@ bool TextCheckingParagraph::isEmpty() const {
 
 PassRefPtr<Range> TextCheckingParagraph::offsetAsRange() const {
   ASSERT(m_checkingRange);
-  if (!m_offsetAsRange) {
-    ExceptionCode ec = 0;
+  if (!m_offsetAsRange)
     m_offsetAsRange = Range::create(
-        paragraphRange()->startContainer(ec)->document(),
+        paragraphRange()->startContainer()->document(),
         paragraphRange()->startPosition(), checkingRange()->startPosition());
-  }
 
   return m_offsetAsRange;
 }
@@ -286,10 +284,8 @@ String TextCheckingHelper::findFirstMisspelling(
         }
 
         // Store marker for misspelled word.
-        ExceptionCode ec = 0;
-        misspellingRange->startContainer(ec)->document()->markers()->addMarker(
+        misspellingRange->startContainer()->document()->markers()->addMarker(
             misspellingRange.get(), DocumentMarker::Spelling);
-        ASSERT(!ec);
 
         // Bail out if we're marking only the first misspelling, and not all
         // instances.
@@ -338,7 +334,7 @@ String TextCheckingHelper::findFirstMisspellingOrBadGrammar(
   setEnd(paragraphRange.get(), endOfParagraph(m_range->startPosition()));
 
   RefPtr<Range> offsetAsRange =
-      Range::create(paragraphRange->startContainer(ec)->document(),
+      Range::create(paragraphRange->startContainer()->document(),
                     paragraphRange->startPosition(), m_range->startPosition());
   int rangeStartOffset = TextIterator::rangeLength(offsetAsRange.get());
   int totalLengthProcessed = 0;
@@ -357,7 +353,7 @@ String TextCheckingHelper::findFirstMisspellingOrBadGrammar(
       // range to the end of the paragraph,
       // since we will want to ignore results in this area.
       RefPtr<Range> endOffsetAsRange = Range::create(
-          paragraphRange->startContainer(ec)->document(),
+          paragraphRange->startContainer()->document(),
           paragraphRange->startPosition(), m_range->endPosition());
       currentEndOffset = TextIterator::rangeLength(endOffsetAsRange.get());
       lastIteration = true;
@@ -431,7 +427,7 @@ String TextCheckingHelper::findFirstMisspellingOrBadGrammar(
           int spellingOffset = spellingLocation - currentStartOffset;
           if (!firstIteration) {
             RefPtr<Range> paragraphOffsetAsRange = Range::create(
-                paragraphRange->startContainer(ec)->document(),
+                paragraphRange->startContainer()->document(),
                 m_range->startPosition(), paragraphRange->startPosition());
             spellingOffset +=
                 TextIterator::rangeLength(paragraphOffsetAsRange.get());
@@ -445,7 +441,7 @@ String TextCheckingHelper::findFirstMisspellingOrBadGrammar(
           int grammarPhraseOffset = grammarPhraseLocation - currentStartOffset;
           if (!firstIteration) {
             RefPtr<Range> paragraphOffsetAsRange = Range::create(
-                paragraphRange->startContainer(ec)->document(),
+                paragraphRange->startContainer()->document(),
                 m_range->startPosition(), paragraphRange->startPosition());
             grammarPhraseOffset +=
                 TextIterator::rangeLength(paragraphOffsetAsRange.get());
@@ -503,11 +499,9 @@ int TextCheckingHelper::findFirstGrammarDetail(
           m_range.get(),
           badGrammarPhraseLocation - startOffset + detail->location,
           detail->length);
-      ExceptionCode ec = 0;
-      badGrammarRange->startContainer(ec)->document()->markers()->addMarker(
+      badGrammarRange->startContainer()->document()->markers()->addMarker(
           badGrammarRange.get(), DocumentMarker::Grammar,
           detail->userDescription);
-      ASSERT(!ec);
     }
 
     // Remember this detail only if it's earlier than our current candidate (the

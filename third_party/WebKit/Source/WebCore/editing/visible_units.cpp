@@ -609,7 +609,7 @@ static VisiblePosition previousBoundary(const VisiblePosition& c,
     return VisiblePosition(it.atEnd() ? it.range()->startPosition() : pos,
                            DOWNSTREAM);
 
-  Node* node = it.range()->startContainer(ec);
+  Node* node = it.range()->startContainer();
   if ((node->isTextNode() &&
        static_cast<int>(next) <= node->maxCharacterOffset()) ||
       (node->renderer() && node->renderer()->isBR() && !next))

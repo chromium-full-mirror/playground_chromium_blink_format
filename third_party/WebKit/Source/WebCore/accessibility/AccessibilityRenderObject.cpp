@@ -1951,7 +1951,7 @@ VisiblePosition AccessibilityRenderObject::visiblePositionForIndex(
   CharacterIterator it(range.get());
   it.advance(index - 1);
   return VisiblePosition(
-      Position(it.range()->endContainer(ec), it.range()->endOffset(ec),
+      Position(it.range()->endContainer(), it.range()->endOffset(),
                Position::PositionIsOffsetInAnchor),
       UPSTREAM);
 }
