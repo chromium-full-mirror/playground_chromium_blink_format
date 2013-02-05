@@ -225,6 +225,7 @@ class InputType {
 #endif
 
   virtual void blur();
+  virtual bool willCancelFocus(bool restorePreviousSelection, FocusDirection);
 
   // Shadow tree handling
 

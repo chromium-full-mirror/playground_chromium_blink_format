@@ -83,6 +83,8 @@ class BaseMultipleFieldsDateAndTimeInputType
   virtual void createShadowSubtree() OVERRIDE FINAL;
   virtual void destroyShadowSubtree() OVERRIDE FINAL;
   virtual void disabledAttributeChanged() OVERRIDE FINAL;
+  virtual bool willCancelFocus(bool restorePreviousSelection,
+                               FocusDirection) OVERRIDE;
   virtual void forwardEvent(Event*) OVERRIDE FINAL;
   virtual void handleFocusEvent(FocusDirection) OVERRIDE;
   virtual void handleKeydownEvent(KeyboardEvent*) OVERRIDE FINAL;
