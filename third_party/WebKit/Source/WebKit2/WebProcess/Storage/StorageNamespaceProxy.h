@@ -39,6 +39,8 @@ class StorageNamespaceProxy : public WebCore::StorageNamespace {
       WebPage*);
   virtual ~StorageNamespaceProxy();
 
+  uint64_t storageNamespaceID() const { return m_storageNamespaceID; }
+
  private:
   explicit StorageNamespaceProxy(WebPage*);
 
