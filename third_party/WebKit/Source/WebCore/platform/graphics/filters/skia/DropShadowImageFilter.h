@@ -24,12 +24,12 @@
  */
 
 #include "SkColor.h"
+#include "SkImageFilter.h"
 #include "SkScalar.h"
-#include "SkSingleInputImageFilter.h"
 
 namespace WebCore {
 
-class DropShadowImageFilter : public SkSingleInputImageFilter {
+class DropShadowImageFilter : public SkImageFilter {
  public:
   DropShadowImageFilter(SkScalar dx,
                         SkScalar dy,

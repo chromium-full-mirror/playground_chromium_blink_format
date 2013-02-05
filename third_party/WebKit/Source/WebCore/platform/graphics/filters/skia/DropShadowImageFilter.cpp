@@ -40,14 +40,14 @@ DropShadowImageFilter::DropShadowImageFilter(SkScalar dx,
                                              SkScalar sigma,
                                              SkColor color,
                                              SkImageFilter* input)
-    : SkSingleInputImageFilter(input),
+    : SkImageFilter(input),
       m_dx(dx),
       m_dy(dy),
       m_sigma(sigma),
       m_color(color) {}
 
 DropShadowImageFilter::DropShadowImageFilter(SkFlattenableReadBuffer& buffer)
-    : SkSingleInputImageFilter(buffer) {
+    : SkImageFilter(buffer) {
   m_dx = buffer.readScalar();
   m_dy = buffer.readScalar();
   m_sigma = buffer.readScalar();
@@ -66,7 +66,7 @@ bool DropShadowImageFilter::onFilterImage(Proxy* proxy,
                                           const SkMatrix& matrix,
                                           SkBitmap* result,
                                           SkIPoint* loc) {
-  SkBitmap src = this->getInputResult(proxy, source, matrix, loc);
+  SkBitmap src = this->getInputResult(0, proxy, source, matrix, loc);
   SkAutoTUnref<SkDevice> device(proxy->createDevice(src.width(), src.height()));
   SkCanvas canvas(device.get());
 
