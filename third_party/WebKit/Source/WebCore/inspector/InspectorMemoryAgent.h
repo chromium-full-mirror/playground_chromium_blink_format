@@ -69,6 +69,10 @@ class InspectorMemoryAgent
       ErrorString*,
       RefPtr<TypeBuilder::Array<TypeBuilder::Memory::DOMGroup>>& domGroups,
       RefPtr<TypeBuilder::Memory::StringStatistics>& strings);
+  virtual void getDOMCounters(ErrorString*,
+                              int* documents,
+                              int* nodes,
+                              int* jsEventListeners);
   virtual void getProcessMemoryDistribution(
       ErrorString*,
       const bool* reportGraph,
