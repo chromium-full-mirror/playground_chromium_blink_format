@@ -312,6 +312,8 @@ class FrameLoaderClientImpl : public WebCore::FrameLoaderClient {
   virtual void didLoseWebGLContext(int arbRobustnessContextLostReason) OVERRIDE;
 #endif
 
+  virtual void dispatchWillInsertBody() OVERRIDE;
+
  private:
   void makeDocumentView();
 
