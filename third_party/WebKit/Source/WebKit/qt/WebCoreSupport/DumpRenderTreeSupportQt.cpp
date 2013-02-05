@@ -336,21 +336,6 @@ bool DumpRenderTreeSupportQt::pauseTransitionOfProperty(
                                            time);
 }
 
-// Returns the total number of currently running animations (includes both CSS
-// transitions and CSS animations).
-int DumpRenderTreeSupportQt::numberOfActiveAnimations(
-    QWebFrameAdapter* adapter) {
-  Frame* coreFrame = adapter->frame;
-  if (!coreFrame)
-    return false;
-
-  AnimationController* controller = coreFrame->animation();
-  if (!controller)
-    return false;
-
-  return controller->numberOfActiveAnimations(coreFrame->document());
-}
-
 void DumpRenderTreeSupportQt::clearFrameName(QWebFrameAdapter* adapter) {
   Frame* coreFrame = adapter->frame;
   coreFrame->tree()->clearName();

@@ -183,7 +183,6 @@ TestRunner::TestRunner()
              &TestRunner::pauseTransitionAtTimeOnElementWithId);
   bindMethod("elementDoesAutoCompleteForElementWithId",
              &TestRunner::elementDoesAutoCompleteForElementWithId);
-  bindMethod("numberOfActiveAnimations", &TestRunner::numberOfActiveAnimations);
   bindMethod("callShouldCloseOnWebView", &TestRunner::callShouldCloseOnWebView);
   bindMethod("setDomainRelaxationForbiddenForURLScheme",
              &TestRunner::setDomainRelaxationForbiddenForURLScheme);
@@ -1104,18 +1103,6 @@ bool TestRunner::elementDoesAutoCompleteForElementWithId(
   return inputElement.autoComplete();
 }
 
-int TestRunner::numberOfActiveAnimations() {
-  WebFrame* webFrame = m_webView->mainFrame();
-  if (!webFrame)
-    return -1;
-
-  WebAnimationController* controller = webFrame->animationController();
-  if (!controller)
-    return -1;
-
-  return controller->numberOfActiveAnimations();
-}
-
 void TestRunner::pauseAnimationAtTimeOnElementWithId(
     const CppArgumentList& arguments,
     CppVariant* result) {
@@ -1153,11 +1140,6 @@ void TestRunner::elementDoesAutoCompleteForElementWithId(
   }
   WebString elementId = cppVariantToWebString(arguments[0]);
   result->set(elementDoesAutoCompleteForElementWithId(elementId));
-}
-
-void TestRunner::numberOfActiveAnimations(const CppArgumentList&,
-                                          CppVariant* result) {
-  result->set(numberOfActiveAnimations());
 }
 
 void TestRunner::callShouldCloseOnWebView(const CppArgumentList&,

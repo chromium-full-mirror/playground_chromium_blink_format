@@ -102,6 +102,9 @@ class Internals : public RefCounted<Internals>,
   String shadowPseudoId(Element*, ExceptionCode&);
   void setShadowPseudoId(Element*, const String&, ExceptionCode&);
 
+  unsigned numberOfActiveAnimations() const;
+  void suspendAnimations(Document*, ExceptionCode&) const;
+  void resumeAnimations(Document*, ExceptionCode&) const;
   bool pauseAnimationAtTimeOnPseudoElement(const String& animationName,
                                            double pauseTime,
                                            Element*,
@@ -306,9 +309,6 @@ class Internals : public RefCounted<Internals>,
                           double min,
                           double max,
                           ExceptionCode&);
-
-  void suspendAnimations(Document*, ExceptionCode&) const;
-  void resumeAnimations(Document*, ExceptionCode&) const;
 
   enum {
     // Values need to be kept in sync with Internals.idl.

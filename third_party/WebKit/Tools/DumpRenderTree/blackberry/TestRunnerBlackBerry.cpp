@@ -375,17 +375,6 @@ bool TestRunner::pauseTransitionAtTimeOnElementWithId(JSStringRef propertyName,
                                                     name.get(), time);
 }
 
-unsigned TestRunner::numberOfActiveAnimations() const {
-  if (!mainFrame)
-    return false;
-
-  WebCore::AnimationController* animationController = mainFrame->animation();
-  if (!animationController)
-    return false;
-
-  return animationController->numberOfActiveAnimations(mainFrame->document());
-}
-
 unsigned TestRunner::workerThreadCount() const {
 #if ENABLE_WORKERS
   return WebCore::WorkerThread::workerThreadCount();

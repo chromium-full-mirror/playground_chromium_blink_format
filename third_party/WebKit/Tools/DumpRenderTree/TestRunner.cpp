@@ -2481,20 +2481,6 @@ static JSValueRef pauseTransitionAtTimeOnElementWithIdCallback(
                                 propertyName.get(), time, elementId.get()));
 }
 
-static JSValueRef numberOfActiveAnimationsCallback(JSContextRef context,
-                                                   JSObjectRef function,
-                                                   JSObjectRef thisObject,
-                                                   size_t argumentCount,
-                                                   const JSValueRef arguments[],
-                                                   JSValueRef* exception) {
-  if (argumentCount != 0)
-    return JSValueMakeUndefined(context);
-
-  TestRunner* controller =
-      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
-  return JSValueMakeNumber(context, controller->numberOfActiveAnimations());
-}
-
 static JSValueRef waitForPolicyDelegateCallback(JSContextRef context,
                                                 JSObjectRef,
                                                 JSObjectRef thisObject,
@@ -3360,8 +3346,6 @@ JSStaticFunction* TestRunner::staticFunctions() {
       {"markerTextForListItem", markerTextForListItemCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"notifyDone", notifyDoneCallback,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"numberOfActiveAnimations", numberOfActiveAnimationsCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"overridePreference", overridePreferenceCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},

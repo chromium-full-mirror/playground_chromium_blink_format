@@ -428,7 +428,6 @@ class TestRunner : public RefCounted<TestRunner> {
   bool pauseTransitionAtTimeOnElementWithId(JSStringRef propertyName,
                                             double time,
                                             JSStringRef elementId);
-  unsigned numberOfActiveAnimations() const;
 
   void addOriginAccessWhitelistEntry(JSStringRef sourceOrigin,
                                      JSStringRef destinationProtocol,
