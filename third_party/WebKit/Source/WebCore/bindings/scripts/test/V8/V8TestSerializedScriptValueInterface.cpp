@@ -399,8 +399,6 @@ V8TestSerializedScriptValueInterface::GetTemplate(v8::Isolate* isolate) {
 bool V8TestSerializedScriptValueInterface::HasInstance(
     v8::Handle<v8::Value> value,
     v8::Isolate* isolate) {
-  if (!isolate)
-    isolate = v8::Isolate::GetCurrent();
   return GetRawTemplate(isolate)->HasInstance(value);
 }
 
