@@ -118,6 +118,11 @@ class TextTrack : public TrackBase {
   enum TextTrackType { TrackElement, AddTrack, InBand };
   TextTrackType trackType() const { return m_trackType; }
 
+  bool isClosedCaptions() const { return m_isClosedCaptions; }
+  void setIsClosedCaptions(bool isClosedCaptions) {
+    m_isClosedCaptions = isClosedCaptions;
+  }
+
   int trackIndex();
   void invalidateTrackIndex();
 
@@ -155,6 +160,7 @@ class TextTrack : public TrackBase {
   int m_trackIndex;
   int m_renderedTrackIndex;
   bool m_hasBeenConfigured;
+  bool m_isClosedCaptions;
 };
 
 }  // namespace WebCore
