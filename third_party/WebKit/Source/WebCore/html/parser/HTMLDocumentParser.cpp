@@ -88,7 +88,6 @@ HTMLDocumentParser::HTMLDocumentParser(HTMLDocument* document,
       m_treeBuilder(
           HTMLTreeBuilder::create(this, document, reportErrors, m_options)),
       m_parserScheduler(HTMLParserScheduler::create(this)),
-      m_xssAuditor(this),
       m_xssAuditorDelegate(document)
 #if ENABLE(THREADED_HTML_PARSER)
       ,
@@ -116,7 +115,6 @@ HTMLDocumentParser::HTMLDocumentParser(
                                             contextElement,
                                             scriptingPermission,
                                             m_options)),
-      m_xssAuditor(this),
       m_xssAuditorDelegate(fragment->document())
 #if ENABLE(THREADED_HTML_PARSER)
       ,
@@ -400,9 +398,10 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode) {
 
       // We do not XSS filter innerHTML, which means we (intentionally) fail
       // http/tests/security/xssAuditor/dom-write-innerHTML.html
-      OwnPtr<DidBlockScriptRequest> request = m_xssAuditor.filterToken(
-          FilterTokenRequest(token(), m_sourceTracker, document()->decoder()));
-      if (request)
+      if (OwnPtr<DidBlockScriptRequest> request =
+              m_xssAuditor.filterToken(FilterTokenRequest(
+                  token(), m_sourceTracker, document()->decoder(),
+                  m_tokenizer->shouldAllowCDATA())))
         m_xssAuditorDelegate.didBlockScript(request.release());
     }
 
