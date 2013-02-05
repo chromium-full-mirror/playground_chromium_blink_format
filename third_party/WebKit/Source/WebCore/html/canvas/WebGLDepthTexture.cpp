@@ -39,7 +39,7 @@ WebGLDepthTexture::WebGLDepthTexture(WebGLRenderingContext* context)
 WebGLDepthTexture::~WebGLDepthTexture() {}
 
 WebGLExtension::ExtensionName WebGLDepthTexture::getName() const {
-  return WebKitWebGLDepthTextureName;
+  return WebGLDepthTextureName;
 }
 
 PassOwnPtr<WebGLDepthTexture> WebGLDepthTexture::create(
