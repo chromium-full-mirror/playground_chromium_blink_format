@@ -141,6 +141,7 @@ class TestShell {
   void setForceCompositingMode(bool enabled) {
     m_forceCompositingMode = enabled;
   }
+  void setThreadedHTMLParser(bool enabled) { m_threadedHTMLParser = enabled; }
   void setAccelerated2dCanvasEnabled(bool enabled) {
     m_accelerated2dCanvasEnabled = enabled;
   }
@@ -264,6 +265,7 @@ class TestShell {
   bool m_softwareCompositingEnabled;
   bool m_threadedCompositingEnabled;
   bool m_forceCompositingMode;
+  bool m_threadedHTMLParser;
   bool m_accelerated2dCanvasEnabled;
   bool m_deferred2dCanvasEnabled;
   bool m_acceleratedPaintingEnabled;
