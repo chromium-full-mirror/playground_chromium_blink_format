@@ -66,16 +66,15 @@ class TextAutosizer {
                       const TextAutosizingWindowInfo&);
   void processContainer(float multiplier,
                         RenderBlock* container,
-                        const TextAutosizingClusterInfo*,
+                        TextAutosizingClusterInfo*,
                         RenderObject* subtreeRoot,
                         const TextAutosizingWindowInfo&);
 
   void setMultiplier(RenderObject*, float);
 
   static bool isAutosizingContainer(const RenderObject*);
-  static bool isAutosizingCluster(
-      const RenderBlock*,
-      const TextAutosizingClusterInfo* parentClusterInfo);
+  static bool isAutosizingCluster(const RenderBlock*,
+                                  TextAutosizingClusterInfo* parentClusterInfo);
   static bool isAutosizingCluster(const RenderObject*);
 
   static bool containerShouldBeAutosized(const RenderBlock* container);
@@ -83,10 +82,10 @@ class TextAutosizer {
                                          const Vector<QualifiedName>& tags);
   static bool containerIsRowOfLinks(const RenderObject* container);
   static bool contentHeightIsConstrained(const RenderBlock* container);
-  static bool clusterShouldBeAutosized(const TextAutosizingClusterInfo*,
+  static bool clusterShouldBeAutosized(TextAutosizingClusterInfo*,
                                        float blockWidth);
   static void measureDescendantTextWidth(const RenderBlock* container,
-                                         const TextAutosizingClusterInfo*,
+                                         TextAutosizingClusterInfo*,
                                          float minTextWidth,
                                          float& textWidth);
 
