@@ -293,58 +293,60 @@ void XSSAuditor::init(Document* document) {
   }
 }
 
-PassOwnPtr<DidBlockScriptRequest> XSSAuditor::filterToken(HTMLToken& token) {
+PassOwnPtr<DidBlockScriptRequest> XSSAuditor::filterToken(
+    const FilterTokenRequest& request) {
   ASSERT(m_state == Initialized);
   if (!m_isEnabled || m_xssProtection == XSSProtectionDisabled)
     return nullptr;
 
   bool didBlockScript = false;
-  if (token.type() == HTMLTokenTypes::StartTag)
-    didBlockScript = filterStartToken(token);
+  if (request.token.type() == HTMLTokenTypes::StartTag)
+    didBlockScript = filterStartToken(request);
   else if (m_scriptTagNestingLevel) {
-    if (token.type() == HTMLTokenTypes::Character)
-      didBlockScript = filterCharacterToken(token);
-    else if (token.type() == HTMLTokenTypes::EndTag)
-      filterEndToken(token);
+    if (request.token.type() == HTMLTokenTypes::Character)
+      didBlockScript = filterCharacterToken(request);
+    else if (request.token.type() == HTMLTokenTypes::EndTag)
+      filterEndToken(request.token);
   }
 
   if (didBlockScript) {
     bool didBlockEntirePage = (m_xssProtection == XSSProtectionBlockEnabled);
-    OwnPtr<DidBlockScriptRequest> request = DidBlockScriptRequest::create(
-        m_reportURL, m_originalURL, m_originalHTTPBody, didBlockEntirePage);
+    OwnPtr<DidBlockScriptRequest> didBlockScriptRequest =
+        DidBlockScriptRequest::create(m_reportURL, m_originalURL,
+                                      m_originalHTTPBody, didBlockEntirePage);
     if (!m_reportURL.isEmpty()) {
       m_reportURL = KURL();
       m_originalURL = String();
       m_originalHTTPBody = String();
     }
-    return request.release();
+    return didBlockScriptRequest.release();
   }
   return nullptr;
 }
 
-bool XSSAuditor::filterStartToken(HTMLToken& token) {
-  bool didBlockScript = eraseDangerousAttributesIfInjected(token);
+bool XSSAuditor::filterStartToken(const FilterTokenRequest& request) {
+  bool didBlockScript = eraseDangerousAttributesIfInjected(request);
 
-  if (hasName(token, scriptTag)) {
-    didBlockScript |= filterScriptToken(token);
+  if (hasName(request.token, scriptTag)) {
+    didBlockScript |= filterScriptToken(request);
     ASSERT(m_shouldAllowCDATA || !m_scriptTagNestingLevel);
     m_scriptTagNestingLevel++;
-  } else if (hasName(token, objectTag))
-    didBlockScript |= filterObjectToken(token);
-  else if (hasName(token, paramTag))
-    didBlockScript |= filterParamToken(token);
-  else if (hasName(token, embedTag))
-    didBlockScript |= filterEmbedToken(token);
-  else if (hasName(token, appletTag))
-    didBlockScript |= filterAppletToken(token);
-  else if (hasName(token, iframeTag))
-    didBlockScript |= filterIframeToken(token);
-  else if (hasName(token, metaTag))
-    didBlockScript |= filterMetaToken(token);
-  else if (hasName(token, baseTag))
-    didBlockScript |= filterBaseToken(token);
-  else if (hasName(token, formTag))
-    didBlockScript |= filterFormToken(token);
+  } else if (hasName(request.token, objectTag))
+    didBlockScript |= filterObjectToken(request);
+  else if (hasName(request.token, paramTag))
+    didBlockScript |= filterParamToken(request);
+  else if (hasName(request.token, embedTag))
+    didBlockScript |= filterEmbedToken(request);
+  else if (hasName(request.token, appletTag))
+    didBlockScript |= filterAppletToken(request);
+  else if (hasName(request.token, iframeTag))
+    didBlockScript |= filterIframeToken(request);
+  else if (hasName(request.token, metaTag))
+    didBlockScript |= filterMetaToken(request);
+  else if (hasName(request.token, baseTag))
+    didBlockScript |= filterBaseToken(request);
+  else if (hasName(request.token, formTag))
+    didBlockScript |= filterFormToken(request);
 
   return didBlockScript;
 }
@@ -357,140 +359,141 @@ void XSSAuditor::filterEndToken(HTMLToken& token) {
   }
 }
 
-bool XSSAuditor::filterCharacterToken(HTMLToken& token) {
+bool XSSAuditor::filterCharacterToken(const FilterTokenRequest& request) {
   ASSERT(m_scriptTagNestingLevel);
   if (isContainedInRequest(m_cachedDecodedSnippet) &&
-      isContainedInRequest(decodedSnippetForJavaScript(token))) {
-    token.eraseCharacters();
-    token.appendToCharacter(
+      isContainedInRequest(decodedSnippetForJavaScript(request))) {
+    request.token.eraseCharacters();
+    request.token.appendToCharacter(
         ' ');  // Technically, character tokens can't be empty.
     return true;
   }
   return false;
 }
 
-bool XSSAuditor::filterScriptToken(HTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::StartTag);
-  ASSERT(hasName(token, scriptTag));
+bool XSSAuditor::filterScriptToken(const FilterTokenRequest& request) {
+  ASSERT(request.token.type() == HTMLTokenTypes::StartTag);
+  ASSERT(hasName(request.token, scriptTag));
 
-  m_cachedDecodedSnippet = decodedSnippetForName(token);
+  m_cachedDecodedSnippet = decodedSnippetForName(request);
   m_shouldAllowCDATA = m_parser->tokenizer()->shouldAllowCDATA();
 
   bool didBlockScript = false;
-  if (isContainedInRequest(decodedSnippetForName(token))) {
+  if (isContainedInRequest(decodedSnippetForName(request))) {
     didBlockScript |= eraseAttributeIfInjected(
-        token, srcAttr, blankURL().string(), SrcLikeAttribute);
+        request, srcAttr, blankURL().string(), SrcLikeAttribute);
     didBlockScript |= eraseAttributeIfInjected(
-        token, XLinkNames::hrefAttr, blankURL().string(), SrcLikeAttribute);
+        request, XLinkNames::hrefAttr, blankURL().string(), SrcLikeAttribute);
   }
 
   return didBlockScript;
 }
 
-bool XSSAuditor::filterObjectToken(HTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::StartTag);
-  ASSERT(hasName(token, objectTag));
+bool XSSAuditor::filterObjectToken(const FilterTokenRequest& request) {
+  ASSERT(request.token.type() == HTMLTokenTypes::StartTag);
+  ASSERT(hasName(request.token, objectTag));
 
   bool didBlockScript = false;
-  if (isContainedInRequest(decodedSnippetForName(token))) {
+  if (isContainedInRequest(decodedSnippetForName(request))) {
     didBlockScript |= eraseAttributeIfInjected(
-        token, dataAttr, blankURL().string(), SrcLikeAttribute);
-    didBlockScript |= eraseAttributeIfInjected(token, typeAttr);
-    didBlockScript |= eraseAttributeIfInjected(token, classidAttr);
+        request, dataAttr, blankURL().string(), SrcLikeAttribute);
+    didBlockScript |= eraseAttributeIfInjected(request, typeAttr);
+    didBlockScript |= eraseAttributeIfInjected(request, classidAttr);
   }
   return didBlockScript;
 }
 
-bool XSSAuditor::filterParamToken(HTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::StartTag);
-  ASSERT(hasName(token, paramTag));
+bool XSSAuditor::filterParamToken(const FilterTokenRequest& request) {
+  ASSERT(request.token.type() == HTMLTokenTypes::StartTag);
+  ASSERT(hasName(request.token, paramTag));
 
   size_t indexOfNameAttribute;
-  if (!findAttributeWithName(token, nameAttr, indexOfNameAttribute))
+  if (!findAttributeWithName(request.token, nameAttr, indexOfNameAttribute))
     return false;
 
   const HTMLToken::Attribute& nameAttribute =
-      token.attributes().at(indexOfNameAttribute);
+      request.token.attributes().at(indexOfNameAttribute);
   String name =
       String(nameAttribute.m_value.data(), nameAttribute.m_value.size());
 
   if (!HTMLParamElement::isURLParameter(name))
     return false;
 
-  return eraseAttributeIfInjected(token, valueAttr, blankURL().string(),
+  return eraseAttributeIfInjected(request, valueAttr, blankURL().string(),
                                   SrcLikeAttribute);
 }
 
-bool XSSAuditor::filterEmbedToken(HTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::StartTag);
-  ASSERT(hasName(token, embedTag));
+bool XSSAuditor::filterEmbedToken(const FilterTokenRequest& request) {
+  ASSERT(request.token.type() == HTMLTokenTypes::StartTag);
+  ASSERT(hasName(request.token, embedTag));
 
   bool didBlockScript = false;
-  if (isContainedInRequest(decodedSnippetForName(token))) {
+  if (isContainedInRequest(decodedSnippetForName(request))) {
     didBlockScript |=
-        eraseAttributeIfInjected(token, codeAttr, String(), SrcLikeAttribute);
+        eraseAttributeIfInjected(request, codeAttr, String(), SrcLikeAttribute);
     didBlockScript |= eraseAttributeIfInjected(
-        token, srcAttr, blankURL().string(), SrcLikeAttribute);
-    didBlockScript |= eraseAttributeIfInjected(token, typeAttr);
+        request, srcAttr, blankURL().string(), SrcLikeAttribute);
+    didBlockScript |= eraseAttributeIfInjected(request, typeAttr);
   }
   return didBlockScript;
 }
 
-bool XSSAuditor::filterAppletToken(HTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::StartTag);
-  ASSERT(hasName(token, appletTag));
+bool XSSAuditor::filterAppletToken(const FilterTokenRequest& request) {
+  ASSERT(request.token.type() == HTMLTokenTypes::StartTag);
+  ASSERT(hasName(request.token, appletTag));
 
   bool didBlockScript = false;
-  if (isContainedInRequest(decodedSnippetForName(token))) {
+  if (isContainedInRequest(decodedSnippetForName(request))) {
     didBlockScript |=
-        eraseAttributeIfInjected(token, codeAttr, String(), SrcLikeAttribute);
-    didBlockScript |= eraseAttributeIfInjected(token, objectAttr);
+        eraseAttributeIfInjected(request, codeAttr, String(), SrcLikeAttribute);
+    didBlockScript |= eraseAttributeIfInjected(request, objectAttr);
   }
   return didBlockScript;
 }
 
-bool XSSAuditor::filterIframeToken(HTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::StartTag);
-  ASSERT(hasName(token, iframeTag));
+bool XSSAuditor::filterIframeToken(const FilterTokenRequest& request) {
+  ASSERT(request.token.type() == HTMLTokenTypes::StartTag);
+  ASSERT(hasName(request.token, iframeTag));
 
   bool didBlockScript = false;
-  if (isContainedInRequest(decodedSnippetForName(token))) {
+  if (isContainedInRequest(decodedSnippetForName(request))) {
     didBlockScript |=
-        eraseAttributeIfInjected(token, srcAttr, String(), SrcLikeAttribute);
-    didBlockScript |= eraseAttributeIfInjected(token, srcdocAttr, String(),
+        eraseAttributeIfInjected(request, srcAttr, String(), SrcLikeAttribute);
+    didBlockScript |= eraseAttributeIfInjected(request, srcdocAttr, String(),
                                                ScriptLikeAttribute);
   }
   return didBlockScript;
 }
 
-bool XSSAuditor::filterMetaToken(HTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::StartTag);
-  ASSERT(hasName(token, metaTag));
+bool XSSAuditor::filterMetaToken(const FilterTokenRequest& request) {
+  ASSERT(request.token.type() == HTMLTokenTypes::StartTag);
+  ASSERT(hasName(request.token, metaTag));
 
-  return eraseAttributeIfInjected(token, http_equivAttr);
+  return eraseAttributeIfInjected(request, http_equivAttr);
 }
 
-bool XSSAuditor::filterBaseToken(HTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::StartTag);
-  ASSERT(hasName(token, baseTag));
+bool XSSAuditor::filterBaseToken(const FilterTokenRequest& request) {
+  ASSERT(request.token.type() == HTMLTokenTypes::StartTag);
+  ASSERT(hasName(request.token, baseTag));
 
-  return eraseAttributeIfInjected(token, hrefAttr);
+  return eraseAttributeIfInjected(request, hrefAttr);
 }
 
-bool XSSAuditor::filterFormToken(HTMLToken& token) {
-  ASSERT(token.type() == HTMLTokenTypes::StartTag);
-  ASSERT(hasName(token, formTag));
+bool XSSAuditor::filterFormToken(const FilterTokenRequest& request) {
+  ASSERT(request.token.type() == HTMLTokenTypes::StartTag);
+  ASSERT(hasName(request.token, formTag));
 
-  return eraseAttributeIfInjected(token, actionAttr, blankURL().string());
+  return eraseAttributeIfInjected(request, actionAttr, blankURL().string());
 }
 
-bool XSSAuditor::eraseDangerousAttributesIfInjected(HTMLToken& token) {
+bool XSSAuditor::eraseDangerousAttributesIfInjected(
+    const FilterTokenRequest& request) {
   DEFINE_STATIC_LOCAL(String, safeJavaScriptURL,
                       (ASCIILiteral("javascript:void(0)")));
 
   bool didBlockScript = false;
-  for (size_t i = 0; i < token.attributes().size(); ++i) {
-    const HTMLToken::Attribute& attribute = token.attributes().at(i);
+  for (size_t i = 0; i < request.token.attributes().size(); ++i) {
+    const HTMLToken::Attribute& attribute = request.token.attributes().at(i);
     bool isInlineEventHandler = isNameOfInlineEventHandler(attribute.m_name);
     bool valueContainsJavaScriptURL =
         !isInlineEventHandler &&
@@ -498,27 +501,27 @@ bool XSSAuditor::eraseDangerousAttributesIfInjected(HTMLToken& token) {
             String(attribute.m_value.data(), attribute.m_value.size())));
     if (!isInlineEventHandler && !valueContainsJavaScriptURL)
       continue;
-    if (!isContainedInRequest(
-            decodedSnippetForAttribute(token, attribute, ScriptLikeAttribute)))
+    if (!isContainedInRequest(decodedSnippetForAttribute(request, attribute,
+                                                         ScriptLikeAttribute)))
       continue;
-    token.eraseValueOfAttribute(i);
+    request.token.eraseValueOfAttribute(i);
     if (valueContainsJavaScriptURL)
-      token.appendToAttributeValue(i, safeJavaScriptURL);
+      request.token.appendToAttributeValue(i, safeJavaScriptURL);
     didBlockScript = true;
   }
   return didBlockScript;
 }
 
-bool XSSAuditor::eraseAttributeIfInjected(HTMLToken& token,
+bool XSSAuditor::eraseAttributeIfInjected(const FilterTokenRequest& request,
                                           const QualifiedName& attributeName,
                                           const String& replacementValue,
                                           AttributeKind treatment) {
   size_t indexOfAttribute = 0;
-  if (findAttributeWithName(token, attributeName, indexOfAttribute)) {
+  if (findAttributeWithName(request.token, attributeName, indexOfAttribute)) {
     const HTMLToken::Attribute& attribute =
-        token.attributes().at(indexOfAttribute);
+        request.token.attributes().at(indexOfAttribute);
     if (isContainedInRequest(
-            decodedSnippetForAttribute(token, attribute, treatment))) {
+            decodedSnippetForAttribute(request, attribute, treatment))) {
       if (threadSafeMatch(attributeName, srcAttr) &&
           isLikelySafeResource(
               String(attribute.m_value.data(), attribute.m_value.size())))
@@ -527,36 +530,38 @@ bool XSSAuditor::eraseAttributeIfInjected(HTMLToken& token,
           !isDangerousHTTPEquiv(
               String(attribute.m_value.data(), attribute.m_value.size())))
         return false;
-      token.eraseValueOfAttribute(indexOfAttribute);
+      request.token.eraseValueOfAttribute(indexOfAttribute);
       if (!replacementValue.isEmpty())
-        token.appendToAttributeValue(indexOfAttribute, replacementValue);
+        request.token.appendToAttributeValue(indexOfAttribute,
+                                             replacementValue);
       return true;
     }
   }
   return false;
 }
 
-String XSSAuditor::decodedSnippetForName(const HTMLToken& token) {
+String XSSAuditor::decodedSnippetForName(const FilterTokenRequest& request) {
   // Grab a fixed number of characters equal to the length of the token's name
   // plus one (to account for the "<").
-  return fullyDecodeString(m_parser->sourceForToken(token),
-                           m_parser->document()->decoder())
-      .substring(0, token.name().size() + 1);
+  return fullyDecodeString(request.sourceTracker.sourceForToken(request.token),
+                           request.decoder)
+      .substring(0, request.token.name().size() + 1);
 }
 
 String XSSAuditor::decodedSnippetForAttribute(
-    const HTMLToken& token,
+    const FilterTokenRequest& request,
     const HTMLToken::Attribute& attribute,
     AttributeKind treatment) {
   // The range doesn't inlcude the character which terminates the value. So,
   // for an input of |name="value"|, the snippet is |name="value|. For an
   // unquoted input of |name=value |, the snippet is |name=value|.
   // FIXME: We should grab one character before the name also.
-  int start = attribute.m_nameRange.m_start - token.startIndex();
-  int end = attribute.m_valueRange.m_end - token.startIndex();
-  String decodedSnippet = fullyDecodeString(
-      m_parser->sourceForToken(token).substring(start, end - start),
-      m_parser->document()->decoder());
+  int start = attribute.m_nameRange.m_start - request.token.startIndex();
+  int end = attribute.m_valueRange.m_end - request.token.startIndex();
+  String decodedSnippet =
+      fullyDecodeString(request.sourceTracker.sourceForToken(request.token)
+                            .substring(start, end - start),
+                        request.decoder);
   decodedSnippet.truncate(kMaximumFragmentLengthTarget);
   if (treatment == SrcLikeAttribute) {
     int slashCount = 0;
@@ -620,8 +625,9 @@ String XSSAuditor::decodedSnippetForAttribute(
   return decodedSnippet;
 }
 
-String XSSAuditor::decodedSnippetForJavaScript(const HTMLToken& token) {
-  String string = m_parser->sourceForToken(token);
+String XSSAuditor::decodedSnippetForJavaScript(
+    const FilterTokenRequest& request) {
+  String string = request.sourceTracker.sourceForToken(request.token);
   size_t startPosition = 0;
   size_t endPosition = string.length();
   size_t foundPosition = notFound;
@@ -694,7 +700,7 @@ String XSSAuditor::decodedSnippetForJavaScript(const HTMLToken& token) {
 
     result = fullyDecodeString(
         string.substring(startPosition, foundPosition - startPosition),
-        m_parser->document()->decoder());
+        request.decoder);
     startPosition = foundPosition + 1;
   }
   return result;

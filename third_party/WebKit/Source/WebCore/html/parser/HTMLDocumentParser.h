@@ -82,7 +82,6 @@ class HTMLDocumentParser : public ScriptableDocumentParser,
       FragmentScriptingPermission = AllowScriptingContent);
 
   HTMLTokenizer* tokenizer() const { return m_tokenizer.get(); }
-  String sourceForToken(const HTMLToken&);
 
   virtual TextPosition textPosition() const;
   virtual OrdinalNumber lineNumber() const;
