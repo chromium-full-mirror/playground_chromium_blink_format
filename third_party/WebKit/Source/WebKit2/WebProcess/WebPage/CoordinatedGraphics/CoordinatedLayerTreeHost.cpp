@@ -478,6 +478,7 @@ void CoordinatedLayerTreeHost::checkCustomFilterProgramProxies(
 
     if (!customFilterProgramProxy->client()) {
       customFilterProgramProxy->setClient(this);
+      m_customFilterPrograms.add(customFilterProgramProxy.get());
       m_webPage->send(
           Messages::CoordinatedLayerTreeHostProxy::CreateCustomFilterProgram(
               customFilterProgramProxy->id(),
