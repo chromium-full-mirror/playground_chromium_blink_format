@@ -98,13 +98,12 @@ static void freeV8NPObject(NPObject* npObject) {
 static PassOwnArrayPtr<v8::Handle<v8::Value>> createValueListFromVariantArgs(
     const NPVariant* arguments,
     uint32_t argumentCount,
-    NPObject* owner,
-    v8::Isolate* isolate) {
+    NPObject* owner) {
   OwnArrayPtr<v8::Handle<v8::Value>> argv =
       adoptArrayPtr(new v8::Handle<v8::Value>[argumentCount]);
   for (uint32_t index = 0; index < argumentCount; index++) {
     const NPVariant* arg = &arguments[index];
-    argv[index] = convertNPVariantToV8Object(arg, owner, isolate);
+    argv[index] = convertNPVariantToV8Object(arg, owner);
   }
   return argv.release();
 }
@@ -200,8 +199,6 @@ bool _NPN_Invoke(NPP npp,
   if (!npObject)
     return false;
 
-  v8::Isolate* isolate = v8::Isolate::GetCurrent();
-
   if (npObject->_class != npScriptObjectClass) {
     if (npObject->_class->invoke)
       return npObject->_class->invoke(npObject, methodName, arguments,
@@ -253,8 +250,8 @@ bool _NPN_Invoke(NPP npp,
   // Call the function object.
   v8::Handle<v8::Function> function =
       v8::Handle<v8::Function>::Cast(functionObject);
-  OwnArrayPtr<v8::Handle<v8::Value>> argv = createValueListFromVariantArgs(
-      arguments, argumentCount, npObject, isolate);
+  OwnArrayPtr<v8::Handle<v8::Value>> argv =
+      createValueListFromVariantArgs(arguments, argumentCount, npObject);
   v8::Local<v8::Value> resultObject = frame->script()->callFunction(
       function, v8NpObject->v8Object, argumentCount, argv.get());
 
@@ -277,8 +274,6 @@ bool _NPN_InvokeDefault(NPP npp,
                         NPVariant* result) {
   if (!npObject)
     return false;
-
-  v8::Isolate* isolate = v8::Isolate::GetCurrent();
 
   if (npObject->_class != npScriptObjectClass) {
     if (npObject->_class->invokeDefault)
@@ -312,8 +307,8 @@ bool _NPN_InvokeDefault(NPP npp,
     Frame* frame = v8NpObject->rootObject->frame();
     ASSERT(frame);
 
-    OwnArrayPtr<v8::Handle<v8::Value>> argv = createValueListFromVariantArgs(
-        arguments, argumentCount, npObject, isolate);
+    OwnArrayPtr<v8::Handle<v8::Value>> argv =
+        createValueListFromVariantArgs(arguments, argumentCount, npObject);
     resultObject = frame->script()->callFunction(function, functionObject,
                                                  argumentCount, argv.get());
   }
@@ -447,11 +442,11 @@ bool _NPN_SetProperty(NPP npp,
     ExceptionCatcher exceptionCatcher;
 
     v8::Handle<v8::Object> obj(object->v8Object);
-    obj->Set(npIdentifierToV8Identifier(propertyName),
-             convertNPVariantToV8Object(
-                 value,
-                 object->rootObject->frame()->script()->windowScriptNPObject(),
-                 context->GetIsolate()));
+    obj->Set(
+        npIdentifierToV8Identifier(propertyName),
+        convertNPVariantToV8Object(
+            value,
+            object->rootObject->frame()->script()->windowScriptNPObject()));
     return true;
   }
 
@@ -625,8 +620,6 @@ bool _NPN_Construct(NPP npp,
   if (!npObject)
     return false;
 
-  v8::Isolate* isolate = v8::Isolate::GetCurrent();
-
   if (npObject->_class == npScriptObjectClass) {
     V8NPObject* object = reinterpret_cast<V8NPObject*>(npObject);
 
@@ -648,8 +641,8 @@ bool _NPN_Construct(NPP npp,
     if (!ctor->IsNull()) {
       Frame* frame = object->rootObject->frame();
       ASSERT(frame);
-      OwnArrayPtr<v8::Handle<v8::Value>> argv = createValueListFromVariantArgs(
-          arguments, argumentCount, npObject, isolate);
+      OwnArrayPtr<v8::Handle<v8::Value>> argv =
+          createValueListFromVariantArgs(arguments, argumentCount, npObject);
       resultObject = V8ObjectConstructor::newInstanceInDocument(
           ctor, argumentCount, argv.get(), frame ? frame->document() : 0);
     }

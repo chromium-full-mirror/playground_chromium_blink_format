@@ -80,13 +80,12 @@ void convertV8ObjectToNPVariant(v8::Local<v8::Value> object,
 }
 
 v8::Handle<v8::Value> convertNPVariantToV8Object(const NPVariant* variant,
-                                                 NPObject* npobject,
-                                                 v8::Isolate* isolate) {
+                                                 NPObject* npobject) {
   NPVariantType type = variant->type;
 
   switch (type) {
     case NPVariantType_Int32:
-      return v8Integer(NPVARIANT_TO_INT32(*variant), isolate);
+      return deprecatedV8Integer(NPVARIANT_TO_INT32(*variant));
     case NPVariantType_Double:
       return v8::Number::New(NPVARIANT_TO_DOUBLE(*variant));
     case NPVariantType_Bool:

@@ -405,7 +405,6 @@ void WebBindings::toNPVariant(v8::Local<v8::Value> object,
 }
 
 v8::Handle<v8::Value> WebBindings::toV8Value(const NPVariant* variant) {
-  v8::Isolate* isolate = v8::Isolate::GetCurrent();
   if (variant->type == NPVariantType_Object) {
     NPObject* object = NPVARIANT_TO_OBJECT(*variant);
     if (object->_class != npScriptObjectClass)
@@ -413,13 +412,12 @@ v8::Handle<v8::Value> WebBindings::toV8Value(const NPVariant* variant) {
     V8NPObject* v8Object = reinterpret_cast<V8NPObject*>(object);
     return convertNPVariantToV8Object(
         variant,
-        v8Object->rootObject->frame()->script()->windowScriptNPObject(),
-        isolate);
+        v8Object->rootObject->frame()->script()->windowScriptNPObject());
   }
   // Safe to pass 0 since we have checked the script object class to make sure
   // the
   // argument is a primitive v8 type.
-  return convertNPVariantToV8Object(variant, 0, isolate);
+  return convertNPVariantToV8Object(variant, 0);
 }
 #endif
 
