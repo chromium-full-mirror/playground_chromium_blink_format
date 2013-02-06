@@ -52,6 +52,7 @@ class PlatformEvent {
     GestureScrollBegin,
     GestureScrollEnd,
     GestureScrollUpdate,
+    GestureScrollUpdateWithoutPropagation,
     GestureTap,
     GestureTapDown,
     GestureTapDownCancel,

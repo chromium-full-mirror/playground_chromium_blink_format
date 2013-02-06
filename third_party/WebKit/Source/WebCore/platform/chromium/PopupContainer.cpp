@@ -363,7 +363,8 @@ bool PopupContainer::handleGestureEvent(
     }
     case PlatformEvent::GestureDoubleTap:
       break;
-    case PlatformEvent::GestureScrollUpdate: {
+    case PlatformEvent::GestureScrollUpdate:
+    case PlatformEvent::GestureScrollUpdateWithoutPropagation: {
       PlatformWheelEvent syntheticWheelEvent(
           gestureEvent.position(), gestureEvent.globalPosition(),
           gestureEvent.deltaX(), gestureEvent.deltaY(),
