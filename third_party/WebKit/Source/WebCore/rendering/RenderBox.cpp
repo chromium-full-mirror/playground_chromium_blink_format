@@ -3073,6 +3073,7 @@ LayoutUnit RenderBox::computeReplacedLogicalWidthUsing(
     case ViewportPercentageWidth:
     case ViewportPercentageHeight:
     case ViewportPercentageMin:
+    case ViewportPercentageMax:
       return adjustContentBoxLogicalWidthForBoxSizing(
           valueForLength(logicalWidth, 0, view()));
     case Percent:
@@ -3192,6 +3193,7 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
     case ViewportPercentageWidth:
     case ViewportPercentageHeight:
     case ViewportPercentageMin:
+    case ViewportPercentageMax:
       return adjustContentBoxLogicalHeightForBoxSizing(
           valueForLength(logicalHeight, 0, view()));
     default:

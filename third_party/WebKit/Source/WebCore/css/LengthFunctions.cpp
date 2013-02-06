@@ -83,6 +83,14 @@ LayoutUnit minimumValueForLength(const Length& length,
             length.viewportPercentageLength() / 100.0f);
       }
       return 0;
+    case ViewportPercentageMax:
+      if (renderView) {
+        IntSize viewportSize = renderView->viewportSize();
+        return static_cast<LayoutUnit>(
+            std::max(viewportSize.width(), viewportSize.height()) *
+            length.viewportPercentageLength() / 100.0f);
+      }
+      return 0;
     case FillAvailable:
     case Auto:
       return 0;
@@ -111,6 +119,7 @@ LayoutUnit valueForLength(const Length& length,
     case ViewportPercentageWidth:
     case ViewportPercentageHeight:
     case ViewportPercentageMin:
+    case ViewportPercentageMax:
       return minimumValueForLength(length, maximumValue, renderView,
                                    roundPercentages);
     case FillAvailable:
@@ -163,6 +172,14 @@ float floatValueForLength(const Length& length,
             length.viewportPercentageLength() / 100.0f);
       }
       return 0;
+    case ViewportPercentageMax:
+      if (renderView) {
+        IntSize viewportSize = renderView->viewportSize();
+        return static_cast<int>(
+            std::max(viewportSize.width(), viewportSize.height()) *
+            length.viewportPercentageLength() / 100.0f);
+      }
+      return 0;
     case Relative:
     case Intrinsic:
     case MinIntrinsic:
@@ -205,6 +222,14 @@ float floatValueForLength(const Length& length,
         IntSize viewportSize = renderView->viewportSize();
         return static_cast<int>(
             std::min(viewportSize.width(), viewportSize.height()) *
+            length.viewportPercentageLength() / 100.0f);
+      }
+      return 0;
+    case ViewportPercentageMax:
+      if (renderView) {
+        IntSize viewportSize = renderView->viewportSize();
+        return static_cast<int>(
+            std::max(viewportSize.width(), viewportSize.height()) *
             length.viewportPercentageLength() / 100.0f);
       }
       return 0;

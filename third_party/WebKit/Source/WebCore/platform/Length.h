@@ -48,6 +48,7 @@ enum LengthType {
   ViewportPercentageWidth,
   ViewportPercentageHeight,
   ViewportPercentageMin,
+  ViewportPercentageMax,
   Undefined
 };
 
@@ -259,7 +260,7 @@ struct Length {
   bool isViewportPercentage() const {
     LengthType lengthType = type();
     return lengthType >= ViewportPercentageWidth &&
-           lengthType <= ViewportPercentageMin;
+           lengthType <= ViewportPercentageMax;
   }
   float viewportPercentageLength() const {
     ASSERT(isViewportPercentage());
