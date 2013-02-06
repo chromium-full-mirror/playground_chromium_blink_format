@@ -66,6 +66,9 @@ class StorageManager : public ThreadSafeRefCounted<StorageManager>,
                          const SecurityOriginData&);
   void destroyStorageArea(CoreIPC::Connection*, uint64_t storageAreaID);
 
+  void dispatchMessageOnStorageManagerQueue(CoreIPC::Connection*,
+                                            CoreIPC::MessageDecoder*);
+
   RefPtr<WorkQueue> m_queue;
 };
 

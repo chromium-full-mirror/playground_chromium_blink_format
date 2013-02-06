@@ -56,7 +56,11 @@ void StorageManager::didReceiveMessageOnConnectionWorkQueue(
     OwnPtr<CoreIPC::MessageDecoder>& decoder) {
   if (decoder->messageReceiverName() ==
       Messages::StorageManager::messageReceiverName()) {
-    didReceiveStorageManagerMessageOnConnectionWorkQueue(connection, decoder);
+    // FIXME: We should come up with a better way to automatically dispatch
+    // messages on a given work queue.
+    m_queue->dispatch(
+        bind(&StorageManager::dispatchMessageOnStorageManagerQueue, this,
+             RefPtr<CoreIPC::Connection>(connection), decoder.leakPtr()));
     return;
   }
 }
@@ -72,5 +76,17 @@ void StorageManager::createStorageArea(CoreIPC::Connection*,
 }
 
 void StorageManager::destroyStorageArea(CoreIPC::Connection*, uint64_t) {}
+
+void StorageManager::dispatchMessageOnStorageManagerQueue(
+    CoreIPC::Connection* connection,
+    CoreIPC::MessageDecoder* decoder) {
+  ASSERT(decoder->messageReceiverName() ==
+         Messages::StorageManager::messageReceiverName());
+
+  OwnPtr<CoreIPC::MessageDecoder> decoderPtr = adoptPtr(decoder);
+  didReceiveStorageManagerMessageOnConnectionWorkQueue(connection, decoderPtr);
+
+  ASSERT(!decoderPtr);
+}
 
 }  // namespace WebKit
