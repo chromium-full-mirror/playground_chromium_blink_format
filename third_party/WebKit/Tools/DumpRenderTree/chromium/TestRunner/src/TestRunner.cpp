@@ -1764,6 +1764,7 @@ void TestRunner::setTouchDragDropEnabled(const CppArgumentList& arguments,
 
 void TestRunner::sendWebIntentResponse(const CppArgumentList& arguments,
                                        CppVariant* result) {
+#ifndef ANDROID
   v8::HandleScope scope;
   v8::Local<v8::Context> ctx = m_webView->mainFrame()->mainWorldScriptContext();
   result->set(m_webView->mainFrame()->selectionAsMarkup().utf8());
@@ -1783,10 +1784,12 @@ void TestRunner::sendWebIntentResponse(const CppArgumentList& arguments,
     request->postFailure(WebSerializedScriptValue::serialize(v8value));
   }
   result->setNull();
+#endif
 }
 
 void TestRunner::deliverWebIntent(const CppArgumentList& arguments,
                                   CppVariant* result) {
+#ifndef ANDROID
   if (arguments.size() < 3)
     return;
 
@@ -1806,6 +1809,7 @@ void TestRunner::deliverWebIntent(const CppArgumentList& arguments,
                         WebVector<WebString>(), WebVector<WebString>());
 
   m_webView->mainFrame()->deliverIntent(intent, 0, m_intentClient.get());
+#endif
 }
 
 void TestRunner::showWebInspector(const CppArgumentList&, CppVariant* result) {
