@@ -70,6 +70,8 @@ class Database : public DatabaseBase, public DatabaseBackendAsync {
                        PassRefPtr<VoidCallback> successCallback);
 
   // Internal engine support
+  static Database* from(DatabaseBackendAsync*);
+
   Vector<String> tableNames();
 
   virtual SecurityOrigin* securityOrigin() const;
@@ -90,11 +92,6 @@ class Database : public DatabaseBase, public DatabaseBackendAsync {
   SQLTransactionCoordinator* transactionCoordinator() const;
 
  private:
-  class DatabaseOpenTask;
-  class DatabaseCloseTask;
-  class DatabaseTransactionTask;
-  class DatabaseTableNamesTask;
-
   Database(PassRefPtr<DatabaseBackendContext>,
            const String& name,
            const String& expectedVersion,
