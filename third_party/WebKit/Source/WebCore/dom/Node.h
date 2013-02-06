@@ -450,12 +450,14 @@ class Node : public EventTarget,
     setFlag(flag, HasEventTargetDataFlag);
   }
 
+#if USE(V8)
   bool isV8CollectableDuringMinorGC() const {
     return getFlag(V8CollectableDuringMinorGCFlag);
   }
   void setV8CollectableDuringMinorGC(bool flag) {
     setFlag(flag, V8CollectableDuringMinorGCFlag);
   }
+#endif
 
   enum ShouldSetAttached { SetAttached, DoNotSetAttached };
   void lazyAttach(ShouldSetAttached = SetAttached);
@@ -854,7 +856,9 @@ class Node : public EventTarget,
     HasCustomCallbacksFlag = 1 << 21,
     HasScopedHTMLStyleChildFlag = 1 << 22,
     HasEventTargetDataFlag = 1 << 23,
+#if USE(V8)
     V8CollectableDuringMinorGCFlag = 1 << 24,
+#endif
     NeedsShadowTreeWalkerFlag = 1 << 25,
     IsInShadowTreeFlag = 1 << 26,
 
