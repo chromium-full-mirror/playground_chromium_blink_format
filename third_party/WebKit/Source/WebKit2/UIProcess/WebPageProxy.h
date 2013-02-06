@@ -1322,6 +1322,7 @@ class WebPageProxy : public APIObject
 #if ENABLE(NETSCAPE_PLUGIN_API)
   void getPluginPath(const String& mimeType,
                      const String& urlString,
+                     const String& documentURLString,
                      String& pluginPath,
                      uint32_t& pluginLoadPolicy);
 #endif

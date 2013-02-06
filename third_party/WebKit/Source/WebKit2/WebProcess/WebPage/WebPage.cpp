@@ -532,10 +532,13 @@ PassRefPtr<Plugin> WebPage::createPlugin(WebFrame* frame,
                                          const Plugin::Parameters& parameters) {
   String pluginPath;
   uint32_t pluginLoadPolicy;
-  if (!sendSync(Messages::WebPageProxy::GetPluginPath(parameters.mimeType,
-                                                      parameters.url.string()),
-                Messages::WebPageProxy::GetPluginPath::Reply(
-                    pluginPath, pluginLoadPolicy))) {
+
+  String documentURLString = pluginElement->document()->url().string();
+  if (!sendSync(
+          Messages::WebPageProxy::GetPluginPath(
+              parameters.mimeType, parameters.url.string(), documentURLString),
+          Messages::WebPageProxy::GetPluginPath::Reply(pluginPath,
+                                                       pluginLoadPolicy))) {
     return 0;
   }
 
@@ -3985,6 +3988,7 @@ bool WebPage::canPluginHandleResponse(const ResourceResponse& response) {
   uint32_t pluginLoadPolicy;
 
   if (!sendSync(Messages::WebPageProxy::GetPluginPath(response.mimeType(),
+                                                      response.url().string(),
                                                       response.url().string()),
                 Messages::WebPageProxy::GetPluginPath::Reply(pluginPath,
                                                              pluginLoadPolicy)))

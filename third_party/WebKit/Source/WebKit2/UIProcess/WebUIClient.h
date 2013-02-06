@@ -169,6 +169,7 @@ class WebUIClient
       WebPageProxy*,
       const String& identifier,
       const String& displayName,
+      const String& documentURLString,
       PluginModuleLoadPolicy currentPluginLoadPolicy);
 };
 

@@ -458,6 +458,7 @@ typedef WKPluginLoadPolicy (*WKPagePluginLoadPolicyCallback)(
     WKPageRef page,
     WKStringRef identifier,
     WKStringRef displayName,
+    WKURLRef documentURL,
     WKPluginLoadPolicy currentPluginLoadPolicy,
     const void* clientInfo);
 

@@ -1308,6 +1308,7 @@ void WebPageProxy::handleKeyboardEvent(const NativeWebKeyboardEvent& event) {
 #if ENABLE(NETSCAPE_PLUGIN_API)
 void WebPageProxy::getPluginPath(const String& mimeType,
                                  const String& urlString,
+                                 const String& documentURLString,
                                  String& pluginPath,
                                  uint32_t& pluginLoadPolicy) {
   MESSAGE_CHECK_URL(urlString);
@@ -1326,7 +1327,8 @@ void WebPageProxy::getPluginPath(const String& mimeType,
   PluginModuleLoadPolicy currentPluginLoadPolicy =
       static_cast<PluginModuleLoadPolicy>(pluginLoadPolicy);
   pluginLoadPolicy = m_uiClient.pluginLoadPolicy(
-      this, plugin.bundleIdentifier, plugin.info.name, currentPluginLoadPolicy);
+      this, plugin.bundleIdentifier, plugin.info.name, documentURLString,
+      currentPluginLoadPolicy);
 #endif
 
   if (pluginLoadPolicy != PluginModuleLoadNormally)
