@@ -204,8 +204,6 @@ class RenderBoxModelObject : public RenderLayerModelObject {
 
   virtual LayoutUnit containingBlockLogicalWidthForContent() const;
 
-  virtual void childBecameNonInline(RenderObject* /*child*/) {}
-
   void paintBorder(const PaintInfo&,
                    const LayoutRect&,
                    const RenderStyle*,
