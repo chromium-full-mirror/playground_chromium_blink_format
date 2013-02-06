@@ -461,6 +461,7 @@ class RenderBox : public RenderBoxModelObject {
   void setOverrideContainingBlockContentLogicalWidth(LayoutUnit);
   void setOverrideContainingBlockContentLogicalHeight(LayoutUnit);
   void clearContainingBlockOverrideSize();
+  void clearOverrideContainingBlockContentLogicalHeight();
 
   virtual LayoutSize offsetFromContainer(RenderObject*,
                                          const LayoutPoint&,
