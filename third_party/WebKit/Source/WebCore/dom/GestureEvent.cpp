@@ -49,7 +49,6 @@ PassRefPtr<GestureEvent> GestureEvent::create(
       eventType = eventNames().gesturescrollendEvent;
       break;
     case PlatformEvent::GestureScrollUpdate:
-    case PlatformEvent::GestureScrollUpdateWithoutPropagation:
       eventType = eventNames().gesturescrollupdateEvent;
       break;
     case PlatformEvent::GestureTap:
