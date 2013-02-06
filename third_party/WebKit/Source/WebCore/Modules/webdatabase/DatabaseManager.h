@@ -28,7 +28,6 @@
 
 #if ENABLE(SQL_DATABASE)
 
-#include "AbstractDatabaseServer.h"
 #include "DatabaseBasicTypes.h"
 #include "DatabaseDetails.h"
 #include "DatabaseError.h"
@@ -81,6 +80,8 @@ class DatabaseManager {
   void didConstructDatabaseContext() {}
   void didDestructDatabaseContext() {}
 #endif
+
+  static ExceptionCode exceptionCodeForDatabaseError(DatabaseError);
 
   PassRefPtr<Database> openDatabase(ScriptExecutionContext*,
                                     const String& name,
@@ -141,6 +142,16 @@ class DatabaseManager {
   // it already exist previously. Otherwise, it returns 0.
   PassRefPtr<DatabaseContext> existingDatabaseContextFor(
       ScriptExecutionContext*);
+
+  PassRefPtr<DatabaseBackend> openDatabaseBackend(ScriptExecutionContext*,
+                                                  DatabaseType,
+                                                  const String& name,
+                                                  const String& expectedVersion,
+                                                  const String& displayName,
+                                                  unsigned long estimatedSize,
+                                                  bool setVersionInNewDatabase,
+                                                  DatabaseError&,
+                                                  String& errorMessage);
 
   static void logErrorMessage(ScriptExecutionContext*, const String& message);
 

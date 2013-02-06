@@ -45,6 +45,10 @@ class DatabaseBackendSync : public DatabaseBackend {
  public:
   virtual ~DatabaseBackendSync();
 
+  virtual bool openAndVerifyVersion(bool setVersionInNewDatabase,
+                                    DatabaseError&,
+                                    String& errorMessage);
+
  protected:
   DatabaseBackendSync(PassRefPtr<DatabaseBackendContext>,
                       const String& name,
@@ -52,8 +56,6 @@ class DatabaseBackendSync : public DatabaseBackend {
                       const String& displayName,
                       unsigned long estimatedSize);
 
-  friend class DatabaseManager;  // FIXME: remove this once we have isolated
-                                 // this to the backend.
   friend class DatabaseServer;
 };
 

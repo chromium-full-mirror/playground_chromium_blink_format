@@ -33,8 +33,8 @@
 namespace WebCore {
 
 ENUM_CLASS(DatabaseError) {
-  None = 0, CannotOpenDatabase, DatabaseIsBeingDeleted,
-  DatabaseSizeExceededQuota, DatabaseSizeOverflowed
+  None = 0, DatabaseIsBeingDeleted, DatabaseSizeExceededQuota,
+  DatabaseSizeOverflowed, GenericSecurityError, InvalidDatabaseState
 }
 ENUM_CLASS_END(DatabaseError);
 

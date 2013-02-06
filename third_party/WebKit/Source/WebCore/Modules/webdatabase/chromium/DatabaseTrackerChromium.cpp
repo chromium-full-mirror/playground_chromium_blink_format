@@ -41,6 +41,7 @@
 #include "SecurityOrigin.h"
 #include "SecurityOriginHash.h"
 #include "SQLiteFileSystem.h"
+#include <wtf/Assertions.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/text/WTFString.h>
 
@@ -60,11 +61,24 @@ bool DatabaseTracker::canEstablishDatabase(
     DatabaseBackendContext* databaseContext,
     const String& name,
     const String& displayName,
-    unsigned long estimatedSize) {
+    unsigned long estimatedSize,
+    DatabaseError& error) {
   ScriptExecutionContext* scriptExecutionContext =
       databaseContext->scriptExecutionContext();
-  return DatabaseObserver::canEstablishDatabase(scriptExecutionContext, name,
-                                                displayName, estimatedSize);
+  bool success = DatabaseObserver::canEstablishDatabase(
+      scriptExecutionContext, name, displayName, estimatedSize);
+  if (!success)
+    error = DatabaseError::GenericSecurityError;
+  return success;
+}
+
+bool DatabaseTracker::retryCanEstablishDatabase(DatabaseBackendContext*,
+                                                const String&,
+                                                const String&,
+                                                unsigned long,
+                                                DatabaseError&) {
+  ASSERT_NOT_REACHED();
+  return false;
 }
 
 void DatabaseTracker::setDatabaseDetails(SecurityOrigin*,

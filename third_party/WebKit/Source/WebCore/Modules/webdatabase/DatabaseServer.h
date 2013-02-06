@@ -47,6 +47,18 @@ class DatabaseServer : public AbstractDatabaseServer {
                                      const String& name,
                                      bool createIfDoesNotExist);
 
+  virtual PassRefPtr<DatabaseBackend> openDatabase(
+      RefPtr<DatabaseBackendContext>&,
+      DatabaseType,
+      const String& name,
+      const String& expectedVersion,
+      const String& displayName,
+      unsigned long estimatedSize,
+      bool setVersionInNewDatabase,
+      DatabaseError&,
+      String& errorMessage,
+      OpenAttempt);
+
 #if !PLATFORM(CHROMIUM)
   virtual bool hasEntryForOrigin(SecurityOrigin*);
   virtual void origins(Vector<RefPtr<SecurityOrigin>>& result);
@@ -75,16 +87,19 @@ class DatabaseServer : public AbstractDatabaseServer {
 
   virtual void interruptAllDatabasesForContext(const DatabaseBackendContext*);
 
-  virtual bool canEstablishDatabase(DatabaseBackendContext*,
-                                    const String& name,
-                                    const String& displayName,
-                                    unsigned long estimatedSize);
-
-  virtual void setDatabaseDetails(SecurityOrigin*,
-                                  const String& name,
-                                  const String& displayName,
-                                  unsigned long estimatedSize);
   virtual unsigned long long getMaxSizeForDatabase(const DatabaseBackend*);
+
+ protected:
+  virtual PassRefPtr<DatabaseBackend> createDatabase(
+      RefPtr<DatabaseBackendContext>&,
+      DatabaseType,
+      const String& name,
+      const String& expectedVersion,
+      const String& displayName,
+      unsigned long estimatedSize,
+      bool setVersionInNewDatabase,
+      DatabaseError&,
+      String& errorMessage);
 };
 
 }  // namespace WebCore

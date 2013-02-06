@@ -31,6 +31,7 @@
 
 #if ENABLE(SQL_DATABASE)
 
+#include "DatabaseError.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/text/StringHash.h>
@@ -77,7 +78,14 @@ class DatabaseTracker {
   bool canEstablishDatabase(DatabaseBackendContext*,
                             const String& name,
                             const String& displayName,
-                            unsigned long estimatedSize);
+                            unsigned long estimatedSize,
+                            DatabaseError&);
+  bool retryCanEstablishDatabase(DatabaseBackendContext*,
+                                 const String& name,
+                                 const String& displayName,
+                                 unsigned long estimatedSize,
+                                 DatabaseError&);
+
   void setDatabaseDetails(SecurityOrigin*,
                           const String& name,
                           const String& displayName,
@@ -99,6 +107,10 @@ class DatabaseTracker {
 
  private:
   explicit DatabaseTracker(const String& databasePath);
+
+  bool hasAdequateQuotaForOrigin(SecurityOrigin*,
+                                 unsigned long estimatedSize,
+                                 DatabaseError&);
 
 #if !PLATFORM(CHROMIUM)
  public:
