@@ -83,7 +83,8 @@ void V8DOMWrapper::setNamedHiddenReference(v8::Handle<v8::Object> parent,
 v8::Local<v8::Object> V8DOMWrapper::createWrapper(
     v8::Handle<v8::Object> creationContext,
     WrapperTypeInfo* type,
-    void* impl) {
+    void* impl,
+    v8::Isolate* isolate) {
   V8WrapperInstantiationScope scope(creationContext);
 
   V8PerContextData* perContextData = V8PerContextData::from(scope.context());
@@ -93,8 +94,8 @@ v8::Local<v8::Object> V8DOMWrapper::createWrapper(
                            type->getTemplate()->GetFunction());
 
   if (type == &V8HTMLDocument::info && !wrapper.IsEmpty())
-    wrapper =
-        V8HTMLDocument::wrapInShadowObject(wrapper, static_cast<Node*>(impl));
+    wrapper = V8HTMLDocument::wrapInShadowObject(
+        wrapper, static_cast<Node*>(impl), isolate);
 
   return wrapper;
 }

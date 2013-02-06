@@ -56,7 +56,8 @@ class V8DOMWrapper {
   static v8::Local<v8::Object> createWrapper(
       v8::Handle<v8::Object> creationContext,
       WrapperTypeInfo*,
-      void*);
+      void*,
+      v8::Isolate*);
 
   template <typename T>
   static inline v8::Persistent<v8::Object> associateObjectWithWrapper(

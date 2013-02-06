@@ -453,7 +453,7 @@ v8::Handle<v8::Object> V8TestInterface::createWrapper(
 #endif
 
   v8::Handle<v8::Object> wrapper =
-      V8DOMWrapper::createWrapper(creationContext, &info, impl.get());
+      V8DOMWrapper::createWrapper(creationContext, &info, impl.get(), isolate);
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
 
