@@ -940,7 +940,7 @@ bool SelectorChecker::checkOne(
         AtomicString value;
 #if ENABLE(VIDEO_TRACK)
         if (element->isWebVTTElement())
-          value = element->getAttribute(langAttr);
+          value = toWebVTTElement(element)->language();
         else
 #endif
           value = element->computeInheritedLanguage();

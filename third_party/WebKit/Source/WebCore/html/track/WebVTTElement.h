@@ -61,6 +61,8 @@ class WebVTTElement : public Element {
   void setIsPastNode(bool value) { m_isPastNode = value; }
 
   virtual bool isWebVTTElement() const OVERRIDE { return true; }
+  AtomicString language() const { return m_language; }
+  void setLanguage(AtomicString value) { m_language = value; }
 
   static const QualifiedName& voiceAttributeName() {
     DEFINE_STATIC_LOCAL(QualifiedName, voiceAttr,
@@ -79,6 +81,8 @@ class WebVTTElement : public Element {
 
   unsigned m_isPastNode : 1;
   unsigned m_webVTTNodeType : 4;
+
+  AtomicString m_language;
 };
 
 inline WebVTTElement* toWebVTTElement(Node* node) {

@@ -77,7 +77,10 @@ PassRefPtr<WebVTTElement> WebVTTElement::create(WebVTTNodeType nodeType,
 }
 
 PassRefPtr<Element> WebVTTElement::cloneElementWithoutAttributesAndChildren() {
-  return create(static_cast<WebVTTNodeType>(m_webVTTNodeType), document());
+  RefPtr<WebVTTElement> clone =
+      create(static_cast<WebVTTNodeType>(m_webVTTNodeType), document());
+  clone->setLanguage(m_language);
+  return clone;
 }
 
 PassRefPtr<HTMLElement> WebVTTElement::createEquivalentHTMLElement(
@@ -90,6 +93,8 @@ PassRefPtr<HTMLElement> WebVTTElement::createEquivalentHTMLElement(
       htmlElement = HTMLElement::create(HTMLNames::spanTag, document);
       htmlElement.get()->setAttribute(HTMLNames::titleAttr,
                                       getAttribute(voiceAttributeName()));
+      htmlElement.get()->setAttribute(HTMLNames::langAttr,
+                                      getAttribute(langAttributeName()));
       break;
     case WebVTTNodeTypeItalic:
       htmlElement = HTMLElement::create(HTMLNames::iTag, document);
@@ -110,8 +115,6 @@ PassRefPtr<HTMLElement> WebVTTElement::createEquivalentHTMLElement(
       ASSERT_NOT_REACHED();
   }
 
-  htmlElement.get()->setAttribute(HTMLNames::langAttr,
-                                  getAttribute(langAttributeName()));
   htmlElement.get()->setAttribute(HTMLNames::classAttr,
                                   getAttribute(HTMLNames::classAttr));
   return htmlElement;
