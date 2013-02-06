@@ -63,6 +63,7 @@ class WebMediaStreamTrack {
   WEBKIT_EXPORT bool isEnabled() const;
 
 #if WEBKIT_IMPLEMENTATION
+  WebMediaStreamTrack(PassRefPtr<WebCore::MediaStreamComponent>);
   WebMediaStreamTrack(WebCore::MediaStreamComponent*);
   WebMediaStreamTrack& operator=(WebCore::MediaStreamComponent*);
   operator WTF::PassRefPtr<WebCore::MediaStreamComponent>() const;

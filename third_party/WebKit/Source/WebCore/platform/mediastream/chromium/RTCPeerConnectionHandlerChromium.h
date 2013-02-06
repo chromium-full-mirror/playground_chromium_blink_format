@@ -85,6 +85,8 @@ class RTCPeerConnectionHandlerChromium
   virtual PassOwnPtr<RTCDataChannelHandler> createDataChannel(
       const String& label,
       bool reliable) OVERRIDE;
+  virtual PassOwnPtr<RTCDTMFSenderHandler> createDTMFSender(
+      PassRefPtr<MediaStreamComponent>) OVERRIDE;
   virtual void stop() OVERRIDE;
 
   // WebKit::WebRTCPeerConnectionHandlerClient implementation.

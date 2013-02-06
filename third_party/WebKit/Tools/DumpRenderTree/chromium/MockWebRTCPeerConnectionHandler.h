@@ -74,6 +74,8 @@ class MockWebRTCPeerConnectionHandler
   virtual WebKit::WebRTCDataChannelHandler* createDataChannel(
       const WebKit::WebString& label,
       bool reliable) OVERRIDE;
+  virtual WebKit::WebRTCDTMFSenderHandler* createDTMFSender(
+      const WebKit::WebMediaStreamTrack&) OVERRIDE;
   virtual void stop() OVERRIDE;
 
   // WebTask related methods

@@ -49,6 +49,7 @@ namespace WebCore {
 class MediaConstraints;
 class MediaStreamTrack;
 class RTCConfiguration;
+class RTCDTMFSender;
 class RTCDataChannel;
 class RTCErrorCallback;
 class RTCSessionDescription;
@@ -123,6 +124,9 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
       const Dictionary& dataChannelDict,
       ExceptionCode&);
 
+  PassRefPtr<RTCDTMFSender> createDTMFSender(PassRefPtr<MediaStreamTrack>,
+                                             ExceptionCode&);
+
   void close(ExceptionCode&);
 
   DEFINE_ATTRIBUTE_EVENT_LISTENER(negotiationneeded);
@@ -167,6 +171,7 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
       ExceptionCode&);
   void scheduleDispatchEvent(PassRefPtr<Event>);
   void scheduledEventTimerFired(Timer<RTCPeerConnection>*);
+  bool hasLocalStreamWithTrackId(const String& trackId);
 
   // EventTarget implementation.
   virtual EventTargetData* eventTargetData();
