@@ -1156,7 +1156,7 @@ String textTrackOffText() {
 
 String textTrackNoLabelText() {
   return WEB_UI_STRING(
-      "No label",
+      "Unknown",
       "Menu item label for a closed captions track that has no other name");
 }
 #endif
