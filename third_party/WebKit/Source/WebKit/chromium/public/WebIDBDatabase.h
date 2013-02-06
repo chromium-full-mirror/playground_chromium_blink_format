@@ -33,6 +33,7 @@
 
 namespace WebKit {
 
+class WebData;
 class WebFrame;
 class WebIDBCallbacks;
 class WebIDBDatabaseCallbacks;
@@ -105,6 +106,16 @@ class WebIDBDatabase {
   virtual void put(long long transactionId,
                    long long objectStoreId,
                    WebVector<unsigned char>* value,
+                   const WebIDBKey&,
+                   PutMode,
+                   WebIDBCallbacks*,
+                   const WebVector<long long>& indexIds,
+                   const WebVector<WebIndexKeys>&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
+  virtual void put(long long transactionId,
+                   long long objectStoreId,
+                   const WebData& value,
                    const WebIDBKey&,
                    PutMode,
                    WebIDBCallbacks*,
