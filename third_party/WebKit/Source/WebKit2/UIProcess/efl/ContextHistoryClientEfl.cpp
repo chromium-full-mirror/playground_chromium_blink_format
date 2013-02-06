@@ -59,7 +59,7 @@ void ContextHistoryClientEfl::didNavigateWithNavigationData(
 
   RefPtr<EwkNavigationData> navigationDataEwk =
       EwkNavigationData::create(navigationData);
-  historyClient->m_navigate(EwkView::viewFromPageViewMap(page),
+  historyClient->m_navigate(EwkView::toEvasObject(page),
                             navigationDataEwk.get(), historyClient->m_userData);
 }
 
@@ -78,8 +78,8 @@ void ContextHistoryClientEfl::didPerformClientRedirect(WKContextRef,
   WKEinaSharedString sourceURLString(sourceURL);
   WKEinaSharedString destinationURLString(destinationURL);
 
-  historyClient->m_clientRedirect(EwkView::viewFromPageViewMap(page),
-                                  sourceURLString, destinationURLString,
+  historyClient->m_clientRedirect(EwkView::toEvasObject(page), sourceURLString,
+                                  destinationURLString,
                                   historyClient->m_userData);
 }
 
@@ -98,8 +98,8 @@ void ContextHistoryClientEfl::didPerformServerRedirect(WKContextRef,
   WKEinaSharedString sourceURLString(sourceURL);
   WKEinaSharedString destinationURLString(destinationURL);
 
-  historyClient->m_serverRedirect(EwkView::viewFromPageViewMap(page),
-                                  sourceURLString, destinationURLString,
+  historyClient->m_serverRedirect(EwkView::toEvasObject(page), sourceURLString,
+                                  destinationURLString,
                                   historyClient->m_userData);
 }
 
@@ -118,7 +118,7 @@ void ContextHistoryClientEfl::didUpdateHistoryTitle(WKContextRef,
   WKEinaSharedString titleString(title);
   WKEinaSharedString stringURL(URL);
 
-  historyClient->m_titleUpdated(EwkView::viewFromPageViewMap(page), titleString,
+  historyClient->m_titleUpdated(EwkView::toEvasObject(page), titleString,
                                 stringURL, historyClient->m_userData);
 }
 

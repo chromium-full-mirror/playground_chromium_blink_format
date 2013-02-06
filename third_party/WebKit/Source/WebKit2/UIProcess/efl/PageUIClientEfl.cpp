@@ -91,15 +91,18 @@ void PageUIClientEfl::takeFocus(WKPageRef,
                                 WKFocusDirection,
                                 const void* clientInfo) {
   // FIXME: this is only a partial implementation.
-  evas_object_focus_set(toPageUIClientEfl(clientInfo)->m_view->view(), false);
+  evas_object_focus_set(toPageUIClientEfl(clientInfo)->m_view->evasObject(),
+                        false);
 }
 
 void PageUIClientEfl::focus(WKPageRef, const void* clientInfo) {
-  evas_object_focus_set(toPageUIClientEfl(clientInfo)->m_view->view(), true);
+  evas_object_focus_set(toPageUIClientEfl(clientInfo)->m_view->evasObject(),
+                        true);
 }
 
 void PageUIClientEfl::unfocus(WKPageRef, const void* clientInfo) {
-  evas_object_focus_set(toPageUIClientEfl(clientInfo)->m_view->view(), false);
+  evas_object_focus_set(toPageUIClientEfl(clientInfo)->m_view->evasObject(),
+                        false);
 }
 
 void PageUIClientEfl::runJavaScriptAlert(WKPageRef,

@@ -53,7 +53,7 @@ void WebFullScreenManagerProxy::enterFullScreen() {
     return;
 
   willEnterFullScreen();
-  EwkView::fromEvasObject(m_webView)->enterFullScreen();
+  toEwkView(m_webView)->enterFullScreen();
   didEnterFullScreen();
 }
 
@@ -62,7 +62,7 @@ void WebFullScreenManagerProxy::exitFullScreen() {
     return;
 
   willExitFullScreen();
-  EwkView::fromEvasObject(m_webView)->exitFullScreen();
+  toEwkView(m_webView)->exitFullScreen();
   didExitFullScreen();
 }
 
