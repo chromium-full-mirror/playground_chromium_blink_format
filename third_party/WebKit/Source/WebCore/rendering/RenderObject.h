@@ -279,10 +279,10 @@ class RenderObject : public CachedImageClient {
   void setNextSibling(RenderObject* next) { m_next = next; }
   void setParent(RenderObject* parent) {
     m_parent = parent;
-    if (parent && parent->inRenderFlowThread())
-      setInRenderFlowThread(true);
+    if (parent && parent->inRenderFlowThread() && !inRenderFlowThread())
+      setInRenderFlowThreadIncludingDescendants(true);
     else if (!parent && inRenderFlowThread())
-      setInRenderFlowThread(false);
+      setInRenderFlowThreadIncludingDescendants(false);
   }
   //////////////////////////////////////////
  private:
@@ -463,6 +463,8 @@ class RenderObject : public CachedImageClient {
   void setInRenderFlowThread(bool b = true) {
     m_bitfields.setInRenderFlowThread(b);
   }
+
+  void setInRenderFlowThreadIncludingDescendants(bool = true);
 
   virtual bool requiresForcedStyleRecalcPropagation() const { return false; }
 
