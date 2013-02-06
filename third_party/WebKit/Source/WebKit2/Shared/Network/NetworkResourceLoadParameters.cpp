@@ -44,7 +44,8 @@ NetworkResourceLoadParameters::NetworkResourceLoadParameters()
       m_priority(ResourceLoadPriorityVeryLow),
       m_contentSniffingPolicy(SniffContent),
       m_allowStoredCredentials(DoNotAllowStoredCredentials),
-      m_inPrivateBrowsingMode(false) {}
+      m_inPrivateBrowsingMode(false),
+      m_shouldClearReferrerOnHTTPSToHTTPRedirect(true) {}
 
 NetworkResourceLoadParameters::NetworkResourceLoadParameters(
     ResourceLoadIdentifier identifier,
@@ -54,7 +55,8 @@ NetworkResourceLoadParameters::NetworkResourceLoadParameters(
     ResourceLoadPriority priority,
     ContentSniffingPolicy contentSniffingPolicy,
     StoredCredentials allowStoredCredentials,
-    bool inPrivateBrowsingMode)
+    bool inPrivateBrowsingMode,
+    bool shouldClearReferrerOnHTTPSToHTTPRedirect)
     : m_identifier(identifier),
       m_webPageID(webPageID),
       m_webFrameID(webFrameID),
@@ -62,7 +64,9 @@ NetworkResourceLoadParameters::NetworkResourceLoadParameters(
       m_priority(priority),
       m_contentSniffingPolicy(contentSniffingPolicy),
       m_allowStoredCredentials(allowStoredCredentials),
-      m_inPrivateBrowsingMode(inPrivateBrowsingMode) {}
+      m_inPrivateBrowsingMode(inPrivateBrowsingMode),
+      m_shouldClearReferrerOnHTTPSToHTTPRedirect(
+          shouldClearReferrerOnHTTPSToHTTPRedirect) {}
 
 void NetworkResourceLoadParameters::encode(
     CoreIPC::ArgumentEncoder& encoder) const {
@@ -113,6 +117,7 @@ void NetworkResourceLoadParameters::encode(
   encoder.encodeEnum(m_contentSniffingPolicy);
   encoder.encodeEnum(m_allowStoredCredentials);
   encoder.encode(m_inPrivateBrowsingMode);
+  encoder.encode(m_shouldClearReferrerOnHTTPSToHTTPRedirect);
 }
 
 bool NetworkResourceLoadParameters::decode(
@@ -157,6 +162,8 @@ bool NetworkResourceLoadParameters::decode(
   if (!decoder.decodeEnum(result.m_allowStoredCredentials))
     return false;
   if (!decoder.decode(result.m_inPrivateBrowsingMode))
+    return false;
+  if (!decoder.decode(result.m_shouldClearReferrerOnHTTPSToHTTPRedirect))
     return false;
 
   return true;

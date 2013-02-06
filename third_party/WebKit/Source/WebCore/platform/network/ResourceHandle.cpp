@@ -56,12 +56,14 @@ void ResourceHandle::registerBuiltinConstructor(
   builtinResourceHandleConstructorMap().add(protocol, constructor);
 }
 
-ResourceHandle::ResourceHandle(const ResourceRequest& request,
+ResourceHandle::ResourceHandle(NetworkingContext* context,
+                               const ResourceRequest& request,
                                ResourceHandleClient* client,
                                bool defersLoading,
                                bool shouldContentSniff)
     : d(adoptPtr(new ResourceHandleInternal(
           this,
+          context,
           request,
           client,
           defersLoading,
@@ -89,13 +91,13 @@ PassRefPtr<ResourceHandle> ResourceHandle::create(
   if (protocolMapItem != builtinResourceHandleConstructorMap().end())
     return protocolMapItem->value(request, client);
 
-  RefPtr<ResourceHandle> newHandle(adoptRef(
-      new ResourceHandle(request, client, defersLoading, shouldContentSniff)));
+  RefPtr<ResourceHandle> newHandle(adoptRef(new ResourceHandle(
+      context, request, client, defersLoading, shouldContentSniff)));
 
   if (newHandle->d->m_scheduledFailureType != NoFailure)
     return newHandle.release();
 
-  if (newHandle->start(context))
+  if (newHandle->start())
     return newHandle.release();
 
   return 0;
@@ -137,6 +139,10 @@ void ResourceHandle::setClient(ResourceHandleClient* client) {
 
 ResourceRequest& ResourceHandle::firstRequest() {
   return d->m_firstRequest;
+}
+
+NetworkingContext* ResourceHandle::context() const {
+  return d->m_context.get();
 }
 
 const String& ResourceHandle::lastHTTPMethod() const {

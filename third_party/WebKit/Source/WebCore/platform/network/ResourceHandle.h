@@ -216,6 +216,8 @@ class ResourceHandle : public RefCounted<ResourceHandle>
 
   void fireFailure(Timer<ResourceHandle>*);
 
+  NetworkingContext* context() const;
+
   using RefCounted<ResourceHandle>::ref;
   using RefCounted<ResourceHandle>::deref;
 
@@ -234,7 +236,8 @@ class ResourceHandle : public RefCounted<ResourceHandle>
                                          BuiltinConstructor);
 
  protected:
-  ResourceHandle(const ResourceRequest&,
+  ResourceHandle(NetworkingContext*,
+                 const ResourceRequest&,
                  ResourceHandleClient*,
                  bool defersLoading,
                  bool shouldContentSniff);
@@ -246,7 +249,7 @@ class ResourceHandle : public RefCounted<ResourceHandle>
 
   void scheduleFailure(FailureType);
 
-  bool start(NetworkingContext*);
+  bool start();
 
   virtual void refAuthenticationClient() { ref(); }
   virtual void derefAuthenticationClient() { deref(); }

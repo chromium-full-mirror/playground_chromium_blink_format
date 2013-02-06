@@ -20,14 +20,20 @@
 #ifndef FrameNetworkingContext_h
 #define FrameNetworkingContext_h
 
+#include "Document.h"
 #include "Frame.h"
 #include "NetworkingContext.h"
+#include "ReferrerPolicy.h"
 
 namespace WebCore {
 
 class FrameNetworkingContext : public NetworkingContext {
  public:
   void invalidate() { m_frame = 0; }
+
+  virtual bool shouldClearReferrerOnHTTPSToHTTPRedirect() const {
+    return m_frame->document()->referrerPolicy() == ReferrerPolicyDefault;
+  }
 
  protected:
   explicit FrameNetworkingContext(Frame* frame) : m_frame(frame) {}

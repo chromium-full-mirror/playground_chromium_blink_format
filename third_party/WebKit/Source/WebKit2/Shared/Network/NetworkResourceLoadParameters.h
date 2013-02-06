@@ -52,7 +52,8 @@ class NetworkResourceLoadParameters {
                                 WebCore::ResourceLoadPriority,
                                 WebCore::ContentSniffingPolicy,
                                 WebCore::StoredCredentials,
-                                bool inPrivateBrowsingMode);
+                                bool inPrivateBrowsingMode,
+                                bool shouldClearReferrerOnHTTPSToHTTPRedirect);
 
   void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder&, NetworkResourceLoadParameters&);
@@ -75,6 +76,9 @@ class NetworkResourceLoadParameters {
     return m_allowStoredCredentials;
   }
   bool inPrivateBrowsingMode() const { return m_inPrivateBrowsingMode; }
+  bool shouldClearReferrerOnHTTPSToHTTPRedirect() const {
+    return m_shouldClearReferrerOnHTTPSToHTTPRedirect;
+  }
 
  private:
   ResourceLoadIdentifier m_identifier;
@@ -89,6 +93,7 @@ class NetworkResourceLoadParameters {
   WebCore::ContentSniffingPolicy m_contentSniffingPolicy;
   WebCore::StoredCredentials m_allowStoredCredentials;
   bool m_inPrivateBrowsingMode;
+  bool m_shouldClearReferrerOnHTTPSToHTTPRedirect;
 };
 
 }  // namespace WebKit

@@ -217,7 +217,8 @@ static CFURLRequestRef willSendRequest(CFURLConnectionRef conn,
   // Should not set Referer after a redirect from a secure resource to
   // non-secure one.
   if (!request.url().protocolIs("https") &&
-      protocolIs(request.httpReferrer(), "https"))
+      protocolIs(request.httpReferrer(), "https") &&
+      handle->context()->shouldClearReferrerOnHTTPSToHTTPRedirect())
     request.clearHTTPReferrer();
 
   handle->willSendRequest(request, cfRedirectResponse);
@@ -633,25 +634,25 @@ void ResourceHandle::createCFURLConnection(
       connectionProperties.get()));
 }
 
-bool ResourceHandle::start(NetworkingContext* context) {
-  if (!context)
+bool ResourceHandle::start() {
+  if (!d->m_context)
     return false;
 
   // If NetworkingContext is invalid then we are no longer attached to a Page,
   // this must be an attempted load from an unload handler, so let's just block
   // it.
-  if (!context->isValid())
+  if (!d->m_context->isValid())
     return false;
 
-  d->m_storageSession = context->storageSession().platformSession();
+  d->m_storageSession = d->m_context->storageSession().platformSession();
 
   bool shouldUseCredentialStorage =
       !client() || client()->shouldUseCredentialStorage(this);
 
-  createCFURLConnection(
-      shouldUseCredentialStorage,
-      shouldRelaxThirdPartyCookiePolicy(context, firstRequest().url()),
-      d->m_shouldContentSniff);
+  createCFURLConnection(shouldUseCredentialStorage,
+                        shouldRelaxThirdPartyCookiePolicy(d->m_context.get(),
+                                                          firstRequest().url()),
+                        d->m_shouldContentSniff);
 
 #if PLATFORM(WIN)
   CFURLConnectionScheduleWithCurrentMessageQueue(d->m_connection.get());
@@ -918,8 +919,8 @@ void ResourceHandle::loadResourceSynchronously(
                                     AllowStoredCredentials);
 
   RefPtr<ResourceHandle> handle = adoptRef(
-      new ResourceHandle(request, client.get(), false /*defersLoading*/,
-                         true /*shouldContentSniff*/));
+      new ResourceHandle(context, request, client.get(),
+                         false /*defersLoading*/, true /*shouldContentSniff*/));
 
   handle->d->m_storageSession = context->storageSession().platformSession();
 

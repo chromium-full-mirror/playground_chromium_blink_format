@@ -86,11 +86,13 @@ class ResourceHandleInternal {
 
  public:
   ResourceHandleInternal(ResourceHandle* loader,
+                         NetworkingContext* context,
                          const ResourceRequest& request,
-                         ResourceHandleClient* c,
+                         ResourceHandleClient* client,
                          bool defersLoading,
                          bool shouldContentSniff)
-      : m_client(c),
+      : m_context(context),
+        m_client(client),
         m_firstRequest(request),
         m_lastHTTPMethod(request.httpMethod()),
         status(0),
@@ -150,8 +152,9 @@ class ResourceHandleInternal {
   ~ResourceHandleInternal();
 
   ResourceHandleClient* client() { return m_client; }
-  ResourceHandleClient* m_client;
 
+  RefPtr<NetworkingContext> m_context;
+  ResourceHandleClient* m_client;
   ResourceRequest m_firstRequest;
   String m_lastHTTPMethod;
 
@@ -216,7 +219,6 @@ class ResourceHandleInternal {
   int m_bufferSize;
   unsigned long m_bodySize;
   unsigned long m_bodyDataSent;
-  RefPtr<NetworkingContext> m_context;
   SoupSession* soupSession();
   int m_redirectCount;
 #endif
@@ -228,7 +230,6 @@ class ResourceHandleInternal {
 #endif
 #if PLATFORM(QT)
   QNetworkReplyHandler* m_job;
-  RefPtr<NetworkingContext> m_context;
 #endif
 
 #if PLATFORM(MAC)

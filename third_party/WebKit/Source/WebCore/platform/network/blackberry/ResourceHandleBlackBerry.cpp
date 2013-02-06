@@ -102,8 +102,8 @@ void ResourceHandle::platformSetDefersLoading(bool defersLoading) {
   NetworkManager::instance()->setDefersLoading(this, defersLoading);
 }
 
-bool ResourceHandle::start(NetworkingContext* context) {
-  if (!context || !context->isValid())
+bool ResourceHandle::start() {
+  if (!d->m_context || !d->m_context->isValid())
     return false;
 
   // FIXME: clean up use of Frame now that we have NetworkingContext (see RIM
@@ -165,7 +165,7 @@ void ResourceHandle::loadResourceSynchronously(NetworkingContext* context,
   bool shouldContentSniff = false;
 
   RefPtr<ResourceHandle> handle = adoptRef(new ResourceHandle(
-      request, &syncLoader, defersLoading, shouldContentSniff));
+      context, request, &syncLoader, defersLoading, shouldContentSniff));
   NetworkManager::instance()->startJob(playerId, handle, frame, defersLoading);
 
   const double syncLoadTimeOut = 60;  // seconds

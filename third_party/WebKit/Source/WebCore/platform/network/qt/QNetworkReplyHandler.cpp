@@ -668,7 +668,8 @@ void QNetworkReplyHandler::redirect(ResourceResponse& response,
   // Should not set Referer after a redirect from a secure resource to
   // non-secure one.
   if (!newRequest.url().protocolIs("https") &&
-      protocolIs(newRequest.httpReferrer(), "https"))
+      protocolIs(newRequest.httpReferrer(), "https") &&
+      m_resourceHandle->context()->shouldClearReferrerOnHTTPSToHTTPRedirect())
     newRequest.clearHTTPReferrer();
 
   client->willSendRequest(m_resourceHandle, newRequest, response);

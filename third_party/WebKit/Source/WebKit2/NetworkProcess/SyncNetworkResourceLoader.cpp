@@ -65,7 +65,9 @@ void SyncNetworkResourceLoader::start() {
   // FIXME (NetworkProcess): Create RemoteNetworkingContext with actual
   // settings.
   RefPtr<RemoteNetworkingContext> networkingContext =
-      RemoteNetworkingContext::create(false, false, inPrivateBrowsingMode());
+      RemoteNetworkingContext::create(
+          false, false, inPrivateBrowsingMode(),
+          shouldClearReferrerOnHTTPSToHTTPRedirect());
 
   consumeSandboxExtensions();
 

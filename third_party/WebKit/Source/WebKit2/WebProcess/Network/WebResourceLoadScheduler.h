@@ -80,7 +80,9 @@ class WebResourceLoadScheduler : public WebCore::ResourceLoadScheduler {
   void networkProcessCrashed();
 
  private:
-  void scheduleLoad(WebCore::ResourceLoader*, WebCore::ResourceLoadPriority);
+  void scheduleLoad(WebCore::ResourceLoader*,
+                    WebCore::ResourceLoadPriority,
+                    bool shouldClearReferrerOnHTTPSToHTTPRedirect);
   void scheduleInternallyFailedLoad(WebCore::ResourceLoader*);
   void internallyFailedLoadTimerFired();
 

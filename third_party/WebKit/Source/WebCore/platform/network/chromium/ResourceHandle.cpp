@@ -52,9 +52,11 @@ using namespace WebKit;
 namespace WebCore {
 
 // ResourceHandleInternal -----------------------------------------------------
-ResourceHandleInternal::ResourceHandleInternal(const ResourceRequest& request,
+ResourceHandleInternal::ResourceHandleInternal(NetworkingContext* context,
+                                               const ResourceRequest& request,
                                                ResourceHandleClient* client)
-    : m_request(request),
+    : m_context(context),
+      m_request(request),
       m_owner(0),
       m_client(client),
       m_state(ConnectionStateNew) {}
@@ -182,11 +184,12 @@ ResourceHandleInternal* ResourceHandleInternal::FromResourceHandle(
 
 // ResourceHandle -------------------------------------------------------------
 
-ResourceHandle::ResourceHandle(const ResourceRequest& request,
+ResourceHandle::ResourceHandle(NetworkingContext* context,
+                               const ResourceRequest& request,
                                ResourceHandleClient* client,
                                bool defersLoading,
                                bool shouldContentSniff)
-    : d(adoptPtr(new ResourceHandleInternal(request, client))) {
+    : d(adoptPtr(new ResourceHandleInternal(context, request, client))) {
   d->setOwner(this);
 
   // FIXME: Figure out what to do with the bool params.
@@ -198,10 +201,10 @@ PassRefPtr<ResourceHandle> ResourceHandle::create(
     ResourceHandleClient* client,
     bool defersLoading,
     bool shouldContentSniff) {
-  RefPtr<ResourceHandle> newHandle = adoptRef(
-      new ResourceHandle(request, client, defersLoading, shouldContentSniff));
+  RefPtr<ResourceHandle> newHandle = adoptRef(new ResourceHandle(
+      context, request, client, defersLoading, shouldContentSniff));
 
-  if (newHandle->start(context))
+  if (newHandle->start())
     return newHandle.release();
 
   return 0;
@@ -209,6 +212,10 @@ PassRefPtr<ResourceHandle> ResourceHandle::create(
 
 ResourceRequest& ResourceHandle::firstRequest() {
   return d->request();
+}
+
+NetworkingContext* ResourceHandle::context() const {
+  return d->context();
 }
 
 ResourceHandleClient* ResourceHandle::client() const {
@@ -223,8 +230,8 @@ void ResourceHandle::setDefersLoading(bool value) {
   d->setDefersLoading(value);
 }
 
-bool ResourceHandle::start(NetworkingContext* context) {
-  if (!context)
+bool ResourceHandle::start() {
+  if (!d->context())
     return false;
 
   d->start();

@@ -272,7 +272,8 @@ void WebPlatformStrategies::loadResourceSynchronously(
   NetworkResourceLoadParameters loadParameters(
       resourceLoadIdentifier, 0, 0, request, ResourceLoadPriorityHighest,
       SniffContent, storedCredentials,
-      context->storageSession().isPrivateBrowsingSession());
+      context->storageSession().isPrivateBrowsingSession(),
+      context->shouldClearReferrerOnHTTPSToHTTPRedirect());
   if (!WebProcess::shared().networkConnection()->connection()->sendSync(
           Messages::NetworkConnectionToWebProcess::PerformSynchronousLoad(
               loadParameters),
