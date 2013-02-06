@@ -1074,14 +1074,10 @@ void ScrollView::paint(GraphicsContext* context, const IntRect& rect) {
 
   notifyPageThatContentAreaWillPaint();
 
-  IntRect clipRect = frameRect();
-  if (verticalScrollbar() && !verticalScrollbar()->isOverlayScrollbar())
-    clipRect.setWidth(clipRect.width() - verticalScrollbar()->width());
-  if (horizontalScrollbar() && !horizontalScrollbar()->isOverlayScrollbar())
-    clipRect.setHeight(clipRect.height() - horizontalScrollbar()->height());
-
   IntRect documentDirtyRect = rect;
-  documentDirtyRect.intersect(clipRect);
+  IntRect visibleAreaWithoutScrollbars(location(),
+                                       visibleContentRect(false).size());
+  documentDirtyRect.intersect(visibleAreaWithoutScrollbars);
 
   if (!documentDirtyRect.isEmpty()) {
     GraphicsContextStateSaver stateSaver(*context);
@@ -1111,7 +1107,9 @@ void ScrollView::paint(GraphicsContext* context, const IntRect& rect) {
       (m_horizontalScrollbar || m_verticalScrollbar)) {
     GraphicsContextStateSaver stateSaver(*context);
     IntRect scrollViewDirtyRect = rect;
-    scrollViewDirtyRect.intersect(frameRect());
+    IntRect visibleAreaWithScrollbars(location(),
+                                      visibleContentRect(true).size());
+    scrollViewDirtyRect.intersect(visibleAreaWithScrollbars);
     context->translate(x(), y());
     scrollViewDirtyRect.moveBy(-location());
 
