@@ -29,7 +29,7 @@
 namespace WebCore {
 
 class GStreamerGWorld;
-class MediaPlayerPrivateGStreamer;
+class MediaPlayerPrivateGStreamerBase;
 class MediaPlayerClient;
 
 class FullscreenVideoControllerGStreamer {
@@ -37,8 +37,8 @@ class FullscreenVideoControllerGStreamer {
 
  public:
   static PassOwnPtr<FullscreenVideoControllerGStreamer> create(
-      MediaPlayerPrivateGStreamer* player);
-  FullscreenVideoControllerGStreamer(MediaPlayerPrivateGStreamer*);
+      MediaPlayerPrivateGStreamerBase*);
+  FullscreenVideoControllerGStreamer(MediaPlayerPrivateGStreamerBase*);
   virtual ~FullscreenVideoControllerGStreamer();
 
   void enterFullscreen();
@@ -58,7 +58,7 @@ class FullscreenVideoControllerGStreamer {
  protected:
   String timeToString(float time);
 
-  MediaPlayerPrivateGStreamer* m_player;
+  MediaPlayerPrivateGStreamerBase* m_player;
   MediaPlayerClient* m_client;
   GStreamerGWorld* m_gstreamerGWorld;
 

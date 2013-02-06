@@ -29,7 +29,7 @@
 
 #include "GStreamerGWorld.h"
 #include "MediaPlayer.h"
-#include "MediaPlayerPrivateGStreamer.h"
+#include "MediaPlayerPrivateGStreamerBase.h"
 #include <gst/gst.h>
 #include <wtf/text/CString.h>
 
@@ -53,7 +53,7 @@ void playerMuteChangedCallback(GObject* element,
 
 PassOwnPtr<FullscreenVideoControllerGStreamer>
 FullscreenVideoControllerGStreamer::create(
-    MediaPlayerPrivateGStreamer* player) {
+    MediaPlayerPrivateGStreamerBase* player) {
 #if PLATFORM(GTK)
   return adoptPtr(new FullscreenVideoControllerGtk(player));
 #else
@@ -62,7 +62,7 @@ FullscreenVideoControllerGStreamer::create(
 }
 
 FullscreenVideoControllerGStreamer::FullscreenVideoControllerGStreamer(
-    MediaPlayerPrivateGStreamer* player)
+    MediaPlayerPrivateGStreamerBase* player)
     : m_player(player),
       m_client(player->mediaPlayer()->mediaPlayerClient()),
       m_gstreamerGWorld(player->platformMedia().media.gstreamerGWorld),
