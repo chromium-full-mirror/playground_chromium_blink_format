@@ -31,12 +31,13 @@
 #include "config.h"
 #include "AccessibilityUIElementChromium.h"
 
-#include "TestCommon.h"
 #include "WebAccessibilityObject.h"
 #include <public/WebCString.h>
 #include <public/WebPoint.h>
 #include <public/WebRect.h>
 #include <public/WebString.h>
+#include <wtf/Assertions.h>
+#include <wtf/StringExtras.h>
 
 using namespace WebKit;
 using namespace std;
@@ -357,7 +358,7 @@ AccessibilityUIElement::AccessibilityUIElement(
     const WebAccessibilityObject& object,
     Factory* factory)
     : m_accessibilityObject(object), m_factory(factory) {
-  WEBKIT_ASSERT(factory);
+  ASSERT(factory);
 
   //
   // Properties
@@ -1041,7 +1042,7 @@ AccessibilityUIElement* AccessibilityUIElementList::getOrCreate(
   }
 
   AccessibilityUIElement* element = new AccessibilityUIElement(object, this);
-  m_elements.push_back(element);
+  m_elements.append(element);
   return element;
 }
 
@@ -1049,7 +1050,7 @@ AccessibilityUIElement* AccessibilityUIElementList::createRoot(
     const WebAccessibilityObject& object) {
   AccessibilityUIElement* element =
       new RootAccessibilityUIElement(object, this);
-  m_elements.push_back(element);
+  m_elements.append(element);
   return element;
 }
 }

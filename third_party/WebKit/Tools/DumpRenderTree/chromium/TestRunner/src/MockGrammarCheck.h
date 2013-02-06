@@ -31,15 +31,14 @@
 #ifndef MockGrammarCheck_h
 #define MockGrammarCheck_h
 
-#include <vector>
+#include <wtf/Vector.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebKit {
 
 class WebString;
 struct WebTextCheckingResult;
 }
-
-namespace WebTestRunner {
 
 // A mock implementation of a grammar-checker used for WebKit tests. This class
 // only implements the minimal functionarities required by WebKit tests, i.e.
@@ -49,8 +48,7 @@ namespace WebTestRunner {
 class MockGrammarCheck {
  public:
   static bool checkGrammarOfString(const WebKit::WebString&,
-                                   std::vector<WebKit::WebTextCheckingResult>*);
+                                   Vector<WebKit::WebTextCheckingResult>*);
 };
-}
 
 #endif  // MockSpellCheck_h
