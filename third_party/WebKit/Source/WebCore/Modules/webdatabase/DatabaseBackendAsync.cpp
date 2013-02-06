@@ -43,7 +43,7 @@ DatabaseBackendAsync::DatabaseBackendAsync(
                       expectedVersion,
                       displayName,
                       estimatedSize,
-                      AsyncDatabase) {}
+                      DatabaseType::Async) {}
 
 }  // namespace WebCore
 

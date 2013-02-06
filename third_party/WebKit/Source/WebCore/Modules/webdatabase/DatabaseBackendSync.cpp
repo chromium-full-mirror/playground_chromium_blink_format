@@ -43,7 +43,7 @@ DatabaseBackendSync::DatabaseBackendSync(
                       expectedVersion,
                       displayName,
                       estimatedSize,
-                      SyncDatabase) {}
+                      DatabaseType::Sync) {}
 
 DatabaseBackendSync::~DatabaseBackendSync() {
   // SQLite is "multi-thread safe", but each database handle can only be used

@@ -43,7 +43,7 @@ namespace WTF {
 //
 // ... write this:
 //
-//     ENUM_CLASS_BEGIN(MyEnums) {
+//     ENUM_CLASS(MyEnums) {
 //         Value1,
 //         Value2,
 //         ...
@@ -55,7 +55,7 @@ namespace WTF {
 // Otherwise, it will use the EnumClass template below.
 
 #if COMPILER_SUPPORTS(CXX_STRONG_ENUMS)
-#define ENUM_CLASS_BEGIN(__enumName) enum class __enumName
+#define ENUM_CLASS(__enumName) enum class __enumName
 
 #define ENUM_CLASS_END(__enumName)
 
@@ -118,8 +118,8 @@ class EnumClass : public Definition {
   Value m_value;
 };
 
-#define ENUM_CLASS_BEGIN(__enumName) \
-  struct __enumName##Definition {    \
+#define ENUM_CLASS(__enumName)    \
+  struct __enumName##Definition { \
   enum Enums
 
 #define ENUM_CLASS_END(__enumName) \
