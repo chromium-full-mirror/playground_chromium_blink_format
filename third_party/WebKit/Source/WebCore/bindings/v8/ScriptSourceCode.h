@@ -77,7 +77,8 @@ class ScriptSourceCode {
   static v8::Handle<v8::Script> compileScript(v8::Handle<v8::String>,
                                               const String&,
                                               const TextPosition&,
-                                              v8::ScriptData* = 0);
+                                              v8::ScriptData*,
+                                              v8::Isolate*);
 
  private:
   String m_source;

@@ -52,7 +52,8 @@ namespace WebCore {
 // A value can be added more than once to the DOM object.
 void createHiddenDependency(v8::Handle<v8::Object> object,
                             v8::Local<v8::Value> value,
-                            int cacheIndex) {
+                            int cacheIndex,
+                            v8::Isolate* isolate) {
   v8::Local<v8::Value> cache = object->GetInternalField(cacheIndex);
   if (cache->IsNull() || cache->IsUndefined()) {
     cache = v8::Array::New();
@@ -60,7 +61,7 @@ void createHiddenDependency(v8::Handle<v8::Object> object,
   }
 
   v8::Local<v8::Array> cacheArray = v8::Local<v8::Array>::Cast(cache);
-  cacheArray->Set(deprecatedV8Integer(cacheArray->Length()), value);
+  cacheArray->Set(v8Integer(cacheArray->Length(), isolate), value);
 }
 
 bool extractTransferables(v8::Local<v8::Value> value,
@@ -130,13 +131,14 @@ bool getMessagePortArray(v8::Local<v8::Value> value,
 
 void removeHiddenDependency(v8::Handle<v8::Object> object,
                             v8::Local<v8::Value> value,
-                            int cacheIndex) {
+                            int cacheIndex,
+                            v8::Isolate* isolate) {
   v8::Local<v8::Value> cache = object->GetInternalField(cacheIndex);
   if (!cache->IsArray())
     return;
   v8::Local<v8::Array> cacheArray = v8::Local<v8::Array>::Cast(cache);
   for (int i = cacheArray->Length() - 1; i >= 0; --i) {
-    v8::Local<v8::Value> cached = cacheArray->Get(deprecatedV8Integer(i));
+    v8::Local<v8::Value> cached = cacheArray->Get(v8Integer(i, isolate));
     if (cached->StrictEquals(value)) {
       cacheArray->Delete(i);
       return;
@@ -147,7 +149,8 @@ void removeHiddenDependency(v8::Handle<v8::Object> object,
 void transferHiddenDependency(v8::Handle<v8::Object> object,
                               EventListener* oldValue,
                               v8::Local<v8::Value> newValue,
-                              int cacheIndex) {
+                              int cacheIndex,
+                              v8::Isolate* isolate) {
   if (oldValue) {
     V8AbstractEventListener* oldListener =
         V8AbstractEventListener::cast(oldValue);
@@ -155,11 +158,11 @@ void transferHiddenDependency(v8::Handle<v8::Object> object,
       v8::Local<v8::Object> oldListenerObject =
           oldListener->getExistingListenerObject();
       if (!oldListenerObject.IsEmpty())
-        removeHiddenDependency(object, oldListenerObject, cacheIndex);
+        removeHiddenDependency(object, oldListenerObject, cacheIndex, isolate);
     }
   }
   if (!newValue->IsNull() && !newValue->IsUndefined())
-    createHiddenDependency(object, newValue, cacheIndex);
+    createHiddenDependency(object, newValue, cacheIndex, isolate);
 }
 
 ScriptExecutionContext* getScriptExecutionContext() {
