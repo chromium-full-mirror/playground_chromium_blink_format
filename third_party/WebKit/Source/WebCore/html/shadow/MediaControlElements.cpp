@@ -1376,7 +1376,7 @@ void MediaControlTextTrackContainerElement::updateDisplay() {
   }
 }
 
-void MediaControlTextTrackContainerElement::updateSizes() {
+void MediaControlTextTrackContainerElement::updateSizes(bool forceUpdate) {
   HTMLMediaElement* mediaElement = toParentMediaElement(this);
   if (!mediaElement)
     return;
@@ -1394,7 +1394,7 @@ void MediaControlTextTrackContainerElement::updateSizes() {
     videoBox = toRenderVideo(mediaElement->renderer())->videoBox();
   }
 
-  if (m_videoDisplaySize == videoBox)
+  if (!forceUpdate && m_videoDisplaySize == videoBox)
     return;
   m_videoDisplaySize = videoBox;
 
