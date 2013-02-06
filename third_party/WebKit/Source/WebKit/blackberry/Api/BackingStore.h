@@ -21,7 +21,6 @@
 #define BackingStore_h
 
 #include "BlackBerryGlobal.h"
-#include <BlackBerryPlatformGraphics.h>
 #include <BlackBerryPlatformMisc.h>
 
 namespace WebCore {
@@ -35,6 +34,11 @@ class IntRect;
 namespace BlackBerry {
 namespace Platform {
 class IntRect;
+class FloatPoint;
+
+namespace Graphics {
+class Buffer;
+}
 }
 }
 
@@ -80,9 +84,11 @@ class BLACKBERRY_EXPORT BackingStore {
   void acquireBackingStoreMemory();
   void releaseOwnedBackingStoreMemory();
 
-  void drawContents(Platform::Graphics::Drawable*,
-                    const Platform::IntRect& /*contentsRect*/,
-                    const Platform::IntSize& /*destinationSize*/);
+  bool drawContents(
+      BlackBerry::Platform::Graphics::Buffer*,
+      const BlackBerry::Platform::IntRect& dstRect,
+      double scale,
+      const BlackBerry::Platform::FloatPoint& documentScrollPosition);
 
  private:
   friend class BlackBerry::WebKit::BackingStoreClient;
