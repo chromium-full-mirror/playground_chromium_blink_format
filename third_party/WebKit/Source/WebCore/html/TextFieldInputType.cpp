@@ -409,12 +409,11 @@ bool TextFieldInputType::shouldRespectListAttribute() {
 void TextFieldInputType::updatePlaceholderText() {
   if (!supportsPlaceholder())
     return;
-  ExceptionCode ec = 0;
   String placeholderText = element()->strippedPlaceholder();
   if (placeholderText.isEmpty()) {
     if (m_placeholder) {
-      m_placeholder->parentNode()->removeChild(m_placeholder.get(), ec);
-      ASSERT(!ec);
+      m_placeholder->parentNode()->removeChild(m_placeholder.get(),
+                                               ASSERT_NO_EXCEPTION);
       m_placeholder.clear();
     }
     return;
@@ -426,11 +425,9 @@ void TextFieldInputType::updatePlaceholderText() {
     element()->userAgentShadowRoot()->insertBefore(
         m_placeholder, m_container ? m_container->nextSibling()
                                    : innerTextElement()->nextSibling(),
-        ec);
-    ASSERT(!ec);
+        ASSERT_NO_EXCEPTION);
   }
-  m_placeholder->setInnerText(placeholderText, ec);
-  ASSERT(!ec);
+  m_placeholder->setInnerText(placeholderText, ASSERT_NO_EXCEPTION);
   element()->fixPlaceholderRenderer(
       m_placeholder.get(), m_container ? m_container.get() : m_innerText.get());
 }

@@ -135,10 +135,7 @@ IDBTransaction::~IDBTransaction() {
 }
 
 const String& IDBTransaction::mode() const {
-  ExceptionCode ec = 0;
-  const AtomicString& mode = modeToString(m_mode, ec);
-  ASSERT(!ec);
-  return mode;
+  return modeToString(m_mode, ASSERT_NO_EXCEPTION);
 }
 
 void IDBTransaction::setError(PassRefPtr<DOMError> error,
