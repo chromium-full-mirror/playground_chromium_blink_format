@@ -164,6 +164,8 @@ class InspectorPageAgent
                                         double fontScaleFactor,
                                         bool fitWindow);
   virtual void setShowPaintRects(ErrorString*, bool show);
+  virtual void canShowDebugBorders(ErrorString*, bool*);
+  virtual void setShowDebugBorders(ErrorString*, bool show);
   virtual void canShowFPSCounter(ErrorString*, bool*);
   virtual void setShowFPSCounter(ErrorString*, bool show);
   virtual void canContinuouslyPaint(ErrorString*, bool*);
