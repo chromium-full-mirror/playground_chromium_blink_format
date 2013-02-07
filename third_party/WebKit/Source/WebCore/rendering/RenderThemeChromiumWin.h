@@ -47,35 +47,43 @@ class RenderThemeChromiumWin : public RenderThemeChromiumSkia {
   static PassRefPtr<RenderTheme> create();
 
   // A method asking if the theme is able to draw the focus ring.
-  virtual bool supportsFocusRing(const RenderStyle*) const;
+  virtual bool supportsFocusRing(const RenderStyle*) const OVERRIDE;
 
   // The platform selection color.
-  virtual Color platformActiveSelectionBackgroundColor() const;
-  virtual Color platformInactiveSelectionBackgroundColor() const;
-  virtual Color platformActiveSelectionForegroundColor() const;
-  virtual Color platformInactiveSelectionForegroundColor() const;
-  virtual Color platformActiveTextSearchHighlightColor() const;
-  virtual Color platformInactiveTextSearchHighlightColor() const;
+  virtual Color platformActiveSelectionBackgroundColor() const OVERRIDE;
+  virtual Color platformInactiveSelectionBackgroundColor() const OVERRIDE;
+  virtual Color platformActiveSelectionForegroundColor() const OVERRIDE;
+  virtual Color platformInactiveSelectionForegroundColor() const OVERRIDE;
+  virtual Color platformActiveTextSearchHighlightColor() const OVERRIDE;
+  virtual Color platformInactiveTextSearchHighlightColor() const OVERRIDE;
 
-  virtual Color systemColor(int cssValueId) const;
+  virtual Color systemColor(int cssValueId) const OVERRIDE;
 
 #if ENABLE(DATALIST_ELEMENT)
   virtual IntSize sliderTickSize() const OVERRIDE;
   virtual int sliderTickOffsetFromTrackCenter() const OVERRIDE;
 #endif
-  virtual void adjustSliderThumbSize(RenderStyle*, Element*) const;
+  virtual void adjustSliderThumbSize(RenderStyle*, Element*) const OVERRIDE;
 
   // Various paint functions.
-  virtual bool paintCheckbox(RenderObject*, const PaintInfo&, const IntRect&);
-  virtual bool paintRadio(RenderObject*, const PaintInfo&, const IntRect&);
-  virtual bool paintButton(RenderObject*, const PaintInfo&, const IntRect&);
-  virtual bool paintTextField(RenderObject*, const PaintInfo&, const IntRect&);
+  virtual bool paintCheckbox(RenderObject*,
+                             const PaintInfo&,
+                             const IntRect&) OVERRIDE;
+  virtual bool paintRadio(RenderObject*,
+                          const PaintInfo&,
+                          const IntRect&) OVERRIDE;
+  virtual bool paintButton(RenderObject*,
+                           const PaintInfo&,
+                           const IntRect&) OVERRIDE;
+  virtual bool paintTextField(RenderObject*,
+                              const PaintInfo&,
+                              const IntRect&) OVERRIDE;
   virtual bool paintSliderTrack(RenderObject*,
                                 const PaintInfo&,
-                                const IntRect&);
+                                const IntRect&) OVERRIDE;
   virtual bool paintSliderThumb(RenderObject*,
                                 const PaintInfo&,
-                                const IntRect&);
+                                const IntRect&) OVERRIDE;
 
   // MenuList refers to an unstyled menulist (meaning a menulist without
   // background-color or border set) and MenuListButton refers to a styled
@@ -86,30 +94,34 @@ class RenderThemeChromiumWin : public RenderThemeChromiumSkia {
   // In short, we either go down the MenuList code path or the MenuListButton
   // codepath. We never go down both. And in both cases, they render the
   // entire menulist.
-  virtual bool paintMenuList(RenderObject*, const PaintInfo&, const IntRect&);
+  virtual bool paintMenuList(RenderObject*,
+                             const PaintInfo&,
+                             const IntRect&) OVERRIDE;
 
   virtual void adjustInnerSpinButtonStyle(StyleResolver*,
                                           RenderStyle*,
-                                          Element*) const;
+                                          Element*) const OVERRIDE;
   virtual bool paintInnerSpinButton(RenderObject*,
                                     const PaintInfo&,
-                                    const IntRect&);
+                                    const IntRect&) OVERRIDE;
 
 #if ENABLE(PROGRESS_ELEMENT)
-  virtual double animationRepeatIntervalForProgressBar(RenderProgress*) const;
-  virtual double animationDurationForProgressBar(RenderProgress*) const;
+  virtual double animationRepeatIntervalForProgressBar(
+      RenderProgress*) const OVERRIDE;
+  virtual double animationDurationForProgressBar(
+      RenderProgress*) const OVERRIDE;
   virtual void adjustProgressBarStyle(StyleResolver*,
                                       RenderStyle*,
-                                      Element*) const;
+                                      Element*) const OVERRIDE;
   virtual bool paintProgressBar(RenderObject*,
                                 const PaintInfo&,
-                                const IntRect&);
+                                const IntRect&) OVERRIDE;
 #endif
 
   virtual bool shouldOpenPickerWithF4Key() const OVERRIDE;
 
  protected:
-  virtual double caretBlinkIntervalInternal() const;
+  virtual double caretBlinkIntervalInternal() const OVERRIDE;
 
  private:
   enum ControlSubPart {
