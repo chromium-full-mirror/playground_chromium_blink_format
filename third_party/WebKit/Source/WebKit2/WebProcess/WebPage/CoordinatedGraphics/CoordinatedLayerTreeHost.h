@@ -133,7 +133,6 @@ class CoordinatedLayerTreeHost
 #endif
   virtual void setLayerRepaintCount(WebCore::CoordinatedLayerID, int) OVERRIDE;
   virtual void detachLayer(WebCore::CoordinatedGraphicsLayer*);
-  virtual void syncFixedLayers();
 
   virtual PassOwnPtr<WebCore::GraphicsContext> beginContentUpdate(
       const WebCore::IntSize&,

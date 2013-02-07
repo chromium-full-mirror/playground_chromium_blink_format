@@ -82,7 +82,6 @@ class CoordinatedGraphicsLayerClient {
                                   const GraphicsLayerAnimations&) = 0;
 
   virtual void detachLayer(CoordinatedGraphicsLayer*) = 0;
-  virtual void syncFixedLayers() = 0;
   virtual PassOwnPtr<GraphicsContext> beginContentUpdate(
       const IntSize&,
       CoordinatedSurface::Flags,
@@ -158,7 +157,7 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
 
   CoordinatedLayerID id() const;
 
-  void setFixedToViewport(bool isFixed) { m_fixedToViewport = isFixed; }
+  void setFixedToViewport(bool isFixed);
 
   IntRect coverRect() const {
     return m_mainBackingStore
