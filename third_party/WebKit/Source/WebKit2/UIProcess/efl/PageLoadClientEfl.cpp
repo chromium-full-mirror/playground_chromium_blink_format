@@ -128,7 +128,6 @@ void PageLoadClientEfl::didFailProvisionalLoadWithErrorForFrame(
   view->smartCallback<ProvisionalLoadFailed>().call(ewkError.get());
 }
 
-#if USE(TILED_BACKING_STORE)
 void PageLoadClientEfl::didCommitLoadForFrame(WKPageRef,
                                               WKFrameRef frame,
                                               WKTypeRef,
@@ -139,7 +138,6 @@ void PageLoadClientEfl::didCommitLoadForFrame(WKPageRef,
   EwkView* view = toPageLoadClientEfl(clientInfo)->view();
   view->pageClient()->didCommitLoad();
 }
-#endif
 
 void PageLoadClientEfl::didChangeBackForwardList(
     WKPageRef,
@@ -202,9 +200,7 @@ PageLoadClientEfl::PageLoadClientEfl(EwkView* view) : m_view(view) {
       didReceiveServerRedirectForProvisionalLoadForFrame;
   loadClient.didFailProvisionalLoadWithErrorForFrame =
       didFailProvisionalLoadWithErrorForFrame;
-#if USE(TILED_BACKING_STORE)
   loadClient.didCommitLoadForFrame = didCommitLoadForFrame;
-#endif
   loadClient.didChangeBackForwardList = didChangeBackForwardList;
   loadClient.didSameDocumentNavigationForFrame =
       didSameDocumentNavigationForFrame;

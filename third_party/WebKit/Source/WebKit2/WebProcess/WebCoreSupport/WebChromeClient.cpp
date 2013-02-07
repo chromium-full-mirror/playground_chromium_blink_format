@@ -490,7 +490,7 @@ void WebChromeClient::contentsSizeChanged(Frame* frame,
   if (frame->page()->mainFrame() != frame)
     return;
 
-#if PLATFORM(QT) || (PLATFORM(EFL) && USE(TILED_BACKING_STORE))
+#if PLATFORM(QT) || PLATFORM(EFL)
   if (m_page->useFixedLayout()) {
     // The below method updates the size().
     m_page->resizeToContentsIfNeeded();

@@ -26,14 +26,11 @@
 
 #include "config.h"
 #include "PageClientDefaultImpl.h"
+#include "PageViewportController.h"
+#include "PageViewportControllerClientEfl.h"
 
 #include "EwkView.h"
 #include "ewk_view.h"
-
-#if USE(TILED_BACKING_STORE)
-#include "PageViewportController.h"
-#include "PageViewportControllerClientEfl.h"
-#endif
 
 using namespace WebCore;
 using namespace EwkViewCallbacks;
@@ -44,14 +41,11 @@ PageClientDefaultImpl::PageClientDefaultImpl(EwkView* view)
     : PageClientBase(view) {}
 
 void PageClientDefaultImpl::didCommitLoad() {
-#if USE(TILED_BACKING_STORE)
   ASSERT(m_pageViewportController);
   m_pageViewportController->didCommitLoad();
-#endif
 }
 
 void PageClientDefaultImpl::updateViewportSize() {
-#if USE(TILED_BACKING_STORE)
   if (!m_pageViewportControllerClient) {
     m_pageViewportControllerClient =
         PageViewportControllerClientEfl::create(m_view);
@@ -59,7 +53,6 @@ void PageClientDefaultImpl::updateViewportSize() {
         m_view->page(), m_pageViewportControllerClient.get()));
   }
   m_pageViewportControllerClient->updateViewportSize();
-#endif
 }
 
 FloatRect PageClientDefaultImpl::convertToDeviceSpace(
@@ -78,25 +71,17 @@ FloatRect PageClientDefaultImpl::convertToUserSpace(
 
 void PageClientDefaultImpl::didChangeViewportProperties(
     const WebCore::ViewportAttributes& attr) {
-#if USE(TILED_BACKING_STORE)
   ASSERT(m_pageViewportController);
   m_pageViewportController->didChangeViewportAttributes(attr);
-#else
-  UNUSED_PARAM(attr);
-#endif
 }
 
 void PageClientDefaultImpl::didChangeContentsSize(
     const WebCore::IntSize& size) {
-#if USE(TILED_BACKING_STORE)
   ASSERT(m_pageViewportController);
   m_pageViewportController->didChangeContentsSize(size);
-#endif
-
   m_view->smartCallback<ContentsSizeChanged>().call(size);
 }
 
-#if USE(TILED_BACKING_STORE)
 void PageClientDefaultImpl::pageDidRequestScroll(const IntPoint& position) {
   ASSERT(m_pageViewportController);
   m_pageViewportController->pageDidRequestScroll(position);
@@ -113,6 +98,5 @@ void PageClientDefaultImpl::pageTransitionViewportReady() {
   ASSERT(m_pageViewportController);
   m_pageViewportController->pageTransitionViewportReady();
 }
-#endif
 
 }  // namespace WebKit

@@ -85,7 +85,7 @@ void WebInspectorProxy::createInspectorWindow() {
 WebPageProxy* WebInspectorProxy::platformCreateInspectorPage() {
   ASSERT(m_page);
 
-#if USE(ACCELERATED_COMPOSITING) && defined HAVE_ECORE_X
+#ifdef HAVE_ECORE_X
   const char* engine = "opengl_x11";
   m_inspectorWindow =
       ecore_evas_new(engine, 0, 0, initialWindowWidth, initialWindowHeight, 0);
