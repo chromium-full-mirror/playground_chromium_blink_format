@@ -95,7 +95,7 @@ class SelectionHandler {
   bool shouldUpdateSelectionOrCaretForPoint(const WebCore::IntPoint&,
                                             const WebCore::IntRect&,
                                             bool startCaret = true) const;
-  unsigned short extendSelectionToFieldBoundary(
+  unsigned extendSelectionToFieldBoundary(
       bool isStartHandle,
       const WebCore::IntPoint& selectionPoint,
       WebCore::VisibleSelection& newSelection);

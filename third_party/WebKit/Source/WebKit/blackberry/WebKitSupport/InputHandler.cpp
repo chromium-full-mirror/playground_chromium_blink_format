@@ -1766,9 +1766,10 @@ void InputHandler::cancelSelection() {
 bool InputHandler::handleKeyboardInput(
     const Platform::KeyboardEvent& keyboardEvent,
     bool changeIsPartOfComposition) {
-  InputLog(Platform::LogLevelInfo,
-           "InputHandler::handleKeyboardInput received character='%c', type=%d",
-           keyboardEvent.character(), keyboardEvent.type());
+  InputLog(
+      Platform::LogLevelInfo,
+      "InputHandler::handleKeyboardInput received character='%lc', type=%d",
+      keyboardEvent.character(), keyboardEvent.type());
 
   // Clearing the m_shouldNotifyWebView state on any KeyboardEvent.
   m_shouldNotifyWebView = true;

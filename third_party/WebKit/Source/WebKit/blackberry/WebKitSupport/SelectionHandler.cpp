@@ -197,7 +197,7 @@ static VisiblePosition visiblePositionForPointIgnoringClipping(
   return visiblePos;
 }
 
-static unsigned short directionOfPointRelativeToRect(
+static unsigned directionOfPointRelativeToRect(
     const WebCore::IntPoint& point,
     const WebCore::IntRect& rect,
     const bool useTopPadding = true,
@@ -306,7 +306,7 @@ void SelectionHandler::setCaretPosition(const WebCore::IntPoint& position) {
     WebCore::IntRect nodeOutlineBounds(
         focusedRenderer->absoluteOutlineBounds());
     if (!nodeOutlineBounds.contains(relativePoint)) {
-      if (unsigned short character =
+      if (unsigned character =
               directionOfPointRelativeToRect(relativePoint, currentCaretRect))
         m_webPage->m_inputHandler->handleKeyboardInput(
             Platform::KeyboardEvent(character));
@@ -340,7 +340,7 @@ void SelectionHandler::inputHandlerDidFinishProcessingChange() {
 // This function makes sure we are not reducing the selection to a caret
 // selection.
 static bool shouldExtendSelectionInDirection(const VisibleSelection& selection,
-                                             unsigned short character) {
+                                             unsigned character) {
   FrameSelection tempSelection;
   tempSelection.setSelection(selection);
   switch (character) {
@@ -382,7 +382,7 @@ static int clamp(const int min, const int value, const int max) {
 static VisiblePosition directionalVisiblePositionAtExtentOfBox(
     Frame* frame,
     const WebCore::IntRect& boundingBox,
-    unsigned short direction,
+    unsigned direction,
     const WebCore::IntPoint& basePoint) {
   ASSERT(frame);
 
@@ -431,7 +431,7 @@ static bool pointIsOutsideOfBoundingBoxInDirection(
   return false;
 }
 
-unsigned short SelectionHandler::extendSelectionToFieldBoundary(
+unsigned SelectionHandler::extendSelectionToFieldBoundary(
     bool isStartHandle,
     const WebCore::IntPoint& selectionPoint,
     VisibleSelection& newSelection) {
@@ -456,7 +456,7 @@ unsigned short SelectionHandler::extendSelectionToFieldBoundary(
   // Start handle is outside of the field. Treat it as the changed handle and
   // move
   // relative to the start caret rect.
-  unsigned short character = directionOfPointRelativeToRect(
+  unsigned character = directionOfPointRelativeToRect(
       selectionPoint, caretRect, isStartHandle /* useTopPadding */,
       !isStartHandle /* useBottomPadding */);
 
@@ -533,7 +533,7 @@ bool SelectionHandler::updateOrHandleInputSelection(
   if (startIsOutsideOfField && endIsOutsideOfField)
     return false;
 
-  unsigned short character = 0;
+  unsigned character = 0;
   if (startIsOutsideOfField) {
     character = extendSelectionToFieldBoundary(true /* isStartHandle */,
                                                relativeStart, newSelection);
