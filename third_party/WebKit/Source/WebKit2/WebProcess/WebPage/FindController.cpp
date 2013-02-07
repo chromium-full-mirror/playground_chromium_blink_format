@@ -170,8 +170,6 @@ void FindController::updateFindUIAfterPageScroll(bool found,
       // Get rid of the overlay.
       m_webPage->uninstallPageOverlay(m_findPageOverlay, true);
     }
-
-    ASSERT(!m_findPageOverlay);
   } else {
     if (!m_findPageOverlay) {
       RefPtr<PageOverlay> findPageOverlay = PageOverlay::create(this);
