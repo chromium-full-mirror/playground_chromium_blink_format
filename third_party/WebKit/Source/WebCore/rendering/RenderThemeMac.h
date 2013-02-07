@@ -70,9 +70,6 @@ class RenderThemeMac : public RenderThemeMacShared {
   virtual bool paintMediaReturnToRealtimeButton(RenderObject*,
                                                 const PaintInfo&,
                                                 const IntRect&);
-  virtual bool paintMediaToggleClosedCaptionsButton(RenderObject*,
-                                                    const PaintInfo&,
-                                                    const IntRect&);
   virtual bool paintMediaControlsBackground(RenderObject*,
                                             const PaintInfo&,
                                             const IntRect&);

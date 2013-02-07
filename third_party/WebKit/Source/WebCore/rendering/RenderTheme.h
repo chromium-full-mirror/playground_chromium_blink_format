@@ -528,11 +528,6 @@ class RenderTheme : public RefCounted<RenderTheme> {
                                                 const IntRect&) {
     return true;
   }
-  virtual bool paintMediaToggleClosedCaptionsButton(RenderObject*,
-                                                    const PaintInfo&,
-                                                    const IntRect&) {
-    return true;
-  }
   virtual bool paintMediaControlsBackground(RenderObject*,
                                             const PaintInfo&,
                                             const IntRect&) {
