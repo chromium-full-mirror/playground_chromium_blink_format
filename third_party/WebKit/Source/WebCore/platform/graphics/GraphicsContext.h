@@ -361,13 +361,6 @@ class GraphicsContext {
                  const IntRect& srcRect,
                  CompositeOperator = CompositeSourceOver,
                  RespectImageOrientationEnum = DoNotRespectImageOrientation);
-  void drawImage(Image*,
-                 ColorSpace styleColorSpace,
-                 const IntRect& destRect,
-                 const IntRect& srcRect,
-                 CompositeOperator = CompositeSourceOver,
-                 RespectImageOrientationEnum = DoNotRespectImageOrientation,
-                 bool useLowQualityScale = false);
   void drawImage(Image*, ColorSpace styleColorSpace, const FloatRect& destRect);
   void drawImage(Image*,
                  ColorSpace styleColorSpace,
