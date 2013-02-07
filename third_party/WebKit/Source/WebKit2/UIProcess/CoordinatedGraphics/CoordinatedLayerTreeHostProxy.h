@@ -48,7 +48,8 @@ class SurfaceUpdateInfo;
 namespace WebKit {
 
 class CoordinatedLayerTreeHostProxy
-    : public WebCore::CoordinatedGraphicsSceneClient {
+    : public WebCore::CoordinatedGraphicsSceneClient,
+      public CoreIPC::MessageReceiver {
   WTF_MAKE_NONCOPYABLE(CoordinatedLayerTreeHostProxy);
   WTF_MAKE_FAST_ALLOCATED;
 
@@ -93,8 +94,6 @@ class CoordinatedLayerTreeHostProxy
                           const WebCoordinatedSurface::Handle&);
   void clearImageBackingContents(WebCore::CoordinatedImageBackingID);
   void removeImageBacking(WebCore::CoordinatedImageBackingID);
-  void didReceiveCoordinatedLayerTreeHostProxyMessage(CoreIPC::Connection*,
-                                                      CoreIPC::MessageDecoder&);
   void didChangeScrollPosition(const WebCore::FloatPoint& position);
 #if USE(GRAPHICS_SURFACE)
   void createCanvas(WebCore::CoordinatedLayerID,
@@ -125,6 +124,10 @@ class CoordinatedLayerTreeHostProxy
 
  protected:
   void dispatchUpdate(const Function<void()>&);
+
+  // CoreIPC::MessageReceiver
+  virtual void didReceiveMessage(CoreIPC::Connection*,
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
 
   DrawingAreaProxy* m_drawingAreaProxy;
   RefPtr<WebCore::CoordinatedGraphicsScene> m_scene;

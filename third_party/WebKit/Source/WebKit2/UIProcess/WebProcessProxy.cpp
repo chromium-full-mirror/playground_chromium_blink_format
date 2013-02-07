@@ -433,15 +433,7 @@ void WebProcessProxy::didReceiveMessage(CoreIPC::Connection* connection,
     return;
   }
 
-  uint64_t pageID = decoder.destinationID();
-  if (!pageID)
-    return;
-
-  WebPageProxy* pageProxy = webPage(pageID);
-  if (!pageProxy)
-    return;
-
-  pageProxy->didReceiveMessage(connection, decoder);
+  // FIXME: Add unhandled message logging.
 }
 
 void WebProcessProxy::didReceiveSyncMessage(
@@ -460,15 +452,7 @@ void WebProcessProxy::didReceiveSyncMessage(
     return;
   }
 
-  uint64_t pageID = decoder.destinationID();
-  if (!pageID)
-    return;
-
-  WebPageProxy* pageProxy = webPage(pageID);
-  if (!pageProxy)
-    return;
-
-  pageProxy->didReceiveSyncMessage(connection, decoder, replyEncoder);
+  // FIXME: Add unhandled message logging.
 }
 
 void WebProcessProxy::didReceiveMessageOnConnectionWorkQueue(

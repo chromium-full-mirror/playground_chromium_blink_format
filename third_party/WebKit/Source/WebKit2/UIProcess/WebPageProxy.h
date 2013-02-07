@@ -32,12 +32,6 @@
 #include "DrawingAreaProxy.h"
 #include "EditorState.h"
 #include "GeolocationPermissionRequestManagerProxy.h"
-#if ENABLE(TOUCH_EVENTS)
-#include "NativeWebTouchEvent.h"
-#endif
-#if PLATFORM(QT)
-#include "QtNetworkRequestData.h"
-#endif
 #include "LayerTreeContext.h"
 #include "NotificationPermissionRequestManagerProxy.h"
 #include "PlatformProcessIdentifier.h"
@@ -81,8 +75,16 @@
 #include <WebCore/DragSession.h>
 #endif
 
+#if ENABLE(TOUCH_EVENTS)
+#include "NativeWebTouchEvent.h"
+#endif
+
 #if PLATFORM(EFL)
 #include <Evas.h>
+#endif
+
+#if PLATFORM(QT)
+#include "QtNetworkRequestData.h"
 #endif
 
 namespace CoreIPC {
@@ -224,7 +226,8 @@ class WebPageProxy : public APIObject
                      public WebColorChooserProxy::Client
 #endif
                      ,
-                     public WebPopupMenuProxy::Client {
+                     public WebPopupMenuProxy::Client,
+                     public CoreIPC::MessageReceiver {
  public:
   static const Type APIType = TypePage;
 
@@ -684,11 +687,6 @@ class WebPageProxy : public APIObject
 #endif
 #endif
 
-  void didReceiveMessage(CoreIPC::Connection*, CoreIPC::MessageDecoder&);
-  void didReceiveSyncMessage(CoreIPC::Connection*,
-                             CoreIPC::MessageDecoder&,
-                             OwnPtr<CoreIPC::MessageEncoder>&);
-
   void processDidBecomeUnresponsive();
   void interactionOccurredWhileProcessUnresponsive();
   void processDidBecomeResponsive();
@@ -900,6 +898,13 @@ class WebPageProxy : public APIObject
                uint64_t pageID);
 
   virtual Type type() const { return APIType; }
+
+  // CoreIPC::MessageReceiver
+  virtual void didReceiveMessage(CoreIPC::Connection*,
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
+  virtual void didReceiveSyncMessage(CoreIPC::Connection*,
+                                     CoreIPC::MessageDecoder&,
+                                     OwnPtr<CoreIPC::MessageEncoder>&) OVERRIDE;
 
   // WebPopupMenuProxy::Client
   virtual void valueChangedForPopupMenu(WebPopupMenuProxy*,
