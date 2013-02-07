@@ -639,7 +639,8 @@ InspectorMemoryAgent::InspectorMemoryAgent(
                                                instrumentingAgents,
                                                state),
       m_inspectorClient(client),
-      m_page(page) {}
+      m_page(page),
+      m_frontend(0) {}
 
 void InspectorMemoryAgent::setFrontend(InspectorFrontend* frontend) {
   ASSERT(!m_frontend);
