@@ -32,7 +32,7 @@ namespace WebCore {
 
 HTMLSourceTracker::HTMLSourceTracker() {}
 
-void HTMLSourceTracker::start(const HTMLInputStream& input,
+void HTMLSourceTracker::start(SegmentedString& currentInput,
                               HTMLTokenizer* tokenizer,
                               HTMLToken& token) {
   if (token.type() == HTMLTokenTypes::Uninitialized) {
@@ -42,18 +42,18 @@ void HTMLSourceTracker::start(const HTMLInputStream& input,
   } else
     m_previousSource.append(m_currentSource);
 
-  m_currentSource = input.current();
+  m_currentSource = currentInput;
   token.setBaseOffset(m_currentSource.numberOfCharactersConsumed() -
                       m_previousSource.length());
 }
 
-void HTMLSourceTracker::end(const HTMLInputStream& input,
+void HTMLSourceTracker::end(SegmentedString& currentInput,
                             HTMLTokenizer* tokenizer,
                             HTMLToken& token) {
   m_cachedSourceForToken = String();
 
   // FIXME: This work should really be done by the HTMLTokenizer.
-  token.end(input.current().numberOfCharactersConsumed() -
+  token.end(currentInput.numberOfCharactersConsumed() -
             tokenizer->numberOfBufferedCharacters());
 }
 

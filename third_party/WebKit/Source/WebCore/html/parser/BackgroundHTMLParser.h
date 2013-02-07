@@ -31,14 +31,18 @@
 #include "BackgroundHTMLInputStream.h"
 #include "CompactHTMLToken.h"
 #include "HTMLParserOptions.h"
+#include "HTMLSourceTracker.h"
 #include "HTMLToken.h"
 #include "HTMLTokenizer.h"
+#include <wtf/PassOwnPtr.h>
+#include <wtf/RefPtr.h>
 #include <wtf/WeakPtr.h>
 
 namespace WebCore {
 
 typedef const void* ParserIdentifier;
 class HTMLDocumentParser;
+class XSSAuditor;
 
 class BackgroundHTMLParser {
   WTF_MAKE_FAST_ALLOCATED;
@@ -53,13 +57,15 @@ class BackgroundHTMLParser {
 
   static PassOwnPtr<BackgroundHTMLParser> create(
       const HTMLParserOptions& options,
-      const WeakPtr<HTMLDocumentParser>& parser) {
-    return adoptPtr(new BackgroundHTMLParser(options, parser));
+      const WeakPtr<HTMLDocumentParser>& parser,
+      PassOwnPtr<XSSAuditor> xssAuditor) {
+    return adoptPtr(new BackgroundHTMLParser(options, parser, xssAuditor));
   }
 
   static void createPartial(ParserIdentifier,
                             const HTMLParserOptions&,
-                            const WeakPtr<HTMLDocumentParser>&);
+                            const WeakPtr<HTMLDocumentParser>&,
+                            PassOwnPtr<XSSAuditor>);
   static void stopPartial(ParserIdentifier);
   static void appendPartial(ParserIdentifier, const String& input);
   static void resumeFromPartial(ParserIdentifier,
@@ -71,7 +77,8 @@ class BackgroundHTMLParser {
 
  private:
   BackgroundHTMLParser(const HTMLParserOptions&,
-                       const WeakPtr<HTMLDocumentParser>&);
+                       const WeakPtr<HTMLDocumentParser>&,
+                       PassOwnPtr<XSSAuditor>);
 
   void markEndOfFile();
   void pumpTokenizer();
@@ -82,11 +89,13 @@ class BackgroundHTMLParser {
   bool
       m_inForeignContent;  // FIXME: We need a stack of foreign content markers.
   BackgroundHTMLInputStream m_input;
+  HTMLSourceTracker m_sourceTracker;
   OwnPtr<HTMLToken> m_token;
   OwnPtr<HTMLTokenizer> m_tokenizer;
   HTMLParserOptions m_options;
   WeakPtr<HTMLDocumentParser> m_parser;
   OwnPtr<CompactHTMLTokenStream> m_pendingTokens;
+  OwnPtr<XSSAuditor> m_xssAuditor;
 };
 
 class ParserMap {
