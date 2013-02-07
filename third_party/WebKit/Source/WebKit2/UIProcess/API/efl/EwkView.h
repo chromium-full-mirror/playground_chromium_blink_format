@@ -244,7 +244,6 @@ class EwkView {
   void informURLChange();
 
   bool isHardwareAccelerated() const { return m_isHardwareAccelerated; }
-  void setDrawsBackground(bool enable) { m_setDrawsBackground = enable; }
 
   PassRefPtr<cairo_surface_t> takeSnapshot();
 
@@ -354,7 +353,6 @@ class EwkView {
   OwnPtr<EwkColorPicker> m_colorPicker;
 #endif
   bool m_isHardwareAccelerated;
-  bool m_setDrawsBackground;
 
   static Evas_Smart_Class parentSmartClass;
 };
