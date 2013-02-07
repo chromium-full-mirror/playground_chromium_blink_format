@@ -64,14 +64,6 @@ class EAPI DumpRenderTreeSupportEfl {
   static Eina_List* frameChildren(const Evas_Object* ewkFrame);
   static WebCore::Frame* frameParent(const Evas_Object* ewkFrame);
   static void layoutFrame(Evas_Object* ewkFrame);
-  static bool pauseAnimation(Evas_Object* ewkFrame,
-                             const char* name,
-                             const char* elementId,
-                             double time);
-  static bool pauseTransition(Evas_Object* ewkFrame,
-                              const char* name,
-                              const char* elementId,
-                              double time);
   static unsigned pendingUnloadEventCount(const Evas_Object* ewkFrame);
   static String renderTreeDump(Evas_Object* ewkFrame);
   static String responseMimeType(const Evas_Object* ewkFrame);

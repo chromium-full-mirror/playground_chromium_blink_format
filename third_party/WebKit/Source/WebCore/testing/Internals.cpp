@@ -441,6 +441,19 @@ void Internals::resumeAnimations(Document* document, ExceptionCode& ec) const {
   controller->resumeAnimations();
 }
 
+bool Internals::pauseAnimationAtTimeOnElement(const String& animationName,
+                                              double pauseTime,
+                                              Element* element,
+                                              ExceptionCode& ec) {
+  if (!element || pauseTime < 0) {
+    ec = INVALID_ACCESS_ERR;
+    return false;
+  }
+  AnimationController* controller = frame()->animation();
+  return controller->pauseAnimationAtTime(
+      element->renderer(), AtomicString(animationName), pauseTime);
+}
+
 bool Internals::pauseAnimationAtTimeOnPseudoElement(const String& animationName,
                                                     double pauseTime,
                                                     Element* element,
@@ -465,6 +478,19 @@ bool Internals::pauseAnimationAtTimeOnPseudoElement(const String& animationName,
 
   return frame()->animation()->pauseAnimationAtTime(
       pseudoElement->renderer(), AtomicString(animationName), pauseTime);
+}
+
+bool Internals::pauseTransitionAtTimeOnElement(const String& propertyName,
+                                               double pauseTime,
+                                               Element* element,
+                                               ExceptionCode& ec) {
+  if (!element || pauseTime < 0) {
+    ec = INVALID_ACCESS_ERR;
+    return false;
+  }
+  AnimationController* controller = frame()->animation();
+  return controller->pauseTransitionAtTime(element->renderer(), propertyName,
+                                           pauseTime);
 }
 
 bool Internals::pauseTransitionAtTimeOnPseudoElement(const String& property,

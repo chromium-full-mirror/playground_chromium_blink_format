@@ -422,13 +422,6 @@ class TestRunner : public RefCounted<TestRunner> {
     m_encodedAudioData = encodedAudioData;
   }
 
-  bool pauseAnimationAtTimeOnElementWithId(JSStringRef animationName,
-                                           double time,
-                                           JSStringRef elementId);
-  bool pauseTransitionAtTimeOnElementWithId(JSStringRef propertyName,
-                                            double time,
-                                            JSStringRef elementId);
-
   void addOriginAccessWhitelistEntry(JSStringRef sourceOrigin,
                                      JSStringRef destinationProtocol,
                                      JSStringRef destinationHost,

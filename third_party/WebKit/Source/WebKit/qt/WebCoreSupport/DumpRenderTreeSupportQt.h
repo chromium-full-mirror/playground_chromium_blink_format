@@ -104,15 +104,6 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
                                                  int length);
   static void confirmComposition(QWebPageAdapter*, const char* text);
 
-  static bool pauseAnimation(QWebFrameAdapter*,
-                             const QString& name,
-                             double time,
-                             const QString& elementId);
-  static bool pauseTransitionOfProperty(QWebFrameAdapter*,
-                                        const QString& name,
-                                        double time,
-                                        const QString& elementId);
-
   static void setDomainRelaxationForbiddenForURLScheme(bool forbidden,
                                                        const QString& scheme);
   static void setFrameFlatteningEnabled(QWebPageAdapter*, bool);
