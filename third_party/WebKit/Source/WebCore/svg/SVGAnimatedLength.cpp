@@ -37,7 +37,9 @@ SVGAnimatedLengthAnimator::SVGAnimatedLengthAnimator(
 static inline SVGLength& sharedSVGLength(SVGLengthMode mode,
                                          const String& valueAsString) {
   DEFINE_STATIC_LOCAL(SVGLength, sharedLength, ());
-  sharedLength.setValueAsString(valueAsString, mode, ASSERT_NO_EXCEPTION);
+  ExceptionCode ec = 0;
+  sharedLength.setValueAsString(valueAsString, mode, ec);
+  ASSERT(!ec);
   return sharedLength;
 }
 
@@ -83,9 +85,11 @@ void SVGAnimatedLengthAnimator::addAnimatedTypes(SVGAnimatedType* from,
   const SVGLength& fromLength = from->length();
   SVGLength& toLength = to->length();
 
+  ExceptionCode ec = 0;
   toLength.setValue(
       toLength.value(lengthContext) + fromLength.value(lengthContext),
-      lengthContext, ASSERT_NO_EXCEPTION);
+      lengthContext, ec);
+  ASSERT(!ec);
 }
 
 static SVGLength parseLengthFromString(SVGAnimationElement* animationElement,
@@ -129,8 +133,10 @@ void SVGAnimatedLengthAnimator::calculateAnimatedValue(
       toSVGLength.value(lengthContext),
       toAtEndOfDurationSVGLength.value(lengthContext), animatedNumber);
 
+  ExceptionCode ec = 0;
   animatedSVGLength.setValue(lengthContext, animatedNumber, m_lengthMode,
-                             unitType, ASSERT_NO_EXCEPTION);
+                             unitType, ec);
+  ASSERT(!ec);
 }
 
 float SVGAnimatedLengthAnimator::calculateDistance(const String& fromString,

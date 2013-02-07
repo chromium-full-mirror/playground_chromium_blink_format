@@ -795,7 +795,9 @@ static void prepareClipboardForImageDrag(Frame* source,
                                          const String& label) {
   if (node->isContentRichlyEditable()) {
     RefPtr<Range> range = source->document()->createRange();
-    range->selectNode(node, ASSERT_NO_EXCEPTION);
+    ExceptionCode ec = 0;
+    range->selectNode(node, ec);
+    ASSERT(!ec);
     source->selection()->setSelection(
         VisibleSelection(range.get(), DOWNSTREAM));
   }

@@ -983,7 +983,9 @@ PassRefPtr<Element> createTabSpanElement(Document* document,
   if (!tabTextNode)
     tabTextNode = document->createEditingTextNode("\t");
 
-  spanElement->appendChild(tabTextNode.release(), ASSERT_NO_EXCEPTION);
+  ExceptionCode ec = 0;
+  spanElement->appendChild(tabTextNode.release(), ec);
+  ASSERT(ec == 0);
 
   return spanElement.release();
 }
