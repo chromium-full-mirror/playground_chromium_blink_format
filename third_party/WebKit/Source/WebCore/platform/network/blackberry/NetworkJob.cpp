@@ -1150,4 +1150,8 @@ void NetworkJob::updateCurrentWebChallenge(
   }
 }
 
+const BlackBerry::Platform::String NetworkJob::mimeType() const {
+  return m_response.mimeType();
+}
+
 }  // namespace WebCore
