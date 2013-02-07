@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2010 Google Inc. All rights reserved.
+ * Copyright (C) 2013 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -29,7 +30,7 @@
  */
 
 #include "config.h"
-#include "SQLTransactionSync.h"
+#include "SQLTransactionBackendSync.h"
 
 #if ENABLE(SQL_DATABASE)
 
@@ -40,6 +41,7 @@
 #include "SQLResultSet.h"
 #include "SQLStatementSync.h"
 #include "SQLTransactionClient.h"
+#include "SQLTransactionSync.h"
 #include "SQLTransactionSyncCallback.h"
 #include "SQLValue.h"
 #include "SQLiteTransaction.h"
@@ -50,14 +52,7 @@
 
 namespace WebCore {
 
-PassRefPtr<SQLTransactionSync> SQLTransactionSync::create(
-    DatabaseSync* db,
-    PassRefPtr<SQLTransactionSyncCallback> callback,
-    bool readOnly) {
-  return adoptRef(new SQLTransactionSync(db, callback, readOnly));
-}
-
-SQLTransactionSync::SQLTransactionSync(
+SQLTransactionBackendSync::SQLTransactionBackendSync(
     DatabaseSync* db,
     PassRefPtr<SQLTransactionSyncCallback> callback,
     bool readOnly)
@@ -70,13 +65,13 @@ SQLTransactionSync::SQLTransactionSync(
   ASSERT(m_database->scriptExecutionContext()->isContextThread());
 }
 
-SQLTransactionSync::~SQLTransactionSync() {
+SQLTransactionBackendSync::~SQLTransactionBackendSync() {
   ASSERT(m_database->scriptExecutionContext()->isContextThread());
   if (m_sqliteTransaction && m_sqliteTransaction->inProgress())
     rollback();
 }
 
-PassRefPtr<SQLResultSet> SQLTransactionSync::executeSQL(
+PassRefPtr<SQLResultSet> SQLTransactionBackendSync::executeSQL(
     const String& sqlStatement,
     const Vector<SQLValue>& arguments,
     ExceptionCode& ec) {
@@ -140,7 +135,7 @@ PassRefPtr<SQLResultSet> SQLTransactionSync::executeSQL(
   return resultSet.release();
 }
 
-ExceptionCode SQLTransactionSync::begin() {
+ExceptionCode SQLTransactionBackendSync::begin() {
   ASSERT(m_database->scriptExecutionContext()->isContextThread());
   if (!m_database->opened()) {
     m_database->reportStartTransactionResult(1, SQLException::UNKNOWN_ERR, 0);
@@ -200,9 +195,11 @@ ExceptionCode SQLTransactionSync::begin() {
   return 0;
 }
 
-ExceptionCode SQLTransactionSync::execute() {
+ExceptionCode SQLTransactionBackendSync::execute() {
   ASSERT(m_database->scriptExecutionContext()->isContextThread());
-  if (!m_database->opened() || (m_callback && !m_callback->handleEvent(this))) {
+  if (!m_database->opened() ||
+      (m_callback &&
+       !m_callback->handleEvent(SQLTransactionSync::from(this)))) {
     if (m_database->lastErrorMessage().isEmpty())
       m_database->setLastErrorMessage("failed to execute transaction callback");
     m_callback = 0;
@@ -213,7 +210,7 @@ ExceptionCode SQLTransactionSync::execute() {
   return 0;
 }
 
-ExceptionCode SQLTransactionSync::commit() {
+ExceptionCode SQLTransactionBackendSync::commit() {
   ASSERT(m_database->scriptExecutionContext()->isContextThread());
   if (!m_database->opened()) {
     m_database->reportCommitTransactionResult(1, SQLException::UNKNOWN_ERR, 0);
@@ -255,7 +252,7 @@ ExceptionCode SQLTransactionSync::commit() {
   return 0;
 }
 
-void SQLTransactionSync::rollback() {
+void SQLTransactionBackendSync::rollback() {
   ASSERT(m_database->scriptExecutionContext()->isContextThread());
   m_database->disableAuthorizer();
   if (m_sqliteTransaction) {

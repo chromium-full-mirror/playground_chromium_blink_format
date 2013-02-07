@@ -97,8 +97,8 @@ class DatabaseBackend : public ThreadSafeRefCounted<DatabaseBackend> {
   friend class ChangeVersionWrapper;
   friend class SQLStatement;
   friend class SQLStatementSync;
-  friend class SQLTransactionSync;
-  friend class SQLTransaction;
+  friend class SQLTransactionBackend;
+  friend class SQLTransactionBackendSync;
 
   DatabaseBackend(PassRefPtr<DatabaseBackendContext>,
                   const String& name,
