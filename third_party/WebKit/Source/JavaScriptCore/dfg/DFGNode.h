@@ -218,6 +218,14 @@ struct Node {
 
   bool isWeakConstant() { return op() == WeakJSConstant; }
 
+  bool isStronglyProvedConstantIn(InlineCallFrame* inlineCallFrame) {
+    return isConstant() && codeOrigin.inlineCallFrame == inlineCallFrame;
+  }
+
+  bool isStronglyProvedConstantIn(const CodeOrigin& codeOrigin) {
+    return isStronglyProvedConstantIn(codeOrigin.inlineCallFrame);
+  }
+
   bool isPhantomArguments() { return op() == PhantomArguments; }
 
   bool hasConstant() {
