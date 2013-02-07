@@ -519,6 +519,7 @@ bool TestPlugin::handleInputEvent(const WebInputEvent& event,
     case WebInputEvent::GestureScrollEnd:
       eventName = "GestureScrollEnd";
       break;
+    case WebInputEvent::GestureScrollUpdateWithoutPropagation:
     case WebInputEvent::GestureScrollUpdate:
       eventName = "GestureScrollUpdate";
       break;

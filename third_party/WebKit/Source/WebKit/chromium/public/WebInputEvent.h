@@ -114,6 +114,7 @@ class WebInputEvent {
     GestureScrollBegin,
     GestureScrollEnd,
     GestureScrollUpdate,
+    GestureScrollUpdateWithoutPropagation,
     GestureFlingStart,
     GestureFlingCancel,
     GestureTap,
@@ -203,14 +204,16 @@ class WebInputEvent {
   // Returns true if the WebInputEvent is a gesture event.
   static bool isGestureEventType(int type) {
     return type == GestureScrollBegin || type == GestureScrollEnd ||
-           type == GestureScrollUpdate || type == GestureFlingStart ||
-           type == GestureFlingCancel || type == GesturePinchBegin ||
-           type == GesturePinchEnd || type == GesturePinchUpdate ||
-           type == GestureTap || type == GestureTapDown ||
-           type == GestureTapCancel || type == GestureDoubleTap ||
-           type == GestureTwoFingerTap || type == GestureLongPress ||
-           type == GestureLongTap || type == GesturePinchBegin ||
-           type == GesturePinchEnd || type == GesturePinchUpdate;
+           type == GestureScrollUpdate ||
+           type == GestureScrollUpdateWithoutPropagation ||
+           type == GestureFlingStart || type == GestureFlingCancel ||
+           type == GesturePinchBegin || type == GesturePinchEnd ||
+           type == GesturePinchUpdate || type == GestureTap ||
+           type == GestureTapDown || type == GestureTapCancel ||
+           type == GestureDoubleTap || type == GestureTwoFingerTap ||
+           type == GestureLongPress || type == GestureLongTap ||
+           type == GesturePinchBegin || type == GesturePinchEnd ||
+           type == GesturePinchUpdate;
   }
 };
 
