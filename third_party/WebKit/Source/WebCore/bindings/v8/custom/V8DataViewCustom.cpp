@@ -41,7 +41,8 @@ v8::Handle<v8::Value> V8DataView::constructorCallbackCustom(
     RefPtr<DataView> dataView = DataView::create(0);
     v8::Handle<v8::Object> wrapper = args.Holder();
     V8DOMWrapper::associateObjectWithWrapper(dataView.release(), &info, wrapper,
-                                             args.GetIsolate());
+                                             args.GetIsolate(),
+                                             WrapperConfiguration::Dependent);
     return wrapper;
   }
   if (args[0]->IsNull() ||

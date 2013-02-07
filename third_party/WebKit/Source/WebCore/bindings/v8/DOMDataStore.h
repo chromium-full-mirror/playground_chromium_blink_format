@@ -93,15 +93,16 @@ class DOMDataStore {
 
   template <typename T>
   static void setWrapper(T* object,
-                         v8::Persistent<v8::Object> wrapper,
-                         v8::Isolate* isolate) {
+                         v8::Handle<v8::Object> wrapper,
+                         v8::Isolate* isolate,
+                         const WrapperConfiguration& configuration) {
     if (mainWorldWrapperIsStoredInObject(object) && isMainWorldObject(object)) {
       if (LIKELY(!DOMWrapperWorld::isolatedWorldsExist())) {
-        setWrapperInObject(object, wrapper, isolate);
+        setWrapperInObject(object, wrapper, isolate, configuration);
         return;
       }
     }
-    return current(isolate)->set(object, wrapper, isolate);
+    return current(isolate)->set(object, wrapper, isolate, configuration);
   }
 
   template <typename T>
@@ -111,22 +112,23 @@ class DOMDataStore {
     return m_wrapperMap.get(object);
   }
 
-  template <typename T>
-  inline void set(T* object,
-                  v8::Persistent<v8::Object> wrapper,
-                  v8::Isolate* isolate) {
-    ASSERT(!!object);
-    ASSERT(!wrapper.IsEmpty());
-    if (mainWorldWrapperIsStoredInObject(object) && m_type == MainWorld) {
-      setWrapperInObject(object, wrapper, isolate);
-      return;
-    }
-    m_wrapperMap.set(object, wrapper);
-  }
-
   void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
+  template <typename T>
+  inline void set(T* object,
+                  v8::Handle<v8::Object> wrapper,
+                  v8::Isolate* isolate,
+                  const WrapperConfiguration& configuration) {
+    ASSERT(!!object);
+    ASSERT(!wrapper.IsEmpty());
+    if (mainWorldWrapperIsStoredInObject(object) && m_type == MainWorld) {
+      setWrapperInObject(object, wrapper, isolate, configuration);
+      return;
+    }
+    m_wrapperMap.set(object, wrapper, configuration);
+  }
+
   static DOMDataStore* mainWorldStore();
 
   static bool mainWorldWrapperIsStoredInObject(void*) { return false; }
@@ -160,30 +162,24 @@ class DOMDataStore {
   }
 
   static void setWrapperInObject(void*,
-                                 v8::Persistent<v8::Object>,
-                                 v8::Isolate*) {
+                                 v8::Handle<v8::Object>,
+                                 v8::Isolate*,
+                                 const WrapperConfiguration&) {
     ASSERT_NOT_REACHED();
   }
   static void setWrapperInObject(ScriptWrappable* object,
-                                 v8::Persistent<v8::Object> wrapper,
-                                 v8::Isolate* isolate) {
-    ASSERT(object->wrapper().IsEmpty());
-    object->setWrapper(wrapper);
-    wrapper.MakeWeak(isolate, object, weakCallback);
+                                 v8::Handle<v8::Object> wrapper,
+                                 v8::Isolate* isolate,
+                                 const WrapperConfiguration& configuration) {
+    object->setWrapper(wrapper, isolate, configuration);
   }
   static void setWrapperInObject(Node* object,
                                  v8::Persistent<v8::Object> wrapper,
-                                 v8::Isolate* isolate) {
-    ASSERT(object->wrapper().IsEmpty());
-    object->setWrapper(wrapper);
+                                 v8::Isolate* isolate,
+                                 const WrapperConfiguration& configuration) {
+    object->setWrapper(wrapper, isolate, configuration);
     V8GCController::didCreateWrapperForNode(object);
-    wrapper.MakeWeak(isolate, static_cast<ScriptWrappable*>(object),
-                     weakCallback);
   }
-
-  static void weakCallback(v8::Isolate*,
-                           v8::Persistent<v8::Value>,
-                           void* context);
 
   Type m_type;
   DOMWrapperMap<void> m_wrapperMap;

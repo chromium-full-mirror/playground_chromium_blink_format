@@ -82,7 +82,8 @@ v8::Handle<v8::Value> V8ArrayBuffer::constructorCallbackCustom(
   // Transform the holder into a wrapper object for the array.
   v8::Handle<v8::Object> wrapper = args.Holder();
   V8DOMWrapper::associateObjectWithWrapper(buffer.release(), &info, wrapper,
-                                           args.GetIsolate());
+                                           args.GetIsolate(),
+                                           WrapperConfiguration::Dependent);
   return wrapper;
 }
 

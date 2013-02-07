@@ -58,7 +58,8 @@ v8::Handle<v8::Value> V8Intent::constructorCallbackCustom(
 
     v8::Handle<v8::Object> wrapper = args.Holder();
     V8DOMWrapper::associateObjectWithWrapper(impl.release(), &info, wrapper,
-                                             args.GetIsolate());
+                                             args.GetIsolate(),
+                                             WrapperConfiguration::Dependent);
     return wrapper;
   }
 
@@ -91,7 +92,8 @@ v8::Handle<v8::Value> V8Intent::constructorCallbackCustom(
 
   v8::Handle<v8::Object> wrapper = args.Holder();
   V8DOMWrapper::associateObjectWithWrapper(impl.release(), &info, wrapper,
-                                           args.GetIsolate());
+                                           args.GetIsolate(),
+                                           WrapperConfiguration::Dependent);
   return wrapper;
 }
 

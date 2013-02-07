@@ -59,7 +59,8 @@ v8::Handle<v8::Value> V8MutationObserver::constructorCallbackCustom(
       MutationObserver::create(callback.release());
 
   V8DOMWrapper::associateObjectWithWrapper(observer.release(), &info, wrapper,
-                                           args.GetIsolate());
+                                           args.GetIsolate(),
+                                           WrapperConfiguration::Dependent);
   return wrapper;
 }
 

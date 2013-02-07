@@ -63,10 +63,9 @@ v8::Handle<v8::Value> wrapArrayBufferView(const v8::Arguments& args,
     args.Holder()->SetIndexedPropertiesToExternalArrayData(
         array.get()->baseAddress(), arrayType, array.get()->length());
   v8::Handle<v8::Object> wrapper = args.Holder();
-  v8::Persistent<v8::Object> wrapperHandle =
-      V8DOMWrapper::associateObjectWithWrapper(array.release(), type, wrapper,
-                                               args.GetIsolate());
-  wrapperHandle.MarkIndependent();
+  V8DOMWrapper::associateObjectWithWrapper(array.release(), type, wrapper,
+                                           args.GetIsolate(),
+                                           WrapperConfiguration::Independent);
   return wrapper;
 }
 
@@ -255,10 +254,9 @@ v8::Handle<v8::Value> constructWebGLArray(const v8::Arguments& args,
   }
 
   v8::Handle<v8::Object> wrapper = args.Holder();
-  v8::Persistent<v8::Object> wrapperHandle =
-      V8DOMWrapper::associateObjectWithWrapper(array.release(), type, wrapper,
-                                               args.GetIsolate());
-  wrapperHandle.MarkIndependent();
+  V8DOMWrapper::associateObjectWithWrapper(array.release(), type, wrapper,
+                                           args.GetIsolate(),
+                                           WrapperConfiguration::Independent);
   return wrapper;
 }
 

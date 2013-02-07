@@ -85,7 +85,8 @@ v8::Handle<v8::Value> V8AudioContext::constructorCallbackCustom(
   // Transform the holder into a wrapper object for the audio context.
   v8::Handle<v8::Object> wrapper = args.Holder();
   V8DOMWrapper::associateObjectWithWrapper(audioContext.release(), &info,
-                                           wrapper, args.GetIsolate());
+                                           wrapper, args.GetIsolate(),
+                                           WrapperConfiguration::Dependent);
 
   return wrapper;
 }

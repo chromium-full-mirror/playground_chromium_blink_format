@@ -126,7 +126,7 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
 
   V8DOMWrapper::associateObjectWithWrapper(
       impl.release(), &V8TestNamedConstructorConstructor::info, wrapper,
-      args.GetIsolate());
+      args.GetIsolate(), WrapperConfiguration::Dependent);
   return wrapper;
 fail:
   return setDOMException(ec, args.GetIsolate());
@@ -225,10 +225,10 @@ v8::Handle<v8::Object> V8TestNamedConstructor::createWrapper(
     return wrapper;
 
   installPerContextProperties(wrapper, impl.get(), isolate);
-  v8::Persistent<v8::Object> wrapperHandle =
-      V8DOMWrapper::associateObjectWithWrapper(impl, &info, wrapper, isolate);
-  if (!hasDependentLifetime)
-    wrapperHandle.MarkIndependent();
+  V8DOMWrapper::associateObjectWithWrapper(
+      impl, &info, wrapper, isolate, hasDependentLifetime
+                                         ? WrapperConfiguration::Dependent
+                                         : WrapperConfiguration::Independent);
   return wrapper;
 }
 void V8TestNamedConstructor::derefObject(void* object) {

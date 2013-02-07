@@ -63,7 +63,8 @@ v8::Handle<v8::Value> V8XMLHttpRequest::constructorCallbackCustom(
 
   v8::Handle<v8::Object> wrapper = args.Holder();
   V8DOMWrapper::associateObjectWithWrapper(xmlHttpRequest.release(), &info,
-                                           wrapper, args.GetIsolate());
+                                           wrapper, args.GetIsolate(),
+                                           WrapperConfiguration::Dependent);
   return wrapper;
 }
 

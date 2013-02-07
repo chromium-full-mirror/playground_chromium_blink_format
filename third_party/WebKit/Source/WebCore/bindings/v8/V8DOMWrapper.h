@@ -60,17 +60,16 @@ class V8DOMWrapper {
       v8::Isolate*);
 
   template <typename T>
-  static inline v8::Persistent<v8::Object> associateObjectWithWrapper(
+  static inline v8::Handle<v8::Object> associateObjectWithWrapper(
       PassRefPtr<T>,
       WrapperTypeInfo*,
       v8::Handle<v8::Object>,
-      v8::Isolate*);
+      v8::Isolate*,
+      WrapperConfiguration::Lifetime);
   static inline void setNativeInfo(v8::Handle<v8::Object>,
                                    WrapperTypeInfo*,
                                    void*);
   static inline void clearNativeInfo(v8::Handle<v8::Object>, WrapperTypeInfo*);
-  static inline void setWrapperClass(void*, v8::Persistent<v8::Object>);
-  static inline void setWrapperClass(Node*, v8::Persistent<v8::Object>);
 
   static bool isDOMWrapper(v8::Handle<v8::Value>);
   static bool isWrapperOfType(v8::Handle<v8::Value>, WrapperTypeInfo*);
@@ -80,16 +79,6 @@ class V8DOMWrapper {
                                       const char* name,
                                       v8::Handle<v8::Value> child);
 };
-
-inline void V8DOMWrapper::setWrapperClass(void*,
-                                          v8::Persistent<v8::Object> wrapper) {
-  wrapper.SetWrapperClassId(v8DOMObjectClassId);
-}
-
-inline void V8DOMWrapper::setWrapperClass(Node*,
-                                          v8::Persistent<v8::Object> wrapper) {
-  wrapper.SetWrapperClassId(v8DOMNodeClassId);
-}
 
 inline void V8DOMWrapper::setNativeInfo(v8::Handle<v8::Object> wrapper,
                                         WrapperTypeInfo* type,
@@ -110,18 +99,18 @@ inline void V8DOMWrapper::clearNativeInfo(v8::Handle<v8::Object> wrapper,
 }
 
 template <typename T>
-inline v8::Persistent<v8::Object> V8DOMWrapper::associateObjectWithWrapper(
+inline v8::Handle<v8::Object> V8DOMWrapper::associateObjectWithWrapper(
     PassRefPtr<T> object,
     WrapperTypeInfo* type,
     v8::Handle<v8::Object> wrapper,
-    v8::Isolate* isolate) {
+    v8::Isolate* isolate,
+    WrapperConfiguration::Lifetime lifetime) {
   setNativeInfo(wrapper, type, object.get());
-  v8::Persistent<v8::Object> wrapperHandle =
-      v8::Persistent<v8::Object>::New(wrapper);
-  ASSERT(maybeDOMWrapper(wrapperHandle));
-  setWrapperClass(object.get(), wrapperHandle);
-  DOMDataStore::setWrapper(object.leakRef(), wrapperHandle, isolate);
-  return wrapperHandle;
+  ASSERT(maybeDOMWrapper(wrapper));
+  WrapperConfiguration configuration =
+      buildWrapperConfiguration(object.get(), lifetime);
+  DOMDataStore::setWrapper(object.leakRef(), wrapper, isolate, configuration);
+  return wrapper;
 }
 }
 

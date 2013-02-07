@@ -129,7 +129,7 @@ bool WorkerScriptController::initializeContextIfNeeded() {
 
   V8DOMWrapper::associateObjectWithWrapper(
       PassRefPtr<WorkerContext>(m_workerContext), contextType, jsWorkerContext,
-      m_isolate);
+      m_isolate, WrapperConfiguration::Dependent);
 
   // Insert the object instance as the prototype of the shadow object.
   v8::Handle<v8::Object> globalObject =
