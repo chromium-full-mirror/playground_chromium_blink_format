@@ -2951,8 +2951,6 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
 
 v8::Persistent<v8::FunctionTemplate> V8TestObj::GetRawTemplate(
     v8::Isolate* isolate) {
-  if (!isolate)
-    isolate = v8::Isolate::GetCurrent();
   V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->rawTemplateMap().find(&info);
@@ -2967,8 +2965,6 @@ v8::Persistent<v8::FunctionTemplate> V8TestObj::GetRawTemplate(
 
 v8::Persistent<v8::FunctionTemplate> V8TestObj::GetTemplate(
     v8::Isolate* isolate) {
-  if (!isolate)
-    isolate = v8::Isolate::GetCurrent();
   V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->templateMap().find(&info);
@@ -3023,9 +3019,11 @@ void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
 }
 
 void V8TestObj::installPerContextPrototypeProperties(
-    v8::Handle<v8::Object> proto) {
+    v8::Handle<v8::Object> proto,
+    v8::Isolate* isolate) {
   UNUSED_PARAM(proto);
-  v8::Local<v8::Signature> defaultSignature = v8::Signature::New(GetTemplate());
+  v8::Local<v8::Signature> defaultSignature =
+      v8::Signature::New(GetTemplate(isolate));
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
 
   ScriptExecutionContext* context =

@@ -123,8 +123,6 @@ ConfigureV8TestCustomNamedGetterTemplate(
 
 v8::Persistent<v8::FunctionTemplate> V8TestCustomNamedGetter::GetRawTemplate(
     v8::Isolate* isolate) {
-  if (!isolate)
-    isolate = v8::Isolate::GetCurrent();
   V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->rawTemplateMap().find(&info);
@@ -139,8 +137,6 @@ v8::Persistent<v8::FunctionTemplate> V8TestCustomNamedGetter::GetRawTemplate(
 
 v8::Persistent<v8::FunctionTemplate> V8TestCustomNamedGetter::GetTemplate(
     v8::Isolate* isolate) {
-  if (!isolate)
-    isolate = v8::Isolate::GetCurrent();
   V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->templateMap().find(&info);

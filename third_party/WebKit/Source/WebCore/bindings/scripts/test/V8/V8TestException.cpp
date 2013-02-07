@@ -108,8 +108,6 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestExceptionTemplate(
 
 v8::Persistent<v8::FunctionTemplate> V8TestException::GetRawTemplate(
     v8::Isolate* isolate) {
-  if (!isolate)
-    isolate = v8::Isolate::GetCurrent();
   V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->rawTemplateMap().find(&info);
@@ -124,8 +122,6 @@ v8::Persistent<v8::FunctionTemplate> V8TestException::GetRawTemplate(
 
 v8::Persistent<v8::FunctionTemplate> V8TestException::GetTemplate(
     v8::Isolate* isolate) {
-  if (!isolate)
-    isolate = v8::Isolate::GetCurrent();
   V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->templateMap().find(&info);

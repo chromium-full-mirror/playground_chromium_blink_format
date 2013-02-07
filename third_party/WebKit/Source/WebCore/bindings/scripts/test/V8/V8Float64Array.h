@@ -37,8 +37,8 @@ class V8Float64Array {
   static const bool hasDependentLifetime =
       V8ArrayBufferView::hasDependentLifetime;
   static bool HasInstance(v8::Handle<v8::Value>, v8::Isolate*);
-  static v8::Persistent<v8::FunctionTemplate> GetRawTemplate(v8::Isolate* = 0);
-  static v8::Persistent<v8::FunctionTemplate> GetTemplate(v8::Isolate* = 0);
+  static v8::Persistent<v8::FunctionTemplate> GetRawTemplate(v8::Isolate*);
+  static v8::Persistent<v8::FunctionTemplate> GetTemplate(v8::Isolate*);
   static Float64Array* toNative(v8::Handle<v8::Object> object) {
     return reinterpret_cast<Float64Array*>(
         object->GetAlignedPointerFromInternalField(v8DOMWrapperObjectIndex));
@@ -50,7 +50,8 @@ class V8Float64Array {
   static void installPerContextProperties(v8::Handle<v8::Object>,
                                           Float64Array*,
                                           v8::Isolate*) {}
-  static void installPerContextPrototypeProperties(v8::Handle<v8::Object>) {}
+  static void installPerContextPrototypeProperties(v8::Handle<v8::Object>,
+                                                   v8::Isolate*) {}
 
  private:
   friend v8::Handle<v8::Object> wrap(Float64Array*,

@@ -55,7 +55,8 @@ typedef void* (*OpaqueRootForGC)(void*,
                                  v8::Persistent<v8::Object>,
                                  v8::Isolate*);
 typedef void (*InstallPerContextPrototypePropertiesFunction)(
-    v8::Handle<v8::Object>);
+    v8::Handle<v8::Object>,
+    v8::Isolate*);
 
 enum WrapperTypePrototype {
   WrapperTypeObjectPrototype,
@@ -85,7 +86,7 @@ struct WrapperTypeInfo {
     return false;
   }
 
-  v8::Persistent<v8::FunctionTemplate> getTemplate(v8::Isolate* isolate = 0) {
+  v8::Persistent<v8::FunctionTemplate> getTemplate(v8::Isolate* isolate) {
     return getTemplateFunction(isolate);
   }
 
@@ -94,9 +95,10 @@ struct WrapperTypeInfo {
       derefObjectFunction(object);
   }
 
-  void installPerContextPrototypeProperties(v8::Handle<v8::Object> proto) {
+  void installPerContextPrototypeProperties(v8::Handle<v8::Object> proto,
+                                            v8::Isolate* isolate) {
     if (installPerContextPrototypePropertiesFunction)
-      installPerContextPrototypePropertiesFunction(proto);
+      installPerContextPrototypePropertiesFunction(proto, isolate);
   }
 
   ActiveDOMObject* toActiveDOMObject(v8::Handle<v8::Object> object) {

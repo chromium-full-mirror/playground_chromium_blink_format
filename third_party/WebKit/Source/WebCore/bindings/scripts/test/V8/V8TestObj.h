@@ -35,8 +35,8 @@ class V8TestObj {
  public:
   static const bool hasDependentLifetime = false;
   static bool HasInstance(v8::Handle<v8::Value>, v8::Isolate*);
-  static v8::Persistent<v8::FunctionTemplate> GetRawTemplate(v8::Isolate* = 0);
-  static v8::Persistent<v8::FunctionTemplate> GetTemplate(v8::Isolate* = 0);
+  static v8::Persistent<v8::FunctionTemplate> GetRawTemplate(v8::Isolate*);
+  static v8::Persistent<v8::FunctionTemplate> GetTemplate(v8::Isolate*);
   static TestObj* toNative(v8::Handle<v8::Object> object) {
     return reinterpret_cast<TestObj*>(
         object->GetAlignedPointerFromInternalField(v8DOMWrapperObjectIndex));
@@ -58,7 +58,8 @@ class V8TestObj {
   static void installPerContextProperties(v8::Handle<v8::Object>,
                                           TestObj*,
                                           v8::Isolate*);
-  static void installPerContextPrototypeProperties(v8::Handle<v8::Object>);
+  static void installPerContextPrototypeProperties(v8::Handle<v8::Object>,
+                                                   v8::Isolate*);
 
  private:
   friend v8::Handle<v8::Object> wrap(TestObj*,

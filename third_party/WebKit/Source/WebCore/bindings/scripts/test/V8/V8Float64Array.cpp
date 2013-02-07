@@ -161,8 +161,6 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8Float64ArrayTemplate(
 
 v8::Persistent<v8::FunctionTemplate> V8Float64Array::GetRawTemplate(
     v8::Isolate* isolate) {
-  if (!isolate)
-    isolate = v8::Isolate::GetCurrent();
   V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->rawTemplateMap().find(&info);
@@ -177,8 +175,6 @@ v8::Persistent<v8::FunctionTemplate> V8Float64Array::GetRawTemplate(
 
 v8::Persistent<v8::FunctionTemplate> V8Float64Array::GetTemplate(
     v8::Isolate* isolate) {
-  if (!isolate)
-    isolate = v8::Isolate::GetCurrent();
   V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->templateMap().find(&info);

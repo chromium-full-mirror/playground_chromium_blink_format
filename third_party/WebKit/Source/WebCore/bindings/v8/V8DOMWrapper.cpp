@@ -91,7 +91,7 @@ v8::Local<v8::Object> V8DOMWrapper::createWrapper(
   v8::Local<v8::Object> wrapper =
       perContextData ? perContextData->createWrapperFromCache(type)
                      : V8ObjectConstructor::newInstance(
-                           type->getTemplate()->GetFunction());
+                           type->getTemplate(isolate)->GetFunction());
 
   if (type == &V8HTMLDocument::info && !wrapper.IsEmpty())
     wrapper = V8HTMLDocument::wrapInShadowObject(
