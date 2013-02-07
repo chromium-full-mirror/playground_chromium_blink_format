@@ -2973,6 +2973,15 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyDefault<BlendMode, &RenderStyle::blendMode, BlendMode,
                            &RenderStyle::setBlendMode, BlendMode,
                            &RenderStyle::initialBlendMode>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitBackgroundBlendMode,
+      ApplyPropertyFillLayer<
+          BlendMode, CSSPropertyWebkitBackgroundBlendMode, BackgroundFillLayer,
+          &RenderStyle::accessBackgroundLayers, &RenderStyle::backgroundLayers,
+          &FillLayer::isBlendModeSet, &FillLayer::blendMode,
+          &FillLayer::setBlendMode, &FillLayer::clearBlendMode,
+          &FillLayer::initialFillBlendMode,
+          &CSSToStyleMap::mapFillBlendMode>::createHandler());
 #endif
   setPropertyHandler(
       CSSPropertyWebkitBorderFit,

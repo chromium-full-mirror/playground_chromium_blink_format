@@ -157,7 +157,7 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitBackgroundComposite, CSSPropertyWebkitBackgroundOrigin,
     CSSPropertyWebkitBackgroundSize,
 #if ENABLE(CSS_COMPOSITING)
-    CSSPropertyWebkitBlendMode,
+    CSSPropertyWebkitBlendMode, CSSPropertyWebkitBackgroundBlendMode,
 #endif
     CSSPropertyWebkitBorderFit, CSSPropertyWebkitBorderHorizontalSpacing,
     CSSPropertyWebkitBorderImage, CSSPropertyWebkitBorderVerticalSpacing,
@@ -2912,6 +2912,19 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
 #if ENABLE(CSS_COMPOSITING)
     case CSSPropertyWebkitBlendMode:
       return cssValuePool().createValue(style->blendMode());
+
+    case CSSPropertyWebkitBackgroundBlendMode: {
+      const FillLayer* layers = style->backgroundLayers();
+      if (!layers->next())
+        return cssValuePool().createValue(layers->blendMode());
+
+      RefPtr<CSSValueList> list = CSSValueList::createCommaSeparated();
+      for (const FillLayer* currLayer = layers; currLayer;
+           currLayer = currLayer->next())
+        list->append(cssValuePool().createValue(currLayer->blendMode()));
+
+      return list.release();
+    }
 #endif
     case CSSPropertyBackground:
       return getBackgroundShorthandValue();

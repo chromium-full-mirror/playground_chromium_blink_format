@@ -46,6 +46,7 @@ class CSSToStyleMap {
   void mapFillAttachment(CSSPropertyID, FillLayer*, CSSValue*);
   void mapFillClip(CSSPropertyID, FillLayer*, CSSValue*);
   void mapFillComposite(CSSPropertyID, FillLayer*, CSSValue*);
+  void mapFillBlendMode(CSSPropertyID, FillLayer*, CSSValue*);
   void mapFillOrigin(CSSPropertyID, FillLayer*, CSSValue*);
   void mapFillImage(CSSPropertyID, FillLayer*, CSSValue*);
   void mapFillRepeatX(CSSPropertyID, FillLayer*, CSSValue*);
