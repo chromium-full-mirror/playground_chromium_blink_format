@@ -1982,10 +1982,12 @@ void RenderBlock::layoutRunsAndFloatsInRange(
                 regionAtBlockOffset(lineBox->lineTopWithLeading()));
         }
       }
+    }
 
-      for (size_t i = 0; i < lineBreaker.positionedObjects().size(); ++i)
-        setStaticPositions(this, lineBreaker.positionedObjects()[i]);
+    for (size_t i = 0; i < lineBreaker.positionedObjects().size(); ++i)
+      setStaticPositions(this, lineBreaker.positionedObjects()[i]);
 
+    if (!layoutState.lineInfo().isEmpty()) {
       layoutState.lineInfo().setFirstLine(false);
       newLine(lineBreaker.clear());
     }
