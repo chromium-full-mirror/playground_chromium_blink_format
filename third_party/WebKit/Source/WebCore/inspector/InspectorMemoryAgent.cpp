@@ -558,14 +558,17 @@ static void addMemoryInstrumentationDebugData(
   }
 }
 
+void InspectorMemoryAgent::getProcessMemoryDistributionMap(
+    TypeNameToSizeMap* memoryInfo) {
+  getProcessMemoryDistributionImpl(false, memoryInfo);
+}
+
 void InspectorMemoryAgent::getProcessMemoryDistribution(
     ErrorString*,
     const bool* reportGraph,
-    RefPtr<InspectorMemoryBlock>& processMemory,
-    RefPtr<InspectorObject>& graph) {
+    RefPtr<InspectorMemoryBlock>& processMemory) {
   TypeNameToSizeMap memoryInfo;
-  getProcessMemoryDistributionAsMap(reportGraph && *reportGraph, graph,
-                                    &memoryInfo);
+  getProcessMemoryDistributionImpl(reportGraph && *reportGraph, &memoryInfo);
 
   MemoryUsageStatsGenerator statsGenerator;
   RefPtr<InspectorMemoryBlocks> children = InspectorMemoryBlocks::create();
@@ -589,13 +592,12 @@ void InspectorMemoryAgent::reportMemoryUsage(
   info.addMember(m_page, "page");
 }
 
-void InspectorMemoryAgent::getProcessMemoryDistributionAsMap(
+void InspectorMemoryAgent::getProcessMemoryDistributionImpl(
     bool reportGraph,
-    RefPtr<InspectorObject>& graph,
     TypeNameToSizeMap* memoryInfo) {
   OwnPtr<HeapGraphSerializer> graphSerializer;
   if (reportGraph)
-    graphSerializer = adoptPtr(new HeapGraphSerializer());
+    graphSerializer = adoptPtr(new HeapGraphSerializer(m_frontend));
   MemoryInstrumentationClientImpl memoryInstrumentationClient(
       graphSerializer.get());
   m_inspectorClient->getAllocatedObjects(
@@ -617,7 +619,7 @@ void InspectorMemoryAgent::getProcessMemoryDistributionAsMap(
   memoryInstrumentation.addRootObject(memoryInstrumentationClient);
   if (graphSerializer) {
     memoryInstrumentation.addRootObject(graphSerializer.get());
-    graph = graphSerializer->serialize();
+    graphSerializer->finish();
   }
 
   m_inspectorClient->dumpUncountedAllocatedObjects(
@@ -638,6 +640,15 @@ InspectorMemoryAgent::InspectorMemoryAgent(
                                                state),
       m_inspectorClient(client),
       m_page(page) {}
+
+void InspectorMemoryAgent::setFrontend(InspectorFrontend* frontend) {
+  ASSERT(!m_frontend);
+  m_frontend = frontend->memory();
+}
+
+void InspectorMemoryAgent::clearFrontend() {
+  m_frontend = 0;
+}
 
 }  // namespace WebCore
 
