@@ -161,6 +161,7 @@ class LauncherWindow : public MainWindow {
   void toggleSpatialNavigation(bool b);
   void toggleFullScreenMode(bool enable);
   void toggleFrameFlattening(bool toggle);
+  void toggleJavaScriptEnabled(bool enable);
   void toggleInterruptingJavaScriptEnabled(bool enable);
   void toggleJavascriptCanOpenWindows(bool enable);
   void toggleAutoLoadImages(bool enable);
