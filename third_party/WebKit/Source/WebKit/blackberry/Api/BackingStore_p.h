@@ -135,8 +135,6 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   // BlackBerry::Platform::Graphics::Window::GLES2Usage.
   bool isOpenGLCompositing() const;
 
-  bool isSuspended() const { return m_suspendBackingStoreUpdates; }
-
   // Suspends all backingstore updates so that rendering to the backingstore is
   // disabled.
   void suspendBackingStoreUpdates();
@@ -150,6 +148,9 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
 
   // Resumes all screen updates so that 'blitVisibleContents' is enabled.
   void resumeScreenUpdates(BackingStore::ResumeUpdateOperation);
+
+  // Update m_suspendScreenUpdates*Thread based on a number of conditions.
+  void updateSuspendScreenUpdateState();
 
   // The functions repaint(), slowScroll(), scroll(), scrollingStartedHelper()
   // are
@@ -403,12 +404,15 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
 
   static WebPage* s_currentBackingStoreOwner;
 
-  unsigned m_suspendScreenUpdates;
+  unsigned m_suspendScreenUpdateCounterWebKitThread;
   unsigned m_suspendBackingStoreUpdates;
   BackingStore::ResumeUpdateOperation m_resumeOperation;
 
+  bool m_suspendScreenUpdatesWebKitThread;
+  bool m_suspendScreenUpdatesUserInterfaceThread;
   bool m_suspendRenderJobs;
   bool m_suspendRegularRenderJobs;
+  bool m_tileMatrixContainsUsefulContent;
   bool m_tileMatrixNeedsUpdate;
   bool m_isScrollingOrZooming;
   WebPage* m_webPage;
