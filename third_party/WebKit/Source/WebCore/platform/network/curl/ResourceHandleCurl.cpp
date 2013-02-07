@@ -166,7 +166,7 @@ bool ResourceHandle::loadsBlocked() {
 }
 
 void ResourceHandle::loadResourceSynchronously(
-    NetworkingContext*,
+    NetworkingContext* context,
     const ResourceRequest& request,
     StoredCredentials storedCredentials,
     ResourceError& error,
