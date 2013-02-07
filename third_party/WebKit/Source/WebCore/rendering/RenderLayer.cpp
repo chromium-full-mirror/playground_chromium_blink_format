@@ -2187,7 +2187,8 @@ bool RenderLayer::scrollBy(const IntSize& delta,
     // scrolled.
     FrameView* view = renderer()->view()->frameView();
     IntPoint scrollPositionBefore = view->scrollPosition();
-    view->scrollBy(delta);
+    if (view->isScrollable())
+      view->scrollBy(delta);
     IntPoint scrollPositionAfter = view->scrollPosition();
     return scrollPositionBefore != scrollPositionAfter;
 
