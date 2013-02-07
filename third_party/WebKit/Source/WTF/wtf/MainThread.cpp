@@ -110,6 +110,7 @@ void initializeMainThread() {
   pthread_once(&initializeMainThreadKeyOnce, initializeMainThreadOnce);
 }
 
+#if !USE(WEB_THREAD)
 static void initializeMainThreadToProcessMainThreadOnce() {
   mainThreadFunctionQueueMutex();
   initializeMainThreadToProcessMainThreadPlatform();
@@ -119,6 +120,8 @@ void initializeMainThreadToProcessMainThread() {
   pthread_once(&initializeMainThreadKeyOnce,
                initializeMainThreadToProcessMainThreadOnce);
 }
+#endif  // !USE(WEB_THREAD)
+
 #endif
 
 // 0.1 sec delays in UI is approximate threshold when they become noticeable.
