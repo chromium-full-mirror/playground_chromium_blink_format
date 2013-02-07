@@ -63,6 +63,7 @@ class CookieDatabaseBackingStore
   void getCookiesFromDatabase(Vector<ParsedCookie*>& stackOfCookies,
                               unsigned int limit = 0);
 
+  void openAndLoadDatabaseSynchronously(const String& cookieJar);
   void sendChangesToDatabaseSynchronously();
 
   // MessageClient methods
