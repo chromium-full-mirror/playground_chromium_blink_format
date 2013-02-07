@@ -31,6 +31,7 @@
 #include "config.h"
 #include "TextInputController.h"
 
+#include "TestCommon.h"
 #include "WebBindings.h"
 #include "WebCompositionUnderline.h"
 #include "WebFrame.h"
@@ -40,9 +41,9 @@
 #include <public/WebString.h>
 #include <public/WebVector.h>
 #include <string>
-#include <wtf/StringExtras.h>
 
 using namespace WebKit;
+using namespace std;
 
 namespace WebTestRunner {
 
@@ -150,7 +151,7 @@ void TextInputController::markedRange(const CppArgumentList&,
     return;
 
   WebRange range = mainFrame->markedRange();
-  Vector<int> intArray(2);
+  vector<int> intArray(2);
   intArray[0] = range.startOffset();
   intArray[1] = range.endOffset();
   result->set(WebBindings::makeIntArray(intArray));
@@ -165,7 +166,7 @@ void TextInputController::selectedRange(const CppArgumentList&,
     return;
 
   WebRange range = mainFrame->selectionRange();
-  Vector<int> intArray(2);
+  vector<int> intArray(2);
   intArray[0] = range.startOffset();
   intArray[1] = range.endOffset();
   result->set(WebBindings::makeIntArray(intArray));
@@ -189,7 +190,7 @@ void TextInputController::firstRectForCharacterRange(
                                          arguments[1].toInt32(), rect))
     return;
 
-  Vector<int> intArray(4);
+  vector<int> intArray(4);
   intArray[0] = rect.x;
   intArray[1] = rect.y;
   intArray[2] = rect.width;
