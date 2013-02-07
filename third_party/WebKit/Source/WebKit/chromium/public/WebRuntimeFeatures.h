@@ -169,6 +169,11 @@ class WebRuntimeFeatures {
   WEBKIT_EXPORT static void enableWebIntents(bool);
   WEBKIT_EXPORT static bool isWebIntentsEnabled();
 
+  // If the flag is set, we use WebViewClient::showValidationMessage and
+  // hideVlidationMessage for interactive form validation.
+  WEBKIT_EXPORT static void enableNativeValidationMessage(bool);
+  WEBKIT_EXPORT static bool isNativeValidationMessageEnabled();
+
  private:
   WebRuntimeFeatures();
 };
