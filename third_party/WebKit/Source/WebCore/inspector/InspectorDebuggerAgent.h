@@ -167,6 +167,12 @@ class InspectorDebuggerAgent
                  RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
                  TypeBuilder::OptOutput<bool>* wasThrown);
   virtual void setOverlayMessage(ErrorString*, const String*);
+  virtual void setVariableValue(ErrorString*,
+                                const String* in_callFrame,
+                                const String* in_functionObjectId,
+                                int in_scopeNumber,
+                                const String& in_variableName,
+                                const RefPtr<InspectorObject>& in_newValue);
 
   void schedulePauseOnNextStatement(
       InspectorFrontend::Debugger::Reason::Enum breakReason,

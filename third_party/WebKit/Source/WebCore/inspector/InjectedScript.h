@@ -83,6 +83,13 @@ class InjectedScript : public InjectedScriptBase {
                     const ScriptValue& callFrames,
                     const String& callFrameId,
                     RefPtr<InspectorObject>* result);
+  void setVariableValue(ErrorString*,
+                        const ScriptValue& callFrames,
+                        const String* callFrameIdOpt,
+                        const String* functionObjectIdOpt,
+                        int scopeNumber,
+                        const String& variableName,
+                        const String& newValueStr);
   void getFunctionDetails(
       ErrorString*,
       const String& functionId,

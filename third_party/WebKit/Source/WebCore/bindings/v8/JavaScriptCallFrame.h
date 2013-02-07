@@ -62,6 +62,9 @@ class JavaScriptCallFrame : public RefCounted<JavaScriptCallFrame> {
 
   v8::Handle<v8::Value> evaluate(const String& expression);
   v8::Handle<v8::Value> restart();
+  v8::Handle<v8::Value> setVariableValue(int scopeNumber,
+                                         const String& variableName,
+                                         v8::Handle<v8::Value> newValue);
 
  private:
   JavaScriptCallFrame(v8::Handle<v8::Context> debuggerContext,
