@@ -23,8 +23,8 @@
 #define Page_h
 
 #include "FeatureObserver.h"
-#include "FrameLoaderTypes.h"
 #include "FindOptions.h"
+#include "FrameLoaderTypes.h"
 #include "LayoutMilestones.h"
 #include "LayoutRect.h"
 #include "PageVisibilityState.h"
@@ -59,10 +59,8 @@ class BackForwardList;
 class Chrome;
 class ChromeClient;
 class ClientRectList;
-#if ENABLE(CONTEXT_MENUS)
 class ContextMenuClient;
 class ContextMenuController;
-#endif
 class Document;
 class DragCaretController;
 class DragClient;
@@ -143,7 +141,7 @@ class Page : public Supplementable<Page> {
 
   void setNeedsRecalcStyleInAllFrames();
 
-  RenderTheme* theme() const { return m_theme.get(); };
+  RenderTheme* theme() const { return m_theme.get(); }
 
   ViewportArguments viewportArguments() const;
 
@@ -175,11 +173,7 @@ class Page : public Supplementable<Page> {
   void setGroupName(const String&);
   const String& groupName() const;
 
-  PageGroup& group() {
-    if (!m_group)
-      initGroup();
-    return *m_group;
-  }
+  PageGroup& group();
   PageGroup* groupPtr() { return m_group; }  // can return 0
 
   void incrementSubframeCount() { ++m_subframeCount; }
@@ -306,7 +300,7 @@ class Page : public Supplementable<Page> {
   void setInLowQualityImageInterpolationMode(bool = true);
 
   float mediaVolume() const { return m_mediaVolume; }
-  void setMediaVolume(float volume);
+  void setMediaVolume(float);
 
   void setPageScaleFactor(float scale, const IntPoint& origin);
   float pageScaleFactor() const { return m_pageScaleFactor; }
@@ -559,6 +553,12 @@ class Page : public Supplementable<Page> {
   HashSet<String> m_seenPlugins;
   HashSet<String> m_seenMediaEngines;
 };
+
+inline PageGroup& Page::group() {
+  if (!m_group)
+    initGroup();
+  return *m_group;
+}
 
 }  // namespace WebCore
 

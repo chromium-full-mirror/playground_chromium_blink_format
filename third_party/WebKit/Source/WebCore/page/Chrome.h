@@ -37,10 +37,8 @@ class NSView;
 namespace WebCore {
 
 class ChromeClient;
-#if ENABLE(INPUT_TYPE_COLOR)
 class ColorChooser;
 class ColorChooserClient;
-#endif
 class DateTimeChooser;
 class DateTimeChooserClient;
 class FileChooser;
@@ -72,23 +70,22 @@ class Chrome : public HostWindow {
   ChromeClient* client() { return m_client; }
 
   // HostWindow methods.
-
   virtual void invalidateRootView(const IntRect&, bool) OVERRIDE;
   virtual void invalidateContentsAndRootView(const IntRect&, bool) OVERRIDE;
-  virtual void invalidateContentsForSlowScroll(const IntRect&, bool);
-  virtual void scroll(const IntSize&, const IntRect&, const IntRect&);
+  virtual void invalidateContentsForSlowScroll(const IntRect&, bool) OVERRIDE;
+  virtual void scroll(const IntSize&, const IntRect&, const IntRect&) OVERRIDE;
 #if USE(TILED_BACKING_STORE)
-  virtual void delegatedScrollRequested(const IntPoint& scrollPoint);
+  virtual void delegatedScrollRequested(const IntPoint& scrollPoint) OVERRIDE;
 #endif
   virtual IntPoint screenToRootView(const IntPoint&) const OVERRIDE;
   virtual IntRect rootViewToScreen(const IntRect&) const OVERRIDE;
-  virtual PlatformPageClient platformPageClient() const;
-  virtual void scrollbarsModeDidChange() const;
-  virtual void setCursor(const Cursor&);
-  virtual void setCursorHiddenUntilMouseMoves(bool);
+  virtual PlatformPageClient platformPageClient() const OVERRIDE;
+  virtual void scrollbarsModeDidChange() const OVERRIDE;
+  virtual void setCursor(const Cursor&) OVERRIDE;
+  virtual void setCursorHiddenUntilMouseMoves(bool) OVERRIDE;
 
 #if ENABLE(REQUEST_ANIMATION_FRAME)
-  virtual void scheduleAnimation();
+  virtual void scheduleAnimation() OVERRIDE;
 #endif
 
   void scrollRectIntoView(const IntRect&) const;
@@ -135,7 +132,7 @@ class Chrome : public HostWindow {
   void setResizable(bool) const;
 
   bool canRunBeforeUnloadConfirmPanel();
-  bool runBeforeUnloadConfirmPanel(const String& message, Frame* frame);
+  bool runBeforeUnloadConfirmPanel(const String& message, Frame*);
 
   void closeWindowSoon();
 
