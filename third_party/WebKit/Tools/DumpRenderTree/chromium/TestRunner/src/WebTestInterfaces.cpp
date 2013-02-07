@@ -38,9 +38,13 @@ using namespace WebKit;
 
 namespace WebTestRunner {
 
-WebTestInterfaces::WebTestInterfaces() : m_interfaces(new TestInterfaces()) {}
+WebTestInterfaces::WebTestInterfaces() {
+  m_interfaces = new TestInterfaces;
+}
 
-WebTestInterfaces::~WebTestInterfaces() {}
+WebTestInterfaces::~WebTestInterfaces() {
+  delete m_interfaces;
+}
 
 void WebTestInterfaces::setWebView(WebView* webView) {
   m_interfaces->setWebView(webView);
@@ -71,6 +75,6 @@ WebTestRunner* WebTestInterfaces::testRunner() {
 }
 
 TestInterfaces* WebTestInterfaces::testInterfaces() {
-  return m_interfaces.get();
+  return m_interfaces;
 }
 }
