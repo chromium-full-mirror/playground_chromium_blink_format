@@ -37,8 +37,6 @@ namespace WebCore {
 class FloatRect;
 
 struct WindowFeatures {
-  // FIXME: We can delete this constructor once V8 showModalDialog is changed to
-  // use DOMWindow.
   WindowFeatures()
       : xSet(false),
         ySet(false),
@@ -52,7 +50,6 @@ struct WindowFeatures {
         resizable(true),
         fullscreen(false),
         dialog(false) {}
-
   explicit WindowFeatures(const String& windowFeaturesString);
   WindowFeatures(const String& dialogFeaturesString,
                  const FloatRect& screenAvailableRect);
@@ -78,8 +75,7 @@ struct WindowFeatures {
 
   Vector<String> additionalFeatures;
 
-  // FIXME: We can make these functions private non-member functions once V8
-  // showModalDialog is changed to use DOMWindow.
+ private:
   typedef HashMap<String, String> DialogFeaturesMap;
   static void parseDialogFeatures(const String&, HashMap<String, String>&);
   static bool boolFeature(const DialogFeaturesMap&,
@@ -90,8 +86,6 @@ struct WindowFeatures {
                             float min,
                             float max,
                             float defaultValue);
-
- private:
   void setWindowFeature(const String& keyString, const String& valueString);
 };
 
