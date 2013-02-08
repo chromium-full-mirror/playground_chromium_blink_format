@@ -64,7 +64,7 @@ inline bool isWebThread() {
 inline bool isUIThread() {
   return isMainThread();
 }
-#endif  // PLATFORM(WEB_THREAD)
+#endif  // USE(WEB_THREAD)
 
 void initializeGCThreads();
 
