@@ -28,9 +28,10 @@
 
 #include "WebPlugin.h"
 #include "WebPluginContainer.h"
+#include <memory>
 #include <public/WebExternalTextureLayer.h>
 #include <public/WebExternalTextureLayerClient.h>
-#include <wtf/OwnPtr.h>
+#include <string>
 
 namespace WebTestRunner {
 
@@ -140,9 +141,9 @@ class TestPlugin : public WebKit::WebPlugin,
   bool initProgram();
   bool initPrimitive();
   void drawPrimitive();
-  unsigned loadShader(unsigned type, const WTF::CString& source);
-  unsigned loadProgram(const WTF::CString& vertexSource,
-                       const WTF::CString& fragmentSource);
+  unsigned loadShader(unsigned type, const std::string& source);
+  unsigned loadProgram(const std::string& vertexSource,
+                       const std::string& fragmentSource);
 
   WebKit::WebFrame* m_frame;
   WebTestDelegate* m_delegate;
@@ -153,7 +154,7 @@ class TestPlugin : public WebKit::WebPlugin,
   unsigned m_colorTexture;
   unsigned m_framebuffer;
   Scene m_scene;
-  OwnPtr<WebKit::WebExternalTextureLayer> m_layer;
+  std::auto_ptr<WebKit::WebExternalTextureLayer> m_layer;
 
   WebKit::WebPluginContainer::TouchEventRequestType m_touchEventRequest;
   // Requests touch events from the WebPluginContainerImpl multiple times to
