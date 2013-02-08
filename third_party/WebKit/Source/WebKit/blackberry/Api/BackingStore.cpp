@@ -2617,8 +2617,9 @@ void BackingStorePrivate::setCurrentBackingStoreOwner(WebPage* webPage) {
         ->resetTiles();
 
   BackingStorePrivate::s_currentBackingStoreOwner = webPage;
-  webPage->backingStore()
-      ->d->updateSuspendScreenUpdateState();  // depends on isActive()
+  if (webPage)
+    webPage->backingStore()
+        ->d->updateSuspendScreenUpdateState();  // depends on isActive()
 }
 
 bool BackingStorePrivate::isActive() const {
