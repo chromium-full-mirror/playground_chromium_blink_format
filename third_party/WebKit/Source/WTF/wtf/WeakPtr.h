@@ -34,8 +34,6 @@
 
 namespace WTF {
 
-namespace Internal {
-
 template <typename T>
 class WeakReference : public ThreadSafeRefCounted<WeakReference<T>> {
   WTF_MAKE_NONCOPYABLE(WeakReference<T>);
@@ -44,6 +42,9 @@ class WeakReference : public ThreadSafeRefCounted<WeakReference<T>> {
  public:
   static PassRefPtr<WeakReference<T>> create(T* ptr) {
     return adoptRef(new WeakReference(ptr));
+  }
+  static PassRefPtr<WeakReference<T>> createUnbound() {
+    return adoptRef(new WeakReference());
   }
 
   T* get() const {
@@ -56,7 +57,17 @@ class WeakReference : public ThreadSafeRefCounted<WeakReference<T>> {
     m_ptr = 0;
   }
 
+  void bindTo(T* ptr) {
+    ASSERT(!m_ptr);
+#ifndef NDEBUG
+    m_boundThread = currentThread();
+#endif
+    m_ptr = ptr;
+  }
+
  private:
+  WeakReference() : m_ptr(0) {}
+
   explicit WeakReference(T* ptr)
       : m_ptr(ptr)
 #ifndef NDEBUG
@@ -71,7 +82,6 @@ class WeakReference : public ThreadSafeRefCounted<WeakReference<T>> {
   ThreadIdentifier m_boundThread;
 #endif
 };
-}
 
 template <typename T>
 class WeakPtr {
@@ -79,12 +89,12 @@ class WeakPtr {
 
  public:
   WeakPtr() {}
-  WeakPtr(PassRefPtr<Internal::WeakReference<T>> ref) : m_ref(ref) {}
+  WeakPtr(PassRefPtr<WeakReference<T>> ref) : m_ref(ref) {}
 
   T* get() const { return m_ref->get(); }
 
  private:
-  RefPtr<Internal::WeakReference<T>> m_ref;
+  RefPtr<WeakReference<T>> m_ref;
 };
 
 template <typename T>
@@ -93,9 +103,12 @@ class WeakPtrFactory {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  explicit WeakPtrFactory(T* ptr) {
-    m_ref = Internal::WeakReference<T>::create(ptr);
+  explicit WeakPtrFactory(T* ptr) : m_ref(WeakReference<T>::create(ptr)) {}
+
+  WeakPtrFactory(PassRefPtr<WeakReference<T>> ref, T* ptr) : m_ref(ref) {
+    m_ref->bindTo(ptr);
   }
+
   ~WeakPtrFactory() { m_ref->clear(); }
 
   // We should consider having createWeakPtr populate m_ref the first time
@@ -107,16 +120,17 @@ class WeakPtrFactory {
     m_ref->clear();
     // We create a new WeakReference so that future calls to createWeakPtr()
     // create nonzero WeakPtrs.
-    m_ref = Internal::WeakReference<T>::create(ptr);
+    m_ref = WeakReference<T>::create(ptr);
   }
 
  private:
-  RefPtr<Internal::WeakReference<T>> m_ref;
+  RefPtr<WeakReference<T>> m_ref;
 };
 
 }  // namespace WTF
 
 using WTF::WeakPtr;
 using WTF::WeakPtrFactory;
+using WTF::WeakReference;
 
 #endif
