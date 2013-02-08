@@ -256,6 +256,8 @@ bool NetscapePlugin::platformPostInitializeWindowless() {
   return true;
 }
 
+void NetscapePlugin::platformPreInitialize() {}
+
 bool NetscapePlugin::platformPostInitialize() {
 #if PLATFORM(GTK)
   if (moduleMixesGtkSymbols(m_pluginModule->module()))
