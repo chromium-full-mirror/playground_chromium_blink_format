@@ -57,10 +57,9 @@ class V8HiddenPropertyName {
   V8_HIDDEN_PROPERTIES(V8_DECLARE_PROPERTY);
 #undef V8_DECLARE_PROPERTY
 
-  static v8::Handle<v8::String> hiddenReferenceName(
-      const char*,
-      unsigned,
-      V8HiddenPropertyCreationType = NewSymbol);
+  static void setNamedHiddenReference(v8::Handle<v8::Object> parent,
+                                      const char* name,
+                                      v8::Handle<v8::Value> child);
 
  private:
   static v8::Persistent<v8::String> createString(const char* key);

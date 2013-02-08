@@ -54,9 +54,9 @@ v8::Handle<v8::Value> V8MessageChannel::constructorCallbackCustom(
   // Create references from the MessageChannel wrapper to the two
   // MessagePort wrappers to make sure that the MessagePort wrappers
   // stay alive as long as the MessageChannel wrapper is around.
-  V8DOMWrapper::setNamedHiddenReference(
+  V8HiddenPropertyName::setNamedHiddenReference(
       wrapper, "port1", toV8(obj->port1(), args.Holder(), args.GetIsolate()));
-  V8DOMWrapper::setNamedHiddenReference(
+  V8HiddenPropertyName::setNamedHiddenReference(
       wrapper, "port2", toV8(obj->port2(), args.Holder(), args.GetIsolate()));
 
   V8DOMWrapper::associateObjectWithWrapper(obj.release(), &info, wrapper,

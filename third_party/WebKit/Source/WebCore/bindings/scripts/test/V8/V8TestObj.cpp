@@ -143,8 +143,8 @@ static v8::Handle<v8::Value> readOnlyTestObjAttrAttrGetter(
   if (wrapper.IsEmpty()) {
     wrapper = toV8(result.get(), info.Holder(), info.GetIsolate());
     if (!wrapper.IsEmpty())
-      V8DOMWrapper::setNamedHiddenReference(info.Holder(),
-                                            "readOnlyTestObjAttr", wrapper);
+      V8HiddenPropertyName::setNamedHiddenReference(
+          info.Holder(), "readOnlyTestObjAttr", wrapper);
   }
   return wrapper;
 }
