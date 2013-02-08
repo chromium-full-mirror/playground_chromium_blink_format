@@ -204,10 +204,9 @@ static inline QualifiedName constructQualifiedName(
 
   String prefix;
   String localName;
-  ExceptionCode ec = 0;
-  if (!Document::parseQualifiedName(attributeName, prefix, localName, ec))
+  if (!Document::parseQualifiedName(attributeName, prefix, localName,
+                                    ASSERT_NO_EXCEPTION))
     return anyQName();
-  ASSERT(!ec);
 
   String namespaceURI = svgElement->lookupNamespaceURI(prefix);
   if (namespaceURI.isEmpty())

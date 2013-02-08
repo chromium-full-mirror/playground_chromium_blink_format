@@ -86,13 +86,10 @@ void SVGAnimatedLengthListAnimator::addAnimatedTypes(SVGAnimatedType* from,
     return;
 
   SVGLengthContext lengthContext(m_contextElement);
-  ExceptionCode ec = 0;
-  for (unsigned i = 0; i < fromLengthListSize; ++i) {
+  for (unsigned i = 0; i < fromLengthListSize; ++i)
     toLengthList[i].setValue(toLengthList[i].value(lengthContext) +
                                  fromLengthList[i].value(lengthContext),
-                             lengthContext, ec);
-    ASSERT(!ec);
-  }
+                             lengthContext, ASSERT_NO_EXCEPTION);
 }
 
 static SVGLengthList parseLengthListFromString(
@@ -140,7 +137,6 @@ void SVGAnimatedLengthListAnimator::calculateAnimatedValue(
   unsigned toAtEndOfDurationListSize = toAtEndOfDurationLengthList.size();
 
   SVGLengthContext lengthContext(m_contextElement);
-  ExceptionCode ec = 0;
   for (unsigned i = 0; i < toLengthListSize; ++i) {
     float animatedNumber = animatedLengthList[i].value(lengthContext);
     SVGLengthType unitType = toLengthList[i].unitType();
@@ -159,8 +155,7 @@ void SVGAnimatedLengthListAnimator::calculateAnimatedValue(
         percentage, repeatCount, effectiveFrom,
         toLengthList[i].value(lengthContext), effectiveToAtEnd, animatedNumber);
     animatedLengthList[i].setValue(lengthContext, animatedNumber, m_lengthMode,
-                                   unitType, ec);
-    ASSERT(!ec);
+                                   unitType, ASSERT_NO_EXCEPTION);
   }
 }
 
