@@ -31,6 +31,12 @@
 
 namespace WebCore {
 
+struct FocusEventInit : public UIEventInit {
+  FocusEventInit();
+
+  RefPtr<EventTarget> relatedTarget;
+};
+
 class FocusEvent : public UIEvent {
  public:
   static PassRefPtr<FocusEvent> create() { return adoptRef(new FocusEvent); }
@@ -43,6 +49,11 @@ class FocusEvent : public UIEvent {
                                        PassRefPtr<EventTarget> relatedTarget) {
     return adoptRef(new FocusEvent(type, canBubble, cancelable, view, detail,
                                    relatedTarget));
+  }
+
+  static PassRefPtr<FocusEvent> create(const AtomicString& type,
+                                       const FocusEventInit& initializer) {
+    return adoptRef(new FocusEvent(type, initializer));
   }
 
   EventTarget* relatedTarget() const { return m_relatedTarget.get(); }
@@ -61,6 +72,7 @@ class FocusEvent : public UIEvent {
              PassRefPtr<AbstractView>,
              int,
              PassRefPtr<EventTarget>);
+  FocusEvent(const AtomicString& type, const FocusEventInit&);
 
   RefPtr<EventTarget> m_relatedTarget;
 };
