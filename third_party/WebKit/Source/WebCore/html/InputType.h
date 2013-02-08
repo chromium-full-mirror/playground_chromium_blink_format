@@ -345,5 +345,4 @@ class InputType {
 };
 
 }  // namespace WebCore
-
 #endif
