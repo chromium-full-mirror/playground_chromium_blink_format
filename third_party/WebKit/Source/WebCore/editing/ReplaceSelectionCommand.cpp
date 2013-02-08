@@ -37,6 +37,7 @@
 #include "DocumentFragment.h"
 #include "Element.h"
 #include "EventNames.h"
+#include "ExceptionCodePlaceholder.h"
 #include "Frame.h"
 #include "FrameSelection.h"
 #include "HTMLElement.h"
@@ -584,13 +585,12 @@ void ReplaceSelectionCommand::removeRedundantStylesAndKeepStyleSpanInline(
 
       // Mutate using the CSSOM wrapper so we get the same event behavior as a
       // script.
-      ExceptionCode ec;
       if (isBlock(element))
         element->style()->setPropertyInternal(CSSPropertyDisplay, "inline",
-                                              false, ec);
+                                              false, IGNORE_EXCEPTION);
       if (element->renderer() && element->renderer()->style()->isFloating())
         element->style()->setPropertyInternal(CSSPropertyFloat, "none", false,
-                                              ec);
+                                              IGNORE_EXCEPTION);
     }
   }
 }

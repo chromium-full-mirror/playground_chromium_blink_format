@@ -45,6 +45,7 @@
 #include "Console.h"
 #include "DOMPath.h"
 #include "ExceptionCode.h"
+#include "ExceptionCodePlaceholder.h"
 #include "FloatConversion.h"
 #include "FloatQuad.h"
 #include "FontCache.h"
@@ -1605,9 +1606,8 @@ void CanvasRenderingContext2D::drawImageFromRect(
       blendOp != BlendModeNormal)
     op = CompositeSourceOver;
 
-  ExceptionCode ec;
   drawImage(image, FloatRect(sx, sy, sw, sh), FloatRect(dx, dy, dw, dh), op,
-            BlendModeNormal, ec);
+            BlendModeNormal, IGNORE_EXCEPTION);
 }
 
 void CanvasRenderingContext2D::setAlpha(float alpha) {

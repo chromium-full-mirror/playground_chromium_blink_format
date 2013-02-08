@@ -27,6 +27,7 @@
 #include "RemoveCSSPropertyCommand.h"
 
 #include "CSSStyleDeclaration.h"
+#include "ExceptionCodePlaceholder.h"
 #include "StylePropertySet.h"
 #include <wtf/Assertions.h>
 
@@ -50,16 +51,15 @@ void RemoveCSSPropertyCommand::doApply() {
 
   // Mutate using the CSSOM wrapper so we get the same event behavior as a
   // script.
-  ExceptionCode ec;
   // Setting to null string removes the property. We don't have internal version
   // of removeProperty.
-  m_element->style()->setPropertyInternal(m_property, String(), false, ec);
+  m_element->style()->setPropertyInternal(m_property, String(), false,
+                                          IGNORE_EXCEPTION);
 }
 
 void RemoveCSSPropertyCommand::doUnapply() {
-  ExceptionCode ec;
   m_element->style()->setPropertyInternal(m_property, m_oldValue, m_important,
-                                          ec);
+                                          IGNORE_EXCEPTION);
 }
 
 #ifndef NDEBUG

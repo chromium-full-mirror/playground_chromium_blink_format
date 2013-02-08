@@ -29,6 +29,7 @@
 
 #include "CSSValueKeywords.h"
 #include "CairoUtilitiesEfl.h"
+#include "ExceptionCodePlaceholder.h"
 #include "FontDescription.h"
 #include "GraphicsContext.h"
 #include "HTMLInputElement.h"
@@ -1271,9 +1272,8 @@ bool RenderThemeEfl::paintMediaSliderTrack(RenderObject* object,
   context->setStrokeStyle(NoStroke);
 
   for (unsigned index = 0; index < timeRanges->length(); ++index) {
-    ExceptionCode ignoredException;
-    float start = timeRanges->start(index, ignoredException);
-    float end = timeRanges->end(index, ignoredException);
+    float start = timeRanges->start(index, IGNORE_EXCEPTION);
+    float end = timeRanges->end(index, IGNORE_EXCEPTION);
     int width = ((end - start) * totalWidth) / mediaDuration;
     IntRect rangeRect;
     if (!index) {

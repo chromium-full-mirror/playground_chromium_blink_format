@@ -28,6 +28,7 @@
 
 #include "AXObjectCache.h"
 #include "Document.h"
+#include "ExceptionCodePlaceholder.h"
 #include "htmlediting.h"
 
 namespace WebCore {
@@ -59,8 +60,7 @@ void InsertNodeBeforeCommand::doApply() {
     return;
   ASSERT(parent->isContentEditable(Node::UserSelectAllIsAlwaysNonEditable));
 
-  ExceptionCode ec;
-  parent->insertBefore(m_insertChild.get(), m_refChild.get(), ec,
+  parent->insertBefore(m_insertChild.get(), m_refChild.get(), IGNORE_EXCEPTION,
                        true /* lazyAttach */);
 
   if (AXObjectCache::accessibilityEnabled())
@@ -79,8 +79,7 @@ void InsertNodeBeforeCommand::doUnapply() {
         m_insertChild.get(), AXObjectCache::AXTextDeleted, 0,
         m_insertChild->nodeValue());
 
-  ExceptionCode ec;
-  m_insertChild->remove(ec);
+  m_insertChild->remove(IGNORE_EXCEPTION);
 }
 
 #ifndef NDEBUG

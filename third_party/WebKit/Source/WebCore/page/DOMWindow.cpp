@@ -55,6 +55,7 @@
 #include "EventListener.h"
 #include "EventNames.h"
 #include "ExceptionCode.h"
+#include "ExceptionCodePlaceholder.h"
 #include "FloatRect.h"
 #include "Frame.h"
 #include "FrameLoadRequest.h"
@@ -1560,9 +1561,8 @@ static void didAddStorageEventListener(DOMWindow* window) {
   // than subscribe to these notifications explicitly, we subscribe to them
   // implicitly to
   // simplify the work done by the system.
-  ExceptionCode unused;
-  window->localStorage(unused);
-  window->sessionStorage(unused);
+  window->localStorage(IGNORE_EXCEPTION);
+  window->sessionStorage(IGNORE_EXCEPTION);
 }
 
 bool DOMWindow::addEventListener(const AtomicString& eventType,
