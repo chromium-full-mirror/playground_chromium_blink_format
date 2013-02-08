@@ -299,7 +299,7 @@ WebRTCDataChannelHandler* MockWebRTCPeerConnectionHandler::createDataChannel(
 }
 
 WebRTCDTMFSenderHandler* MockWebRTCPeerConnectionHandler::createDTMFSender(
-    const WebMediaStreamComponent& track) {
+    const WebMediaStreamTrack& track) {
   return new MockWebRTCDTMFSenderHandler(track);
 }
 

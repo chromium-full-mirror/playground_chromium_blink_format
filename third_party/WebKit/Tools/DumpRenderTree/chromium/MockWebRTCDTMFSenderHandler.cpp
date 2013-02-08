@@ -55,7 +55,7 @@ class DTMFSenderToneTask : public WebMethodTask<MockWebRTCDTMFSenderHandler> {
 /////////////////////
 
 MockWebRTCDTMFSenderHandler::MockWebRTCDTMFSenderHandler(
-    const WebMediaStreamComponent& track)
+    const WebMediaStreamTrack& track)
     : m_client(0), m_track(track) {}
 
 void MockWebRTCDTMFSenderHandler::setClient(
