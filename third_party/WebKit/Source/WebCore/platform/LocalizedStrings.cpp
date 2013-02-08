@@ -1161,4 +1161,15 @@ String textTrackNoLabelText() {
 }
 #endif
 
+String snapshottedPlugInLabelTitle() {
+  return WEB_UI_STRING("Snapshotted Plug-In",
+                       "Title of the label to show on a snapshotted plug-in");
+}
+
+String snapshottedPlugInLabelSubtitle() {
+  return WEB_UI_STRING(
+      "Click to restart",
+      "Subtitle of the label to show on a snapshotted plug-in");
+}
+
 }  // namespace WebCore
