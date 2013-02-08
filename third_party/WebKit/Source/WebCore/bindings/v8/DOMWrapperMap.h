@@ -67,7 +67,7 @@ class DOMWrapperMap {
          ++it) {
       v8::Persistent<v8::Object> wrapper = it->value;
       toWrapperTypeInfo(wrapper)->derefObject(it->key);
-      wrapper.Dispose();
+      wrapper.Dispose(m_isolate);
       wrapper.Clear();
     }
     m_map.clear();

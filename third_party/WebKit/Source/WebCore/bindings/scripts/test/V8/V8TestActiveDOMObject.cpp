@@ -116,10 +116,12 @@ static v8::Handle<v8::Value> postMessageAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   static v8::Persistent<v8::FunctionTemplate> privateTemplate =
-      v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
-          TestActiveDOMObjectV8Internal::postMessageCallback, v8Undefined(),
-          v8::Signature::New(
-              V8TestActiveDOMObject::GetRawTemplate(info.GetIsolate()))));
+      v8::Persistent<v8::FunctionTemplate>::New(
+          info.GetIsolate(),
+          v8::FunctionTemplate::New(
+              TestActiveDOMObjectV8Internal::postMessageCallback, v8Undefined(),
+              v8::Signature::New(
+                  V8TestActiveDOMObject::GetRawTemplate(info.GetIsolate()))));
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
       V8TestActiveDOMObject::GetTemplate(info.GetIsolate()));
   if (holder.IsEmpty()) {
@@ -131,10 +133,13 @@ static v8::Handle<v8::Value> postMessageAttrGetter(
   if (!BindingSecurity::shouldAllowAccessToFrame(
           BindingState::instance(), imp->frame(), DoNotReportSecurityError)) {
     static v8::Persistent<v8::FunctionTemplate> sharedTemplate =
-        v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
-            TestActiveDOMObjectV8Internal::postMessageCallback, v8Undefined(),
-            v8::Signature::New(
-                V8TestActiveDOMObject::GetRawTemplate(info.GetIsolate()))));
+        v8::Persistent<v8::FunctionTemplate>::New(
+            info.GetIsolate(),
+            v8::FunctionTemplate::New(
+                TestActiveDOMObjectV8Internal::postMessageCallback,
+                v8Undefined(),
+                v8::Signature::New(
+                    V8TestActiveDOMObject::GetRawTemplate(info.GetIsolate()))));
     return sharedTemplate->GetFunction();
   }
 
@@ -226,7 +231,7 @@ v8::Persistent<v8::FunctionTemplate> V8TestActiveDOMObject::GetRawTemplate(
     return result->value;
 
   v8::HandleScope handleScope;
-  v8::Persistent<v8::FunctionTemplate> templ = createRawTemplate();
+  v8::Persistent<v8::FunctionTemplate> templ = createRawTemplate(isolate);
   data->rawTemplateMap().add(&info, templ);
   return templ;
 }

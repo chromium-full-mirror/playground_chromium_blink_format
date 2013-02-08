@@ -51,7 +51,7 @@ static void WeakReferenceCallback(v8::Isolate* isolate,
   InjectedScriptHost* nativeObject =
       static_cast<InjectedScriptHost*>(parameter);
   nativeObject->deref();
-  object.Dispose();
+  object.Dispose(isolate);
   object.Clear();
 }
 
@@ -74,7 +74,7 @@ static v8::Local<v8::Object> createInjectedScriptHostV8Wrapper(
   // InspectorBackend when the wrapper is garbage collected.
   host->ref();
   v8::Persistent<v8::Object> weakHandle =
-      v8::Persistent<v8::Object>::New(instance);
+      v8::Persistent<v8::Object>::New(isolate, instance);
   weakHandle.MakeWeak(isolate, host, &WeakReferenceCallback);
   return instance;
 }

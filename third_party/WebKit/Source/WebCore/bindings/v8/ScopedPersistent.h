@@ -44,7 +44,7 @@ class ScopedPersistent {
   ScopedPersistent() {}
 
   explicit ScopedPersistent(v8::Handle<T> handle)
-      : m_handle(v8::Persistent<T>::New(handle)) {}
+      : m_handle(v8::Persistent<T>::New(v8::Isolate::GetCurrent(), handle)) {}
 
   ~ScopedPersistent() { clear(); }
 
@@ -55,7 +55,7 @@ class ScopedPersistent {
 
   void set(v8::Handle<T> handle) {
     clear();
-    m_handle = v8::Persistent<T>::New(handle);
+    m_handle = v8::Persistent<T>::New(v8::Isolate::GetCurrent(), handle);
   }
 
   void adopt(v8::Persistent<T> handle) {
@@ -67,7 +67,7 @@ class ScopedPersistent {
   void clear() {
     if (m_handle.IsEmpty())
       return;
-    m_handle.Dispose();
+    m_handle.Dispose(v8::Isolate::GetCurrent());
     m_handle.Clear();
   }
 

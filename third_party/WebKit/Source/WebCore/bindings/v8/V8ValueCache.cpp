@@ -67,7 +67,7 @@ static void cachedStringCallback(v8::Isolate* isolate,
                                  void* parameter) {
   StringImpl* stringImpl = static_cast<StringImpl*>(parameter);
   V8PerIsolateData::current()->stringCache()->remove(stringImpl);
-  wrapper.Dispose();
+  wrapper.Dispose(isolate);
   wrapper.Clear();
   stringImpl->deref();
 }
@@ -88,7 +88,7 @@ v8::Handle<v8::String> StringCache::v8ExternalStringSlow(
     return v8::String::Empty(isolate);
 
   v8::Persistent<v8::String> cachedV8String = m_stringCache.get(stringImpl);
-  if (cachedV8String.IsWeak()) {
+  if (cachedV8String.IsWeak(isolate)) {
     m_lastStringImpl = stringImpl;
     m_lastV8String = cachedV8String;
     if (handleType == ReturnUnsafeHandle)
@@ -101,12 +101,12 @@ v8::Handle<v8::String> StringCache::v8ExternalStringSlow(
     return newString;
 
   v8::Persistent<v8::String> wrapper =
-      v8::Persistent<v8::String>::New(newString);
+      v8::Persistent<v8::String>::New(isolate, newString);
   if (wrapper.IsEmpty())
     return newString;
 
   stringImpl->ref();
-  wrapper.MarkIndependent();
+  wrapper.MarkIndependent(isolate);
   wrapper.MakeWeak(isolate, stringImpl, cachedStringCallback);
   m_stringCache.set(stringImpl, wrapper);
 

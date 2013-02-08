@@ -148,12 +148,15 @@ void V8Location::searchAccessorSetter(v8::Local<v8::String> name,
 v8::Handle<v8::Value> V8Location::reloadAccessorGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
+  v8::Isolate* isolate = info.GetIsolate();
   static v8::Persistent<v8::FunctionTemplate> privateTemplate =
-      v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
-          V8Location::reloadCallback, v8Undefined(),
-          v8::Signature::New(V8Location::GetRawTemplate(info.GetIsolate()))));
+      v8::Persistent<v8::FunctionTemplate>::New(
+          isolate,
+          v8::FunctionTemplate::New(
+              V8Location::reloadCallback, v8Undefined(),
+              v8::Signature::New(V8Location::GetRawTemplate(isolate))));
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
-      V8Location::GetTemplate(info.GetIsolate()));
+      V8Location::GetTemplate(isolate));
   if (holder.IsEmpty()) {
     // can only reach here by 'object.__proto__.func', and it should passed
     // domain security check already
@@ -163,9 +166,11 @@ v8::Handle<v8::Value> V8Location::reloadAccessorGetter(
   if (!BindingSecurity::shouldAllowAccessToFrame(
           BindingState::instance(), imp->frame(), DoNotReportSecurityError)) {
     static v8::Persistent<v8::FunctionTemplate> sharedTemplate =
-        v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
-            V8Location::reloadCallback, v8Undefined(),
-            v8::Signature::New(V8Location::GetRawTemplate(info.GetIsolate()))));
+        v8::Persistent<v8::FunctionTemplate>::New(
+            isolate,
+            v8::FunctionTemplate::New(
+                V8Location::reloadCallback, v8Undefined(),
+                v8::Signature::New(V8Location::GetRawTemplate(isolate))));
     return sharedTemplate->GetFunction();
   }
   return privateTemplate->GetFunction();
@@ -174,12 +179,15 @@ v8::Handle<v8::Value> V8Location::reloadAccessorGetter(
 v8::Handle<v8::Value> V8Location::replaceAccessorGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
+  v8::Isolate* isolate = info.GetIsolate();
   static v8::Persistent<v8::FunctionTemplate> privateTemplate =
-      v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
-          V8Location::replaceCallback, v8Undefined(),
-          v8::Signature::New(V8Location::GetRawTemplate(info.GetIsolate()))));
+      v8::Persistent<v8::FunctionTemplate>::New(
+          isolate,
+          v8::FunctionTemplate::New(
+              V8Location::replaceCallback, v8Undefined(),
+              v8::Signature::New(V8Location::GetRawTemplate(isolate))));
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
-      V8Location::GetTemplate(info.GetIsolate()));
+      V8Location::GetTemplate(isolate));
   if (holder.IsEmpty()) {
     // can only reach here by 'object.__proto__.func', and it should passed
     // domain security check already
@@ -189,9 +197,11 @@ v8::Handle<v8::Value> V8Location::replaceAccessorGetter(
   if (!BindingSecurity::shouldAllowAccessToFrame(
           BindingState::instance(), imp->frame(), DoNotReportSecurityError)) {
     static v8::Persistent<v8::FunctionTemplate> sharedTemplate =
-        v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
-            V8Location::replaceCallback, v8Undefined(),
-            v8::Signature::New(V8Location::GetRawTemplate(info.GetIsolate()))));
+        v8::Persistent<v8::FunctionTemplate>::New(
+            isolate,
+            v8::FunctionTemplate::New(
+                V8Location::replaceCallback, v8Undefined(),
+                v8::Signature::New(V8Location::GetRawTemplate(isolate))));
     return sharedTemplate->GetFunction();
   }
   return privateTemplate->GetFunction();
@@ -200,12 +210,15 @@ v8::Handle<v8::Value> V8Location::replaceAccessorGetter(
 v8::Handle<v8::Value> V8Location::assignAccessorGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
+  v8::Isolate* isolate = info.GetIsolate();
   static v8::Persistent<v8::FunctionTemplate> privateTemplate =
-      v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
-          V8Location::assignCallback, v8Undefined(),
-          v8::Signature::New(V8Location::GetRawTemplate(info.GetIsolate()))));
+      v8::Persistent<v8::FunctionTemplate>::New(
+          isolate,
+          v8::FunctionTemplate::New(
+              V8Location::assignCallback, v8Undefined(),
+              v8::Signature::New(V8Location::GetRawTemplate(isolate))));
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
-      V8Location::GetTemplate(info.GetIsolate()));
+      V8Location::GetTemplate(isolate));
   if (holder.IsEmpty()) {
     // can only reach here by 'object.__proto__.func', and it should passed
     // domain security check already
@@ -215,9 +228,11 @@ v8::Handle<v8::Value> V8Location::assignAccessorGetter(
   if (!BindingSecurity::shouldAllowAccessToFrame(
           BindingState::instance(), imp->frame(), DoNotReportSecurityError)) {
     static v8::Persistent<v8::FunctionTemplate> sharedTemplate =
-        v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
-            V8Location::assignCallback, v8Undefined(),
-            v8::Signature::New(V8Location::GetRawTemplate(info.GetIsolate()))));
+        v8::Persistent<v8::FunctionTemplate>::New(
+            isolate,
+            v8::FunctionTemplate::New(
+                V8Location::assignCallback, v8Undefined(),
+                v8::Signature::New(V8Location::GetRawTemplate(isolate))));
     return sharedTemplate->GetFunction();
   }
   return privateTemplate->GetFunction();
