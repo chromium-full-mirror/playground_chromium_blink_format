@@ -699,7 +699,7 @@ class WebPagePrivate : public PageClientBlackBerry,
 
   int m_pendingOrientation;
 
-  RefPtr<WebCore::Node> m_fullscreenVideoNode;
+  RefPtr<WebCore::Node> m_fullscreenNode;
   RefPtr<WebCore::PluginView> m_fullScreenPluginView;
 
   typedef HashMap<const WebCore::Frame*, BackingStoreClient*>
