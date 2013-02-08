@@ -451,7 +451,7 @@ void ResourceHandle::loadResourceSynchronously(
 
   WebCoreSynchronousLoader syncLoader(error, response, data,
                                       request.httpUserAgent());
-  ResourceHandle handle(request, &syncLoader, true, false, context);
+  ResourceHandle handle(context, request, &syncLoader, true, false);
 
   handle.setSynchronousInternetHandle(syncLoader.internetHandle());
   handle.start();
