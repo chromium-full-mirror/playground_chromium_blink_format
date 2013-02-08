@@ -250,7 +250,7 @@ void WebProcess::initializeWebProcess(
 
   platformInitializeWebProcess(parameters, decoder);
 
-  memoryPressureHandler().initialize();
+  memoryPressureHandler().install();
 
   RefPtr<APIObject> injectedBundleInitializationUserData;
   InjectedBundleUserMessageDecoder messageDecoder(
