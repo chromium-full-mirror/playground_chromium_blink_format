@@ -350,7 +350,7 @@ static MediaPlayerFactory* bestMediaEngineForTypeAndCodecs(
         current = 0;
       continue;
     }
-#if ENABLE(ENCRYPTED_MEDIA)
+#if ENABLE(ENCRYPTED_MEDIA) || ENABLE(ENCRYPTED_MEDIA_V2)
     MediaPlayer::SupportsType engineSupport =
         engines[ndx]->supportsTypeAndCodecs(type, codecs, keySystem, url);
 #else
@@ -822,7 +822,7 @@ MediaPlayer::SupportsType MediaPlayer::supportsType(
   UNUSED_PARAM(client);
 #endif
 
-#if ENABLE(ENCRYPTED_MEDIA)
+#if ENABLE(ENCRYPTED_MEDIA) || ENABLE(ENCRYPTED_MEDIA_V2)
   return engine->supportsTypeAndCodecs(type, typeCodecs, system, url);
 #else
   ASSERT(system.isEmpty());
@@ -1091,6 +1091,13 @@ bool MediaPlayer::keyNeeded(const String& keySystem,
     return m_mediaPlayerClient->mediaPlayerKeyNeeded(this, keySystem, sessionId,
                                                      initData, initDataLength);
   return false;
+}
+#endif
+
+#if ENABLE(ENCRYPTED_MEDIA_V2)
+void MediaPlayer::keyNeeded(Uint8Array* initData) {
+  if (m_mediaPlayerClient)
+    m_mediaPlayerClient->mediaPlayerKeyNeeded(this, initData);
 }
 #endif
 

@@ -231,6 +231,10 @@ class MediaPlayerClient {
   }
 #endif
 
+#if ENABLE(ENCRYPTED_MEDIA_V2)
+  virtual void mediaPlayerKeyNeeded(MediaPlayer*, Uint8Array*) {}
+#endif
+
   virtual String mediaPlayerReferrer() const { return String(); }
   virtual String mediaPlayerUserAgent() const { return String(); }
   virtual CORSMode mediaPlayerCORSMode() const { return Unspecified; }
@@ -511,6 +515,10 @@ class MediaPlayer {
                  unsigned initDataLength);
 #endif
 
+#if ENABLE(ENCRYPTED_MEDIA_V2)
+  void keyNeeded(Uint8Array* initData);
+#endif
+
   String referrer() const;
   String userAgent() const;
 
@@ -562,7 +570,7 @@ class MediaPlayer {
 typedef PassOwnPtr<MediaPlayerPrivateInterface> (*CreateMediaEnginePlayer)(
     MediaPlayer*);
 typedef void (*MediaEngineSupportedTypes)(HashSet<String>& types);
-#if ENABLE(ENCRYPTED_MEDIA)
+#if ENABLE(ENCRYPTED_MEDIA) || ENABLE(ENCRYPTED_MEDIA_V2)
 typedef MediaPlayer::SupportsType (*MediaEngineSupportsType)(
     const String& type,
     const String& codecs,

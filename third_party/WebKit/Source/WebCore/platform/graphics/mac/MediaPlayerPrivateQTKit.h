@@ -78,7 +78,7 @@ class MediaPlayerPrivateQTKit : public MediaPlayerPrivateInterface {
   static MediaPlayer::SupportsType supportsType(const String& type,
                                                 const String& codecs,
                                                 const KURL&);
-#if ENABLE(ENCRYPTED_MEDIA)
+#if ENABLE(ENCRYPTED_MEDIA) || ENABLE(ENCRYPTED_MEDIA_V2)
   static MediaPlayer::SupportsType extendedSupportsType(const String& type,
                                                         const String& codecs,
                                                         const String& keySystem,

@@ -67,6 +67,9 @@ class Widget;
 #if PLATFORM(MAC)
 class DisplaySleepDisabler;
 #endif
+#if ENABLE(ENCRYPTED_MEDIA_V2)
+class MediaKeys;
+#endif
 
 #if ENABLE(VIDEO_TRACK)
 class InbandTextTrackPrivate;
@@ -211,7 +214,14 @@ class HTMLMediaElement : public HTMLElement,
   DEFINE_ATTRIBUTE_EVENT_LISTENER(webkitkeyadded);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(webkitkeyerror);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(webkitkeymessage);
+#endif
+#if ENABLE(ENCRYPTED_MEDIA) || ENABLE(ENCRYPTED_MEDIA_V2)
   DEFINE_ATTRIBUTE_EVENT_LISTENER(webkitneedkey);
+#endif
+
+#if ENABLE(ENCRYPTED_MEDIA_V2)
+  MediaKeys* mediaKeys() const { return m_mediaKeys.get(); }
+  void setMediaKeys(MediaKeys*);
 #endif
 
   // controls
@@ -519,6 +529,10 @@ class HTMLMediaElement : public HTMLElement,
                                     unsigned initDataLength) OVERRIDE;
 #endif
 
+#if ENABLE(ENCRYPTED_MEDIA_V2)
+  virtual void mediaPlayerKeyNeeded(MediaPlayer*, Uint8Array*);
+#endif
+
   virtual String mediaPlayerReferrer() const OVERRIDE;
   virtual String mediaPlayerUserAgent() const OVERRIDE;
   virtual CORSMode mediaPlayerCORSMode() const OVERRIDE;
@@ -796,6 +810,10 @@ class HTMLMediaElement : public HTMLElement,
 #endif
 
   friend class TrackDisplayUpdateScope;
+
+#if ENABLE(ENCRYPTED_MEDIA_V2)
+  RefPtr<MediaKeys> m_mediaKeys;
+#endif
 };
 
 #if ENABLE(VIDEO_TRACK)
