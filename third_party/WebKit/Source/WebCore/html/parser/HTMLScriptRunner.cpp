@@ -36,6 +36,7 @@
 #include "HTMLNames.h"
 #include "HTMLScriptRunnerHost.h"
 #include "IgnoreDestructiveWriteCountIncrementer.h"
+#include "MutationObserver.h"
 #include "NestingLevelIncrementer.h"
 #include "NotImplemented.h"
 #include "ScriptElement.h"
@@ -109,7 +110,7 @@ bool HTMLScriptRunner::isPendingScriptReady(const PendingScript& script) {
 
 void HTMLScriptRunner::executeParsingBlockingScript() {
   ASSERT(m_document);
-  ASSERT(!m_scriptNestingLevel);
+  ASSERT(!isExecutingScript());
   ASSERT(m_document->haveStylesheetsLoaded());
   ASSERT(isPendingScriptReady(m_parserBlockingScript));
 
@@ -128,6 +129,9 @@ void HTMLScriptRunner::executePendingScriptAndDispatchEvent(
   if (pendingScript.cachedScript() && pendingScript.watchingForLoad())
     stopWatchingForLoad(pendingScript);
 
+  if (!isExecutingScript())
+    MutationObserver::deliverAllMutations();
+
   // Clear the pending script before possible rentrancy from executeScript()
   RefPtr<Element> element = pendingScript.releaseElementAndClear();
   if (ScriptElement* scriptElement = toScriptElement(element.get())) {
@@ -142,7 +146,7 @@ void HTMLScriptRunner::executePendingScriptAndDispatchEvent(
       element->dispatchEvent(createScriptLoadEvent());
     }
   }
-  ASSERT(!m_scriptNestingLevel);
+  ASSERT(!isExecutingScript());
 }
 
 void HTMLScriptRunner::watchForLoad(PendingScript& pendingScript) {
@@ -170,7 +174,7 @@ void HTMLScriptRunner::execute(PassRefPtr<Element> scriptElement,
   runScript(scriptElement.get(), scriptStartPosition);
 
   if (hasParserBlockingScript()) {
-    if (m_scriptNestingLevel)
+    if (isExecutingScript())
       return;  // Unwind to the outermost HTMLScriptRunner::execute before
                // continuing parsing.
     // If preload scanner got created, it is missing the source after the
@@ -193,7 +197,7 @@ void HTMLScriptRunner::executeParsingBlockingScripts() {
 
 void HTMLScriptRunner::executeScriptsWaitingForLoad(
     CachedResource* cachedScript) {
-  ASSERT(!m_scriptNestingLevel);
+  ASSERT(!isExecutingScript());
   ASSERT(hasParserBlockingScript());
   ASSERT_UNUSED(cachedScript,
                 m_parserBlockingScript.cachedScript() == cachedScript);
@@ -206,14 +210,14 @@ void HTMLScriptRunner::executeScriptsWaitingForStylesheets() {
   // Callers should check hasScriptsWaitingForStylesheets() before calling
   // to prevent parser or script re-entry during </style> parsing.
   ASSERT(hasScriptsWaitingForStylesheets());
-  ASSERT(!m_scriptNestingLevel);
+  ASSERT(!isExecutingScript());
   ASSERT(m_document->haveStylesheetsLoaded());
   executeParsingBlockingScripts();
 }
 
 bool HTMLScriptRunner::executeScriptsWaitingForParsing() {
   while (!m_scriptsToExecuteAfterParsing.isEmpty()) {
-    ASSERT(!m_scriptNestingLevel);
+    ASSERT(!isExecutingScript());
     ASSERT(!hasParserBlockingScript());
     ASSERT(m_scriptsToExecuteAfterParsing.first().cachedScript());
     if (!m_scriptsToExecuteAfterParsing.first().cachedScript()->isLoaded()) {
@@ -272,9 +276,6 @@ void HTMLScriptRunner::runScript(Element* script,
   ASSERT(m_document);
   ASSERT(!hasParserBlockingScript());
   {
-    InsertionPointRecord insertionPointRecord(m_host->inputStream());
-    NestingLevelIncrementer nestingLevelIncrementer(m_scriptNestingLevel);
-
     ScriptElement* scriptElement = toScriptElement(script);
 
     // This contains both and ASSERTION and a null check since we should not
@@ -284,6 +285,16 @@ void HTMLScriptRunner::runScript(Element* script,
     ASSERT(scriptElement);
     if (!scriptElement)
       return;
+
+    // FIXME: This may be too agressive as we always deliver mutations at
+    // every script element, even if it's not ready to execute yet. There's
+    // unfortuantely no obvious way to tell if prepareScript is going to
+    // execute the script from out here.
+    if (!isExecutingScript())
+      MutationObserver::deliverAllMutations();
+
+    InsertionPointRecord insertionPointRecord(m_host->inputStream());
+    NestingLevelIncrementer nestingLevelIncrementer(m_scriptNestingLevel);
 
     scriptElement->prepareScript(scriptStartPosition);
 
