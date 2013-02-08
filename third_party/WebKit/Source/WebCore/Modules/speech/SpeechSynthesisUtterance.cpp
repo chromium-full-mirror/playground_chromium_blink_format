@@ -39,7 +39,10 @@ PassRefPtr<SpeechSynthesisUtterance> SpeechSynthesisUtterance::create(
 SpeechSynthesisUtterance::SpeechSynthesisUtterance(
     ScriptExecutionContext* context,
     const String& text)
-    : ContextDestructionObserver(context), m_text(text) {}
+    : ContextDestructionObserver(context),
+      m_platformUtterance(PlatformSpeechSynthesisUtterance(this)) {
+  m_platformUtterance.setText(text);
+}
 
 ScriptExecutionContext* SpeechSynthesisUtterance::scriptExecutionContext()
     const {
