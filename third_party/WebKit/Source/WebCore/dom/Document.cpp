@@ -3470,7 +3470,8 @@ bool Document::setFocusedNode(PassRefPtr<Node> prpNewFocusedNode,
     }
   }
 
-  if (newFocusedNode) {
+  if (newFocusedNode &&
+      (newFocusedNode->isPluginElement() || newFocusedNode->isFocusable())) {
     if (newFocusedNode->isRootEditableElement() &&
         !acceptsEditingFocus(newFocusedNode.get())) {
       // delegate blocks focus change
