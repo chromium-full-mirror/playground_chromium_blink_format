@@ -649,6 +649,10 @@ bool TestRunner::isSelectTrailingWhitespaceEnabled() const {
   return m_selectTrailingWhitespaceEnabled;
 }
 
+void TestRunner::showDevTools() {
+  m_delegate->showDevTools();
+}
+
 void TestRunner::waitUntilDone(const CppArgumentList&, CppVariant* result) {
   if (!m_delegate->isBeingDebugged())
     m_delegate->postDelayedTask(new NotifyDoneTimedOutTask(this),
@@ -1743,7 +1747,7 @@ void TestRunner::deliverWebIntent(const CppArgumentList& arguments,
 #endif
 
 void TestRunner::showWebInspector(const CppArgumentList&, CppVariant* result) {
-  m_delegate->showDevTools();
+  showDevTools();
   result->setNull();
 }
 

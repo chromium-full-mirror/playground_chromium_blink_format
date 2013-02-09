@@ -62,8 +62,9 @@ void WebTestInterfaces::setTestIsRunning(bool running) {
   m_interfaces->setTestIsRunning(running);
 }
 
-WebView* WebTestInterfaces::webView() const {
-  return m_interfaces->webView();
+void WebTestInterfaces::configureForTestWithURL(const WebURL& testURL,
+                                                bool generatePixels) {
+  m_interfaces->configureForTestWithURL(testURL, generatePixels);
 }
 
 WebTestRunner* WebTestInterfaces::testRunner() {
