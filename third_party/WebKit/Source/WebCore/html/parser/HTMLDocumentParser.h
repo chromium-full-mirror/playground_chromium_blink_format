@@ -151,6 +151,8 @@ class HTMLDocumentParser : public ScriptableDocumentParser,
   void processParsedChunkFromBackgroundParser(PassOwnPtr<ParsedChunk>);
 #endif
 
+  Document* contextForParsingSession();
+
   enum SynchronousMode {
     AllowYield,
     ForceSynchronous,
