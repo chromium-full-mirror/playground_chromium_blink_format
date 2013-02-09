@@ -464,12 +464,6 @@ String contextMenuItemTagMediaPause() {
 String contextMenuItemTagMediaMute() {
   return String();
 }
-String snapshottedPlugInLabelTitle() {
-  return String();
-}
-String snapshottedPlugInLabelSubtitle() {
-  return String();
-}
 
 #if ENABLE(VIDEO_TRACK)
 String textTrackClosedCaptionsText() {

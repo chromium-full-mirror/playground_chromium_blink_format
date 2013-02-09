@@ -209,6 +209,27 @@ uint64_t InjectedBundlePageUIClient::didExceedDatabaseQuota(
       m_client.clientInfo);
 }
 
+PassRefPtr<WebImage> InjectedBundlePageUIClient::plugInStartLabelImage(
+    RenderSnapshottedPlugIn::LabelSize size) const {
+  if (!m_client.plugInStartLabelImage)
+    return 0;
+
+  WKBundlePageLabelSize wkSize;
+  switch (size) {
+    case RenderSnapshottedPlugIn::LabelSizeSmall:
+      wkSize = WKBundlePageLabelSizeSmall;
+      break;
+    case RenderSnapshottedPlugIn::LabelSizeLarge:
+      wkSize = WKBundlePageLabelSizeLarge;
+      break;
+    default:
+      return 0;
+  }
+
+  return adoptRef(
+      toImpl(m_client.plugInStartLabelImage(wkSize, m_client.clientInfo)));
+}
+
 String InjectedBundlePageUIClient::plugInStartLabelTitle() const {
   return String();
 }
