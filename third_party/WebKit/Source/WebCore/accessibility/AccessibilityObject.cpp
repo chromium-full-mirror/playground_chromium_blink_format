@@ -1893,4 +1893,29 @@ bool AccessibilityObject::isButton() const {
          role == ToggleButtonRole;
 }
 
+bool AccessibilityObject::accessibilityIsIgnored() const {
+  AXComputedObjectAttributeCache* attributeCache =
+      axObjectCache()->computedObjectAttributeCache();
+  if (attributeCache) {
+    AccessibilityObjectInclusion ignored =
+        attributeCache->getIgnored(axObjectID());
+    switch (ignored) {
+      case IgnoreObject:
+        return true;
+      case IncludeObject:
+        return false;
+      case DefaultBehavior:
+        break;
+    }
+  }
+
+  bool result = computeAccessibilityIsIgnored();
+
+  if (attributeCache)
+    attributeCache->setIgnored(axObjectID(),
+                               result ? IgnoreObject : IncludeObject);
+
+  return result;
+}
+
 }  // namespace WebCore

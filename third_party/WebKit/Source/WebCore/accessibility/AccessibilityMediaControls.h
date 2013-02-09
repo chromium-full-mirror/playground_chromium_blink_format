@@ -42,7 +42,6 @@ class AccessibilityMediaControl : public AccessibilityRenderObject {
   virtual ~AccessibilityMediaControl() {}
 
   virtual AccessibilityRole roleValue() const;
-  virtual bool accessibilityIsIgnored() const;
 
   virtual String title() const;
   virtual String accessibilityDescription() const;
@@ -53,6 +52,7 @@ class AccessibilityMediaControl : public AccessibilityRenderObject {
   MediaControlElementType controlType() const;
   String controlTypeName() const;
   virtual void accessibilityText(Vector<AccessibilityText>&);
+  virtual bool computeAccessibilityIsIgnored() const;
 };
 
 class AccessibilityMediaTimeline : public AccessibilitySlider {
@@ -76,7 +76,6 @@ class AccessibilityMediaControlsContainer : public AccessibilityMediaControl {
   virtual ~AccessibilityMediaControlsContainer() {}
 
   virtual AccessibilityRole roleValue() const { return ToolbarRole; }
-  virtual bool accessibilityIsIgnored() const { return false; }
 
   virtual String helpText() const;
   virtual String accessibilityDescription() const;
@@ -85,6 +84,7 @@ class AccessibilityMediaControlsContainer : public AccessibilityMediaControl {
   explicit AccessibilityMediaControlsContainer(RenderObject*);
   bool controllingVideoElement() const;
   const String elementTypeName() const;
+  virtual bool computeAccessibilityIsIgnored() const { return false; }
 };
 
 class AccessibilityMediaTimeDisplay : public AccessibilityMediaControl {
@@ -93,7 +93,6 @@ class AccessibilityMediaTimeDisplay : public AccessibilityMediaControl {
   virtual ~AccessibilityMediaTimeDisplay() {}
 
   virtual AccessibilityRole roleValue() const { return StaticTextRole; }
-  virtual bool accessibilityIsIgnored() const;
 
   virtual String stringValue() const;
   virtual String accessibilityDescription() const;
@@ -101,6 +100,7 @@ class AccessibilityMediaTimeDisplay : public AccessibilityMediaControl {
  private:
   explicit AccessibilityMediaTimeDisplay(RenderObject*);
   virtual bool isMediaControlLabel() const { return true; }
+  virtual bool computeAccessibilityIsIgnored() const;
 };
 
 }  // namespace WebCore

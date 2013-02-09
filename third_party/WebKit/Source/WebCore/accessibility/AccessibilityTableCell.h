@@ -43,8 +43,6 @@ class AccessibilityTableCell : public AccessibilityRenderObject {
 
   virtual bool isTableCell() const;
 
-  virtual bool accessibilityIsIgnored() const;
-
   // fills in the start location and row span of cell
   virtual void rowIndexRange(pair<int, int>& rowRange);
   // fills in the start location and column span of cell
@@ -60,6 +58,7 @@ class AccessibilityTableCell : public AccessibilityRenderObject {
   // its title UI element.
   virtual AccessibilityObject* titleUIElement() const;
   virtual bool exposesTitleUIElement() const { return true; }
+  virtual bool computeAccessibilityIsIgnored() const;
 };
 
 }  // namespace WebCore

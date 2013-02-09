@@ -41,7 +41,7 @@ AccessibilityProgressIndicator::create(RenderProgress* renderer) {
   return adoptRef(new AccessibilityProgressIndicator(renderer));
 }
 
-bool AccessibilityProgressIndicator::accessibilityIsIgnored() const {
+bool AccessibilityProgressIndicator::computeAccessibilityIsIgnored() const {
   return accessibilityIsIgnoredBase() == IgnoreObject;
 }
 

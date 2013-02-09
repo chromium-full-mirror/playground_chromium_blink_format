@@ -50,7 +50,7 @@ class AccessibilitySpinButton : public AccessibilityMockObject {
   AccessibilitySpinButton();
 
   virtual AccessibilityRole roleValue() const { return SpinButtonRole; }
-  virtual bool accessibilityIsIgnored() const { return false; }
+  virtual bool computeAccessibilityIsIgnored() const { return false; }
   virtual bool isSpinButton() const { return true; }
   virtual void addChildren();
   virtual LayoutRect elementRect() const;
@@ -74,7 +74,7 @@ class AccessibilitySpinButtonPart : public AccessibilityMockObject {
   virtual AccessibilityRole roleValue() const { return ButtonRole; }
   virtual bool isSpinButtonPart() const { return true; }
   virtual LayoutRect elementRect() const;
-  virtual bool accessibilityIsIgnored() const { return false; }
+  virtual bool computeAccessibilityIsIgnored() const { return false; }
 };
 
 inline AccessibilitySpinButton* toAccessibilitySpinButton(

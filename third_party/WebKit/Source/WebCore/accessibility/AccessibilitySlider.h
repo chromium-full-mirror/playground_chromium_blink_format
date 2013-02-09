@@ -46,7 +46,7 @@ class AccessibilitySlider : public AccessibilityRenderObject {
 
  private:
   HTMLInputElement* element() const;
-  virtual bool accessibilityIsIgnored() const;
+  virtual bool computeAccessibilityIsIgnored() const;
   virtual AccessibilityObject* elementAccessibilityHitTest(
       const IntPoint&) const;
 
@@ -76,10 +76,10 @@ class AccessibilitySliderThumb : public AccessibilityMockObject {
 
   virtual LayoutRect elementRect() const;
 
-  virtual bool accessibilityIsIgnored() const;
-
  private:
   AccessibilitySliderThumb();
+
+  virtual bool computeAccessibilityIsIgnored() const;
 };
 
 }  // namespace WebCore

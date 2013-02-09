@@ -43,7 +43,6 @@ class AccessibilityMenuListPopup : public AccessibilityMockObject {
 
   virtual bool isEnabled() const;
   virtual bool isOffScreen() const;
-  virtual bool accessibilityIsIgnored() const;
 
   void didUpdateActiveOption(int optionIndex);
 
@@ -59,6 +58,7 @@ class AccessibilityMenuListPopup : public AccessibilityMockObject {
   virtual bool press() const;
   virtual void addChildren();
   virtual void childrenChanged();
+  virtual bool computeAccessibilityIsIgnored() const;
 
   AccessibilityMenuListOption* menuListOptionAccessibilityObject(
       HTMLElement*) const;

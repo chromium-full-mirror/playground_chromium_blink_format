@@ -45,7 +45,7 @@ class AccessibilityProgressIndicator : public AccessibilityRenderObject {
   explicit AccessibilityProgressIndicator(RenderProgress*);
 
   HTMLProgressElement* element() const;
-  virtual bool accessibilityIsIgnored() const;
+  virtual bool computeAccessibilityIsIgnored() const;
 };
 
 }  // namespace WebCore

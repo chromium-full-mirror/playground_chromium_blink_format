@@ -50,7 +50,7 @@ PassRefPtr<AccessibilityTableCell> AccessibilityTableCell::create(
   return adoptRef(new AccessibilityTableCell(renderer));
 }
 
-bool AccessibilityTableCell::accessibilityIsIgnored() const {
+bool AccessibilityTableCell::computeAccessibilityIsIgnored() const {
   AccessibilityObjectInclusion decision = accessibilityIsIgnoredBase();
   if (decision == IncludeObject)
     return false;
@@ -58,7 +58,7 @@ bool AccessibilityTableCell::accessibilityIsIgnored() const {
     return true;
 
   if (!isTableCell())
-    return AccessibilityRenderObject::accessibilityIsIgnored();
+    return AccessibilityRenderObject::computeAccessibilityIsIgnored();
 
   return false;
 }

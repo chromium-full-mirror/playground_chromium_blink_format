@@ -39,8 +39,6 @@ class AccessibilityMenuListOption : public AccessibilityMockObject {
     return adoptRef(new AccessibilityMenuListOption);
   }
 
-  virtual bool accessibilityIsIgnored() const;
-
   void setElement(HTMLElement*);
 
  private:
@@ -61,6 +59,7 @@ class AccessibilityMenuListOption : public AccessibilityMockObject {
   virtual bool canSetSelectedAttribute() const;
   virtual LayoutRect elementRect() const;
   virtual String stringValue() const;
+  virtual bool computeAccessibilityIsIgnored() const;
 
   RefPtr<HTMLElement> m_element;
 };

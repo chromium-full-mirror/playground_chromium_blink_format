@@ -52,7 +52,6 @@ class AccessibilityImageMapLink : public AccessibilityMockObject {
   virtual Node* node() const { return m_areaElement.get(); }
 
   virtual AccessibilityRole roleValue() const;
-  virtual bool accessibilityIsIgnored() const { return false; }
   virtual bool isEnabled() const { return true; }
 
   virtual Element* anchorElement() const;
@@ -75,6 +74,7 @@ class AccessibilityImageMapLink : public AccessibilityMockObject {
 
   virtual void accessibilityText(Vector<AccessibilityText>&);
   virtual bool isImageMapLink() const { return true; }
+  virtual bool computeAccessibilityIsIgnored() const { return false; }
 };
 
 }  // namespace WebCore

@@ -110,7 +110,7 @@ AccessibilityObject* AccessibilitySlider::elementAccessibilityHitTest(
   return axObjectCache()->getOrCreate(m_renderer);
 }
 
-bool AccessibilitySlider::accessibilityIsIgnored() const {
+bool AccessibilitySlider::computeAccessibilityIsIgnored() const {
   AccessibilityObjectInclusion decision = accessibilityIsIgnoredBase();
   if (decision == IncludeObject)
     return false;
@@ -164,7 +164,7 @@ LayoutRect AccessibilitySliderThumb::elementRect() const {
   return sliderThumbElementOf(sliderRenderer->node())->boundingBox();
 }
 
-bool AccessibilitySliderThumb::accessibilityIsIgnored() const {
+bool AccessibilitySliderThumb::computeAccessibilityIsIgnored() const {
   AccessibilityObjectInclusion decision = accessibilityPlatformIncludesObject();
   if (decision == IncludeObject)
     return false;

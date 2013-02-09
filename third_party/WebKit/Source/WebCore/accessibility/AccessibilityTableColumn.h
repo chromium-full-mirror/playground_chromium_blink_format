@@ -47,7 +47,6 @@ class AccessibilityTableColumn : public AccessibilityMockObject {
 
   AccessibilityObject* headerObject();
 
-  virtual bool accessibilityIsIgnored() const;
   virtual AccessibilityRole roleValue() const { return ColumnRole; }
   virtual bool isTableColumn() const { return true; }
 
@@ -65,6 +64,7 @@ class AccessibilityTableColumn : public AccessibilityMockObject {
 
   AccessibilityObject* headerObjectForSection(RenderTableSection*,
                                               bool thTagRequired);
+  virtual bool computeAccessibilityIsIgnored() const;
 };
 
 }  // namespace WebCore
