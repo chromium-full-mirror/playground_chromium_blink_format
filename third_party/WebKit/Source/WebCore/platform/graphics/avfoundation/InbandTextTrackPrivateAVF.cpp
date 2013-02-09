@@ -93,6 +93,12 @@ SOFT_LINK_POINTER_OPTIONAL(CoreMedia,
 SOFT_LINK_POINTER_OPTIONAL(CoreMedia,
                            kCMTextMarkupAttribute_FontFamilyName,
                            CFStringRef)
+SOFT_LINK_POINTER_OPTIONAL(CoreMedia,
+                           kCMTextMarkupAttribute_ForegroundColorARGB,
+                           CFStringRef)
+SOFT_LINK_POINTER_OPTIONAL(CoreMedia,
+                           kCMTextMarkupAttribute_BackgroundColorARGB,
+                           CFStringRef)
 
 #define kCMTextMarkupAttribute_Alignment getkCMTextMarkupAttribute_Alignment()
 #define kCMTextMarkupAlignmentType_Start getkCMTextMarkupAlignmentType_Start()
@@ -119,6 +125,10 @@ SOFT_LINK_POINTER_OPTIONAL(CoreMedia,
   getkCMTextMarkupAttribute_RelativeFontSize()
 #define kCMTextMarkupAttribute_FontFamilyName \
   getkCMTextMarkupAttribute_FontFamilyName()
+#define kCMTextMarkupAttribute_ForegroundColorARGB \
+  getkCMTextMarkupAttribute_ForegroundColorARGB()
+#define kCMTextMarkupAttribute_BackgroundColorARGB \
+  getkCMTextMarkupAttribute_BackgroundColorARGB()
 
 using namespace std;
 
@@ -133,6 +143,28 @@ InbandTextTrackPrivateAVF::InbandTextTrackPrivateAVF(
 
 InbandTextTrackPrivateAVF::~InbandTextTrackPrivateAVF() {
   disconnect();
+}
+
+static bool makeRGBA32FromARGBCFArray(CFArrayRef colorArray, RGBA32& color) {
+  if (CFArrayGetCount(colorArray) < 4)
+    return false;
+
+  float componentArray[4];
+  for (int i = 0; i < 4; i++) {
+    CFNumberRef value =
+        static_cast<CFNumberRef>(CFArrayGetValueAtIndex(colorArray, i));
+    if (CFGetTypeID(value) != CFNumberGetTypeID())
+      return false;
+
+    float component;
+    CFNumberGetValue(value, kCFNumberFloatType, &component);
+    componentArray[i] = component;
+  }
+
+  color =
+      makeRGBA32FromFloats(componentArray[1] * 255, componentArray[2] * 255,
+                           componentArray[3] * 255, componentArray[0] * 255);
+  return true;
 }
 
 void InbandTextTrackPrivateAVF::processCueAttributes(
@@ -338,6 +370,30 @@ void InbandTextTrackPrivateAVF::processCueAttributes(
 
         cueData->setFontName(valueString);
         continue;
+      }
+
+      if (CFStringCompare(key, kCMTextMarkupAttribute_ForegroundColorARGB, 0) ==
+          kCFCompareEqualTo) {
+        CFArrayRef arrayValue = static_cast<CFArrayRef>(value);
+        if (CFGetTypeID(arrayValue) != CFArrayGetTypeID())
+          continue;
+
+        RGBA32 color;
+        if (!makeRGBA32FromARGBCFArray(arrayValue, color))
+          continue;
+        cueData->setForegroundColor(color);
+      }
+
+      if (CFStringCompare(key, kCMTextMarkupAttribute_BackgroundColorARGB, 0) ==
+          kCFCompareEqualTo) {
+        CFArrayRef arrayValue = static_cast<CFArrayRef>(value);
+        if (CFGetTypeID(arrayValue) != CFArrayGetTypeID())
+          continue;
+
+        RGBA32 color;
+        if (!makeRGBA32FromARGBCFArray(arrayValue, color))
+          continue;
+        cueData->setBackgroundColor(color);
       }
     }
 
