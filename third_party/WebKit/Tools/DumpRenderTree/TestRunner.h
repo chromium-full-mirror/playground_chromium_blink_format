@@ -148,7 +148,6 @@ class TestRunner : public RefCounted<TestRunner> {
 
   void waitForPolicyDelegate();
   size_t webHistoryItemCount();
-  unsigned workerThreadCount() const;
   int windowCount();
 
 #if PLATFORM(MAC) || PLATFORM(GTK) || PLATFORM(WIN)

@@ -56,7 +56,6 @@ class DumpRenderTree;
 class TestRunner : public QObject {
   Q_OBJECT
   Q_PROPERTY(int webHistoryItemCount READ webHistoryItemCount)
-  Q_PROPERTY(int workerThreadCount READ workerThreadCount)
   Q_PROPERTY(bool globalFlag READ globalFlag WRITE setGlobalFlag)
  public:
   TestRunner(WebCore::DumpRenderTree*);
@@ -233,7 +232,6 @@ class TestRunner : public QObject {
   void setUserStyleSheetEnabled(bool);
   void setDomainRelaxationForbiddenForURLScheme(bool forbidden,
                                                 const QString& scheme);
-  int workerThreadCount();
   bool callShouldCloseOnWebView();
   // For now, this is a no-op. This may change depending on outcome of
   // https://bugs.webkit.org/show_bug.cgi?id=33333

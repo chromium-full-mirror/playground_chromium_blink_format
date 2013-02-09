@@ -372,11 +372,6 @@ bool WKBundleIsProcessingUserGesture(WKBundleRef) {
   return InjectedBundle::isProcessingUserGesture();
 }
 
-size_t WKBundleGetWorkerThreadCount(WKBundleRef) {
-  // Actually do not need argument here, keeping it however for consistency.
-  return InjectedBundle::workerThreadCount();
-}
-
 void WKBundleSetUserStyleSheetLocation(WKBundleRef bundleRef,
                                        WKBundlePageGroupRef pageGroupRef,
                                        WKStringRef location) {

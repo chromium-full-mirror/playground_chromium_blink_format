@@ -118,10 +118,6 @@ size_t TestRunner::webHistoryItemCount() {
          ewk_history_forward_list_length(history);
 }
 
-unsigned TestRunner::workerThreadCount() const {
-  return DumpRenderTreeSupportEfl::workerThreadCount();
-}
-
 void TestRunner::notifyDone() {
   if (m_waitToDump && !topLoadingFrame && !WorkQueue::shared()->count())
     dump();

@@ -123,7 +123,6 @@ class DumpRenderTreeSupportGtk {
                                               const char* destinationHost,
                                               bool allowDestinationSubdomains);
   static void resetOriginAccessWhiteLists();
-  static unsigned int workerThreadCount();
 
   static void resetGeolocationClientMock(WebKitWebView*);
   static void setMockGeolocationPermission(WebKitWebView*, bool allowed);

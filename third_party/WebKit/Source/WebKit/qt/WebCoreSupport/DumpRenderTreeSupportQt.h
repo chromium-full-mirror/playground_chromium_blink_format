@@ -168,8 +168,6 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
       const QString& message);
   static int numberOfPendingGeolocationPermissionRequests(QWebPageAdapter*);
 
-  static int workerThreadCount();
-
   static QString markerTextForListItem(const QWebElement& listItem);
   static QVariantMap computedStyleIncludingVisitedInfo(const QWebElement&);
 

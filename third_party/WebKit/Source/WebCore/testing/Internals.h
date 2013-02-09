@@ -300,6 +300,7 @@ class Internals : public RefCounted<Internals>,
   static const char* internalsId;
 
   InternalSettings* settings() const;
+  unsigned workerThreadCount() const;
 
   void setBatteryStatus(Document*,
                         const String& eventType,

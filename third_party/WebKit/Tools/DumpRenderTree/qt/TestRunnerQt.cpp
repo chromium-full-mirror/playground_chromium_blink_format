@@ -677,10 +677,6 @@ void TestRunner::setDomainRelaxationForbiddenForURLScheme(
                                                                     scheme);
 }
 
-int TestRunner::workerThreadCount() {
-  return DumpRenderTreeSupportQt::workerThreadCount();
-}
-
 bool TestRunner::callShouldCloseOnWebView() {
   return DumpRenderTreeSupportQt::shouldClose(m_drt->mainFrameAdapter());
 }

@@ -201,8 +201,6 @@ class InjectedBundle : public APIObject {
 
   static bool isProcessingUserGesture();
 
-  static size_t workerThreadCount();
-
   void setTabKeyCyclesThroughElements(WebPage*, bool enabled);
   void setSerialLoadingEnabled(bool);
   void setShadowDOMEnabled(bool);
