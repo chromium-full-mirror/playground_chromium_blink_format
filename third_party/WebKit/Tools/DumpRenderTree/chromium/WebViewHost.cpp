@@ -229,9 +229,7 @@ bool WebViewHost::runModalPromptDialog(WebFrame* frame,
 }
 
 void WebViewHost::showContextMenu(WebFrame*,
-                                  const WebContextMenuData& contextMenuData) {
-  m_lastContextMenuData = adoptPtr(new WebContextMenuData(contextMenuData));
-}
+                                  const WebContextMenuData& contextMenuData) {}
 
 void WebViewHost::didUpdateLayout() {
 #if OS(MAC_OS_X)
@@ -619,14 +617,6 @@ bool WebViewHost::willCheckAndDispatchMessageEvent(WebFrame* sourceFrame,
 }
 
 // WebTestDelegate ------------------------------------------------------------
-
-WebContextMenuData* WebViewHost::lastContextMenuData() const {
-  return m_lastContextMenuData.get();
-}
-
-void WebViewHost::clearContextMenuData() {
-  m_lastContextMenuData.clear();
-}
 
 void WebViewHost::setEditCommand(const string& name, const string& value) {
   m_editCommandName = name;

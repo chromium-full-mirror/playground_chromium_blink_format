@@ -67,6 +67,7 @@ class WebURLRequest;
 class WebURLResponse;
 class WebView;
 struct WebConsoleMessage;
+struct WebContextMenuData;
 struct WebPluginParams;
 struct WebPoint;
 struct WebSize;
@@ -147,6 +148,7 @@ class WEBTESTRUNNER_EXPORT WebTestProxyBase {
   void didStopLoading();
   bool isSmartInsertDeleteEnabled();
   bool isSelectTrailingWhitespaceEnabled();
+  void showContextMenu(WebKit::WebFrame*, const WebKit::WebContextMenuData&);
 
   void willPerformClientRedirect(WebKit::WebFrame*,
                                  const WebKit::WebURL& from,
@@ -378,6 +380,11 @@ class WebTestProxy : public Base, public WebTestProxyBase {
   }
   virtual bool isSelectTrailingWhitespaceEnabled() {
     return WebTestProxyBase::isSelectTrailingWhitespaceEnabled();
+  }
+  void showContextMenu(WebKit::WebFrame* frame,
+                       const WebKit::WebContextMenuData& contextMenuData) {
+    WebTestProxyBase::showContextMenu(frame, contextMenuData);
+    Base::showContextMenu(frame, contextMenuData);
   }
 
   // WebFrameClient implementation.
