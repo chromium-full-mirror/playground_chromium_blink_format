@@ -83,6 +83,7 @@ class EllipsisBox : public InlineBox {
                       const LayoutPoint&,
                       RenderStyle*,
                       const Font&);
+  InlineBox* markupBox() const;
 
   bool m_shouldPaintMarkupBox;
   int m_height;
