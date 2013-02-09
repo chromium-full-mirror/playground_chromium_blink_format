@@ -64,8 +64,7 @@ class IDBCursor : public ScriptWrappable, public RefCounted<IDBCursor> {
   static IDBCursor::Direction stringToDirection(const String& modeString,
                                                 ScriptExecutionContext*,
                                                 ExceptionCode&);
-  static const AtomicString& directionToString(unsigned short mode,
-                                               ExceptionCode&);
+  static const AtomicString& directionToString(unsigned short mode);
 
   static PassRefPtr<IDBCursor> create(PassRefPtr<IDBCursorBackendInterface>,
                                       Direction,

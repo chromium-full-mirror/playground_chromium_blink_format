@@ -136,7 +136,7 @@ IDBTransaction::~IDBTransaction() {
 }
 
 const String& IDBTransaction::mode() const {
-  return modeToString(m_mode, ASSERT_NO_EXCEPTION);
+  return modeToString(m_mode);
 }
 
 void IDBTransaction::setError(PassRefPtr<DOMError> error,
@@ -359,8 +359,7 @@ IDBTransaction::Mode IDBTransaction::stringToMode(
   return IDBTransaction::READ_ONLY;
 }
 
-const AtomicString& IDBTransaction::modeToString(IDBTransaction::Mode mode,
-                                                 ExceptionCode& ec) {
+const AtomicString& IDBTransaction::modeToString(IDBTransaction::Mode mode) {
   switch (mode) {
     case IDBTransaction::READ_ONLY:
       return IDBTransaction::modeReadOnly();
@@ -375,7 +374,7 @@ const AtomicString& IDBTransaction::modeToString(IDBTransaction::Mode mode,
       break;
 
     default:
-      ec = TypeError;
+      ASSERT_NOT_REACHED();
       return IDBTransaction::modeReadOnly();
   }
 }
