@@ -731,6 +731,8 @@ static const char* notificationName(
   switch (notification.type()) {
     FOR_EACH_MEDIAPLAYERPRIVATEAVFOUNDATION_NOTIFICATION_TYPE(
         DEFINE_TYPE_STRING_CASE)
+    default:
+      return "";
   }
 #undef DEFINE_TYPE_STRING_CASE
 }
