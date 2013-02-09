@@ -1476,7 +1476,7 @@ inline SlowPathReturnType setUpCall(ExecState* execCallee,
       codePtr = functionExecutable->jsCodeEntryFor(kind);
   }
 
-  if (callLinkInfo) {
+  if (!LLINT_ALWAYS_ACCESS_SLOW && callLinkInfo) {
     if (callLinkInfo->isOnList())
       callLinkInfo->remove();
     ExecState* execCaller = execCallee->callerFrame();

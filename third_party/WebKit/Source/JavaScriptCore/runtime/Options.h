@@ -72,7 +72,9 @@ namespace JSC {
           bool, showAllDFGNodes,                                                                     \
           false) v(bool, dumpBytecodeAtDFGTime,                                                      \
                    false) v(bool, dumpGraphAtEachPhase,                                              \
-                            false) v(bool, verboseCompilation, false)                                \
+                            false) v(bool, verboseCompilation,                                       \
+                                     false) v(bool, logCompilationChanges,                           \
+                                              false)                                                 \
           v(bool, printEachOSRExit, false) v(bool, validateGraph, false) v(                          \
               bool, validateGraphAtEachPhase, false)                                                 \
                                                                                                      \

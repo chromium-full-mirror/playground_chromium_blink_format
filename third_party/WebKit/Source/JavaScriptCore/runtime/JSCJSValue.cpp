@@ -224,7 +224,13 @@ void JSValue::dump(PrintStream& out) const {
                asDouble());
 #endif
   } else if (isCell()) {
-    if (asCell()->inherits(&Structure::s_info)) {
+    if (asCell()->inherits(&JSString::s_info)) {
+      JSString* string = jsCast<JSString*>(asCell());
+      out.print("String: ");
+      if (string->isRope())
+        out.print("(rope) ");
+      out.print(string->tryGetValue());
+    } else if (asCell()->inherits(&Structure::s_info)) {
       Structure* structure = jsCast<Structure*>(asCell());
       out.print("Structure: ", RawPointer(structure), ": ",
                 structure->classInfo()->className, ", ",

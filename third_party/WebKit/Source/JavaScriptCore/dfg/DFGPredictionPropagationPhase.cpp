@@ -41,6 +41,9 @@ class PredictionPropagationPhase : public Phase {
       : Phase(graph, "prediction propagation") {}
 
   bool run() {
+    ASSERT(m_graph.m_form == ThreadedCPS);
+    ASSERT(m_graph.m_unificationState == GloballyUnified);
+
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
     m_count = 0;
 #endif
@@ -843,6 +846,7 @@ class PredictionPropagationPhase : public Phase {
       case InlineStart:
       case Nop:
       case CountExecution:
+      case PhantomLocal:
         break;
 
       case LastNodeType:

@@ -68,11 +68,20 @@ class VirtualRegisterAllocationPhase : public Phase {
         needsNewLine = true;
 #endif
 
-        if (!node->shouldGenerate() || node->op() == Phi || node->op() == Flush)
+        if (!node->shouldGenerate())
           continue;
 
-        if (node->op() == GetLocal)
-          ASSERT(!node->child1()->hasResult());
+        switch (node->op()) {
+          case Phi:
+          case Flush:
+          case PhantomLocal:
+            continue;
+          case GetLocal:
+            ASSERT(!node->child1()->hasResult());
+            break;
+          default:
+            break;
+        }
 
         // First, call use on all of the current node's children, then
         // allocate a VirtualRegister for this node. We do so in this

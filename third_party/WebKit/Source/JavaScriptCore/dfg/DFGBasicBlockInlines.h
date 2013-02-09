@@ -36,7 +36,7 @@ namespace DFG {
 
 #define DFG_DEFINE_APPEND_NODE(templatePre, templatePost, typeParams,         \
                                valueParamsComma, valueParams, valueArgs)      \
-  templatePre typeParams templatePost Node* BasicBlock::appendNode(           \
+  templatePre typeParams templatePost inline Node* BasicBlock::appendNode(    \
       Graph& graph, RefChildrenMode refChildrenMode, RefNodeMode refNodeMode, \
       SpeculatedType type valueParamsComma valueParams) {                     \
     Node* result = graph.addNode(refChildrenMode, refNodeMode,                \

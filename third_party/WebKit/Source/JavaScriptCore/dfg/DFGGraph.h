@@ -164,6 +164,39 @@ class Graph {
   void clearAndDerefChild2(Node* node) { clearAndDerefChild(node, 1); }
   void clearAndDerefChild3(Node* node) { clearAndDerefChild(node, 2); }
 
+  void performSubstitution(Node* node) {
+    bool shouldGenerate = node->shouldGenerate();
+    if (node->flags() & NodeHasVarArgs) {
+      for (unsigned childIdx = node->firstChild();
+           childIdx < node->firstChild() + node->numChildren(); childIdx++)
+        performSubstitutionForEdge(m_varArgChildren[childIdx], shouldGenerate);
+    } else {
+      performSubstitutionForEdge(node->children.child1(), shouldGenerate);
+      performSubstitutionForEdge(node->children.child2(), shouldGenerate);
+      performSubstitutionForEdge(node->children.child3(), shouldGenerate);
+    }
+  }
+
+  void performSubstitutionForEdge(Edge& child, bool addRef) {
+    // Check if this operand is actually unused.
+    if (!child)
+      return;
+
+    // Check if there is any replacement.
+    Node* replacement = child->replacement;
+    if (!replacement)
+      return;
+
+    child.setNode(replacement);
+
+    // There is definitely a replacement. Assert that the replacement does not
+    // have a replacement.
+    ASSERT(!child->replacement);
+
+    if (addRef)
+      ref(child);
+  }
+
 #define DFG_DEFINE_ADD_NODE(templatePre, templatePost, typeParams,    \
                             valueParamsComma, valueParams, valueArgs) \
   templatePre typeParams templatePost Node* addNode(                  \
@@ -182,6 +215,8 @@ class Graph {
   DFG_VARIADIC_TEMPLATE_FUNCTION(DFG_DEFINE_ADD_NODE)
 #undef DFG_DEFINE_ADD_NODE
 
+  void dethread();
+
   // Call this if you've modified the reference counts of nodes that deal with
   // local variables. This is necessary because local variable references can
   // form
@@ -190,6 +225,10 @@ class Graph {
   void collectGarbage();
 
   void convertToConstant(Node* node, unsigned constantNumber) {
+    if (node->op() == GetLocal)
+      dethread();
+    else
+      ASSERT(!node->hasVariableAccessData());
     node->convertToConstant(constantNumber);
   }
 
@@ -345,8 +384,6 @@ class Graph {
   }
 
   static const char* opName(NodeType);
-
-  void predictArgumentTypes();
 
   StructureSet* addStructureSet(const StructureSet& structureSet) {
     ASSERT(structureSet.size());
@@ -704,6 +741,8 @@ class Graph {
   Operands<JSValue> m_mustHandleValues;
 
   OptimizationFixpointState m_fixpointState;
+  GraphForm m_form;
+  UnificationState m_unificationState;
 
  private:
   void handleSuccessor(Vector<BlockIndex, 16>& worklist,
