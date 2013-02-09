@@ -64,6 +64,8 @@ class BackgroundHTMLParser {
   void finish();
   void stop();
 
+  void forcePlaintextForTextDocument();
+
  private:
   BackgroundHTMLParser(PassRefPtr<WeakReference<BackgroundHTMLParser>>,
                        const HTMLParserOptions&,
