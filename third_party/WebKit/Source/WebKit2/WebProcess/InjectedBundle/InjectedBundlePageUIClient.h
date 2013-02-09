@@ -29,7 +29,6 @@
 #include "APIClient.h"
 #include "WKBundlePage.h"
 #include "WebEvent.h"
-#include "WebImage.h"
 #include <WebCore/RenderSnapshottedPlugIn.h>
 #include <wtf/Forward.h>
 
@@ -94,8 +93,6 @@ class InjectedBundlePageUIClient
                                   uint64_t currentDatabaseUsageBytes,
                                   uint64_t expectedUsageBytes);
 
-  PassRefPtr<WebImage> plugInStartLabelImage(
-      WebCore::RenderSnapshottedPlugIn::LabelSize) const;
   String plugInStartLabelTitle() const;
   String plugInStartLabelSubtitle() const;
   String plugInExtraStyleSheet() const;

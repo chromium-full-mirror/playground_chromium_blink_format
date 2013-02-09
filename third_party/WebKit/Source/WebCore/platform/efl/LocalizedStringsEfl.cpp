@@ -500,4 +500,12 @@ String textTrackNoLabelText() {
   return String::fromUTF8("No label");
 }
 #endif
+
+String snapshottedPlugInLabelTitle() {
+  return String("Snapshotted Plug-In");
+}
+
+String snapshottedPlugInLabelSubtitle() {
+  return String("Click to restart");
+}
 }
