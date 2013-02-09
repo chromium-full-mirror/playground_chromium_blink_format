@@ -30,7 +30,7 @@
 
 #include "GLPlatformSurface.h"
 #include "GLXConfigSelector.h"
-#include "X11WindowResources.h"
+#include "X11Helper.h"
 
 namespace WebCore {
 
@@ -46,7 +46,6 @@ class GLXTransportSurface : public GLPlatformSurface {
 
  private:
   void initialize();
-  OwnPtr<X11OffScreenWindow> m_nativeResource;
   OwnPtr<GLXConfigSelector> m_configSelector;
 };
 #endif
@@ -62,7 +61,6 @@ class GLXPBuffer : public GLPlatformSurface {
  private:
   void initialize();
   void freeResources();
-  OwnPtr<X11OffScreenWindow> m_nativeResource;
   OwnPtr<GLXConfigSelector> m_configSelector;
 };
 }

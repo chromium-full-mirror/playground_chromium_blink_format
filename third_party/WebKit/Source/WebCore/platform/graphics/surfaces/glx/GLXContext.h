@@ -44,7 +44,6 @@ class GLXOffScreenContext : public GLPlatformContext {
 
  private:
   void freeResources();
-  Display* m_display;
 };
 }
 
