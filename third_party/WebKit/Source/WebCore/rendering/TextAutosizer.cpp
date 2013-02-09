@@ -128,11 +128,11 @@ bool TextAutosizer::processSubtree(RenderObject* layoutRoot) {
     cluster = cluster->containingBlock();
 
   TextAutosizingClusterInfo clusterInfo(cluster);
-  processCluster(&clusterInfo, container, layoutRoot, windowInfo);
+  processCluster(clusterInfo, container, layoutRoot, windowInfo);
   return true;
 }
 
-void TextAutosizer::processCluster(TextAutosizingClusterInfo* clusterInfo,
+void TextAutosizer::processCluster(TextAutosizingClusterInfo& clusterInfo,
                                    RenderBlock* container,
                                    RenderObject* subtreeRoot,
                                    const TextAutosizingWindowInfo& windowInfo) {
@@ -141,16 +141,16 @@ void TextAutosizer::processCluster(TextAutosizingClusterInfo* clusterInfo,
   // the lowest common ancestor of the first and last descendant text node of
   // the cluster (i.e. the deepest wrapper block that contains all the text),
   // and use its width instead.
-  clusterInfo->blockContainingAllText =
-      findDeepestBlockContainingAllText(clusterInfo->root);
-  float textWidth = clusterInfo->blockContainingAllText->contentLogicalWidth();
+  clusterInfo.blockContainingAllText =
+      findDeepestBlockContainingAllText(clusterInfo.root);
+  float textWidth = clusterInfo.blockContainingAllText->contentLogicalWidth();
 
   float multiplier = 1;
   if (clusterShouldBeAutosized(clusterInfo, textWidth)) {
-    int logicalWindowWidth = clusterInfo->root->isHorizontalWritingMode()
+    int logicalWindowWidth = clusterInfo.root->isHorizontalWritingMode()
                                  ? windowInfo.windowSize.width()
                                  : windowInfo.windowSize.height();
-    int logicalLayoutWidth = clusterInfo->root->isHorizontalWritingMode()
+    int logicalLayoutWidth = clusterInfo.root->isHorizontalWritingMode()
                                  ? windowInfo.minLayoutSize.width()
                                  : windowInfo.minLayoutSize.height();
     // Ignore box width in excess of the layout width, to avoid extreme
@@ -168,7 +168,7 @@ void TextAutosizer::processCluster(TextAutosizingClusterInfo* clusterInfo,
 void TextAutosizer::processContainer(
     float multiplier,
     RenderBlock* container,
-    TextAutosizingClusterInfo* clusterInfo,
+    TextAutosizingClusterInfo& clusterInfo,
     RenderObject* subtreeRoot,
     const TextAutosizingWindowInfo& windowInfo) {
   ASSERT(isAutosizingContainer(container));
@@ -190,7 +190,7 @@ void TextAutosizer::processContainer(
       RenderBlock* descendantBlock = toRenderBlock(descendant);
       if (isAutosizingCluster(descendantBlock, clusterInfo)) {
         TextAutosizingClusterInfo descendantClusterInfo(descendantBlock);
-        processCluster(&descendantClusterInfo, descendantBlock, descendantBlock,
+        processCluster(descendantClusterInfo, descendantBlock, descendantBlock,
                        windowInfo);
       } else
         processContainer(multiplier, descendantBlock, clusterInfo,
@@ -265,7 +265,7 @@ bool TextAutosizer::isAutosizingContainer(const RenderObject* renderer) {
 
 bool TextAutosizer::isNarrowDescendant(
     const RenderBlock* renderer,
-    TextAutosizingClusterInfo* parentClusterInfo) {
+    TextAutosizingClusterInfo& parentClusterInfo) {
   ASSERT(isAutosizingContainer(renderer));
 
   // Autosizing containers that are significantly narrower than the
@@ -286,21 +286,21 @@ bool TextAutosizer::isNarrowDescendant(
   const float differenceFromMaxWidthDifference = 50;
   float contentWidth = renderer->contentLogicalWidth();
   float clusterTextWidth =
-      parentClusterInfo->blockContainingAllText->contentLogicalWidth();
+      parentClusterInfo.blockContainingAllText->contentLogicalWidth();
   float widthDifference = clusterTextWidth - contentWidth;
 
-  if (widthDifference - parentClusterInfo->maxAllowedDifferenceFromTextWidth >
+  if (widthDifference - parentClusterInfo.maxAllowedDifferenceFromTextWidth >
       differenceFromMaxWidthDifference)
     return true;
 
-  parentClusterInfo->maxAllowedDifferenceFromTextWidth = std::max(
-      widthDifference, parentClusterInfo->maxAllowedDifferenceFromTextWidth);
+  parentClusterInfo.maxAllowedDifferenceFromTextWidth = std::max(
+      widthDifference, parentClusterInfo.maxAllowedDifferenceFromTextWidth);
   return false;
 }
 
 bool TextAutosizer::isWiderDescendant(
     const RenderBlock* renderer,
-    const TextAutosizingClusterInfo* parentClusterInfo) {
+    const TextAutosizingClusterInfo& parentClusterInfo) {
   ASSERT(isAutosizingContainer(renderer));
 
   // Autosizing containers that are wider than the |blockContainingAllText| of
@@ -309,7 +309,7 @@ bool TextAutosizer::isWiderDescendant(
   // separately.
   float contentWidth = renderer->contentLogicalWidth();
   float clusterTextWidth =
-      parentClusterInfo->blockContainingAllText->contentLogicalWidth();
+      parentClusterInfo.blockContainingAllText->contentLogicalWidth();
   return contentWidth > clusterTextWidth;
 }
 
@@ -350,7 +350,7 @@ bool TextAutosizer::isIndependentDescendant(const RenderBlock* renderer) {
 
 bool TextAutosizer::isAutosizingCluster(
     const RenderBlock* renderer,
-    TextAutosizingClusterInfo* parentClusterInfo) {
+    TextAutosizingClusterInfo& parentClusterInfo) {
   ASSERT(isAutosizingContainer(renderer));
 
   return isNarrowDescendant(renderer, parentClusterInfo) ||
@@ -454,7 +454,7 @@ bool TextAutosizer::contentHeightIsConstrained(const RenderBlock* container) {
 }
 
 bool TextAutosizer::clusterShouldBeAutosized(
-    TextAutosizingClusterInfo* clusterInfo,
+    TextAutosizingClusterInfo& clusterInfo,
     float blockWidth) {
   // Don't autosize clusters that contain less than 4 lines of text (in
   // practice less lines are required, since measureDescendantTextWidth
@@ -469,7 +469,7 @@ bool TextAutosizer::clusterShouldBeAutosized(
   const float minLinesOfText = 4;
   float minTextWidth = blockWidth * minLinesOfText;
   float textWidth = 0;
-  measureDescendantTextWidth(clusterInfo->blockContainingAllText, clusterInfo,
+  measureDescendantTextWidth(clusterInfo.blockContainingAllText, clusterInfo,
                              minTextWidth, textWidth);
   if (textWidth >= minTextWidth)
     return true;
@@ -478,7 +478,7 @@ bool TextAutosizer::clusterShouldBeAutosized(
 
 void TextAutosizer::measureDescendantTextWidth(
     const RenderBlock* container,
-    TextAutosizingClusterInfo* clusterInfo,
+    TextAutosizingClusterInfo& clusterInfo,
     float minTextWidth,
     float& textWidth) {
   bool skipLocalText = !containerShouldBeAutosized(container);

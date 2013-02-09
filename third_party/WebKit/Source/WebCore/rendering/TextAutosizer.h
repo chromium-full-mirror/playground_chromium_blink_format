@@ -60,13 +60,13 @@ class TextAutosizer {
 
   explicit TextAutosizer(Document*);
 
-  void processCluster(TextAutosizingClusterInfo*,
+  void processCluster(TextAutosizingClusterInfo&,
                       RenderBlock* container,
                       RenderObject* subtreeRoot,
                       const TextAutosizingWindowInfo&);
   void processContainer(float multiplier,
                         RenderBlock* container,
-                        TextAutosizingClusterInfo*,
+                        TextAutosizingClusterInfo&,
                         RenderObject* subtreeRoot,
                         const TextAutosizingWindowInfo&);
 
@@ -74,23 +74,23 @@ class TextAutosizer {
 
   static bool isAutosizingContainer(const RenderObject*);
   static bool isNarrowDescendant(const RenderBlock*,
-                                 TextAutosizingClusterInfo* parentClusterInfo);
+                                 TextAutosizingClusterInfo& parentClusterInfo);
   static bool isWiderDescendant(
       const RenderBlock*,
-      const TextAutosizingClusterInfo* parentClusterInfo);
+      const TextAutosizingClusterInfo& parentClusterInfo);
   static bool isIndependentDescendant(const RenderBlock*);
   static bool isAutosizingCluster(const RenderBlock*,
-                                  TextAutosizingClusterInfo* parentClusterInfo);
+                                  TextAutosizingClusterInfo& parentClusterInfo);
 
   static bool containerShouldBeAutosized(const RenderBlock* container);
   static bool containerContainsOneOfTags(const RenderBlock* cluster,
                                          const Vector<QualifiedName>& tags);
   static bool containerIsRowOfLinks(const RenderObject* container);
   static bool contentHeightIsConstrained(const RenderBlock* container);
-  static bool clusterShouldBeAutosized(TextAutosizingClusterInfo*,
+  static bool clusterShouldBeAutosized(TextAutosizingClusterInfo&,
                                        float blockWidth);
   static void measureDescendantTextWidth(const RenderBlock* container,
-                                         TextAutosizingClusterInfo*,
+                                         TextAutosizingClusterInfo&,
                                          float minTextWidth,
                                          float& textWidth);
 
