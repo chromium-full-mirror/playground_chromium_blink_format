@@ -797,8 +797,8 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   // window.
   virtual void scrollToGlobalPoint(const IntPoint&) const;
 
-  bool cachedIsIgnoredValue();
-  void setCachedIsIgnoredValue(bool);
+  bool lastKnownIsIgnoredValue();
+  void setLastKnownIsIgnoredValue(bool);
 
   // Fires a children changed notification on the parent if the isIgnored value
   // changed.
@@ -882,7 +882,7 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   AccessibilityChildrenVector m_children;
   mutable bool m_haveChildren;
   AccessibilityRole m_role;
-  AccessibilityObjectInclusion m_cachedIsIgnoredValue;
+  AccessibilityObjectInclusion m_lastKnownIsIgnoredValue;
 
   // If this object itself scrolls, return its ScrollableArea.
   virtual ScrollableArea* getScrollableAreaIfScrollable() const { return 0; }

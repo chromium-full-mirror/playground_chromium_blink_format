@@ -74,7 +74,7 @@ AccessibilityObject::AccessibilityObject()
     : m_id(0),
       m_haveChildren(false),
       m_role(UnknownRole),
-      m_cachedIsIgnoredValue(DefaultBehavior)
+      m_lastKnownIsIgnoredValue(DefaultBehavior)
 #if PLATFORM(GTK) || (PLATFORM(EFL) && HAVE(ACCESSIBILITY))
       ,
       m_wrapper(0)
@@ -1835,23 +1835,23 @@ void AccessibilityObject::scrollToGlobalPoint(
   }
 }
 
-bool AccessibilityObject::cachedIsIgnoredValue() {
-  if (m_cachedIsIgnoredValue == DefaultBehavior)
-    m_cachedIsIgnoredValue =
+bool AccessibilityObject::lastKnownIsIgnoredValue() {
+  if (m_lastKnownIsIgnoredValue == DefaultBehavior)
+    m_lastKnownIsIgnoredValue =
         accessibilityIsIgnored() ? IgnoreObject : IncludeObject;
 
-  return m_cachedIsIgnoredValue == IgnoreObject;
+  return m_lastKnownIsIgnoredValue == IgnoreObject;
 }
 
-void AccessibilityObject::setCachedIsIgnoredValue(bool isIgnored) {
-  m_cachedIsIgnoredValue = isIgnored ? IgnoreObject : IncludeObject;
+void AccessibilityObject::setLastKnownIsIgnoredValue(bool isIgnored) {
+  m_lastKnownIsIgnoredValue = isIgnored ? IgnoreObject : IncludeObject;
 }
 
 void AccessibilityObject::notifyIfIgnoredValueChanged() {
   bool isIgnored = accessibilityIsIgnored();
-  if (cachedIsIgnoredValue() != isIgnored) {
+  if (lastKnownIsIgnoredValue() != isIgnored) {
     axObjectCache()->childrenChanged(parentObject());
-    setCachedIsIgnoredValue(isIgnored);
+    setLastKnownIsIgnoredValue(isIgnored);
   }
 }
 
