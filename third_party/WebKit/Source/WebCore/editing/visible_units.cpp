@@ -637,11 +637,11 @@ static VisiblePosition nextBoundary(const VisiblePosition& c,
   Vector<UChar, 1024> string;
   unsigned prefixLength = 0;
 
-  ExceptionCode ec = 0;
   if (requiresContextForWordBoundary(c.characterAfter())) {
     RefPtr<Range> backwardsScanRange(d->createRange());
     backwardsScanRange->setEnd(start.deprecatedNode(),
-                               start.deprecatedEditingOffset(), ec);
+                               start.deprecatedEditingOffset(),
+                               IGNORE_EXCEPTION);
     SimplifiedBackwardsTextIterator backwardsIterator(backwardsScanRange.get());
     while (!backwardsIterator.atEnd()) {
       const UChar* characters = backwardsIterator.characters();
@@ -655,9 +655,9 @@ static VisiblePosition nextBoundary(const VisiblePosition& c,
     }
   }
 
-  searchRange->selectNodeContents(boundary, ec);
+  searchRange->selectNodeContents(boundary, IGNORE_EXCEPTION);
   searchRange->setStart(start.deprecatedNode(), start.deprecatedEditingOffset(),
-                        ec);
+                        IGNORE_EXCEPTION);
   TextIterator it(searchRange.get(),
                   TextIteratorEmitsCharactersBetweenAllVisiblePositions);
   unsigned next = 0;

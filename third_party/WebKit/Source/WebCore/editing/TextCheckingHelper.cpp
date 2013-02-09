@@ -113,8 +113,7 @@ static void findMisspellings(TextCheckerClient* client,
 #endif
 
 static PassRefPtr<Range> expandToParagraphBoundary(PassRefPtr<Range> range) {
-  ExceptionCode ec = 0;
-  RefPtr<Range> paragraphRange = range->cloneRange(ec);
+  RefPtr<Range> paragraphRange = range->cloneRange(IGNORE_EXCEPTION);
   setStart(paragraphRange.get(), startOfParagraph(range->startPosition()));
   setEnd(paragraphRange.get(), endOfParagraph(range->endPosition()));
   return paragraphRange;
@@ -312,7 +311,6 @@ String TextCheckingHelper::findFirstMisspellingOrBadGrammar(
   String firstFoundItem;
   String misspelledWord;
   String badGrammarPhrase;
-  ExceptionCode ec = 0;
 
   // Initialize out parameters; these will be updated if we find something to
   // return.
@@ -328,7 +326,7 @@ String TextCheckingHelper::findFirstMisspellingOrBadGrammar(
   // Determine the character offset from the start of the paragraph to the start
   // of the original search range,
   // since we will want to ignore results in this area.
-  RefPtr<Range> paragraphRange = m_range->cloneRange(ec);
+  RefPtr<Range> paragraphRange = m_range->cloneRange(IGNORE_EXCEPTION);
   setStart(paragraphRange.get(), startOfParagraph(m_range->startPosition()));
   int totalRangeLength = TextIterator::rangeLength(paragraphRange.get());
   setEnd(paragraphRange.get(), endOfParagraph(m_range->startPosition()));
@@ -604,8 +602,7 @@ bool TextCheckingHelper::isUngrammatical(Vector<String>& guessesVector) const {
   if (!m_client)
     return false;
 
-  ExceptionCode ec;
-  if (!m_range || m_range->collapsed(ec))
+  if (!m_range || m_range->collapsed(IGNORE_EXCEPTION))
     return false;
 
   // Returns true only if the passed range exactly corresponds to a bad grammar
@@ -661,11 +658,10 @@ Vector<String> TextCheckingHelper::guessesForMisspelledOrUngrammaticalRange(
     return Vector<String>();
 
   Vector<String> guesses;
-  ExceptionCode ec;
   misspelled = false;
   ungrammatical = false;
 
-  if (!m_client || !m_range || m_range->collapsed(ec))
+  if (!m_client || !m_range || m_range->collapsed(IGNORE_EXCEPTION))
     return guesses;
 
   // Expand the range to encompass entire paragraphs, since text checking needs

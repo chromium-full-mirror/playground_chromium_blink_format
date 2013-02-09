@@ -262,8 +262,7 @@ bool Editor::canDeleteRange(Range* range) const {
       !endContainer->rendererIsEditable())
     return false;
 
-  ExceptionCode ec;
-  if (range->collapsed(ec)) {
+  if (range->collapsed(IGNORE_EXCEPTION)) {
     VisiblePosition start(range->startPosition(), DOWNSTREAM);
     VisiblePosition previous = start.previous();
     // FIXME: We sometimes allow deletions at the start of editable roots, like
@@ -351,11 +350,10 @@ void Editor::pasteAsPlainText(const String& pastingText, bool smartReplace) {
   Node* target = findEventTargetFromSelection();
   if (!target)
     return;
-  ExceptionCode ec = 0;
   target->dispatchEvent(
       TextEvent::createForPlainTextPaste(m_frame->document()->domWindow(),
                                          pastingText, smartReplace),
-      ec);
+      IGNORE_EXCEPTION);
 }
 
 void Editor::pasteAsFragment(PassRefPtr<DocumentFragment> pastingFragment,
@@ -364,11 +362,10 @@ void Editor::pasteAsFragment(PassRefPtr<DocumentFragment> pastingFragment,
   Node* target = findEventTargetFromSelection();
   if (!target)
     return;
-  ExceptionCode ec = 0;
   target->dispatchEvent(TextEvent::createForFragmentPaste(
                             m_frame->document()->domWindow(), pastingFragment,
                             smartReplace, matchStyle),
-                        ec);
+                        IGNORE_EXCEPTION);
 }
 
 void Editor::pasteAsPlainTextBypassingDHTML() {
@@ -470,8 +467,7 @@ PassRefPtr<Range> Editor::selectedRange() {
 }
 
 bool Editor::shouldDeleteRange(Range* range) const {
-  ExceptionCode ec;
-  if (!range || range->collapsed(ec))
+  if (!range || range->collapsed(IGNORE_EXCEPTION))
     return false;
 
   if (!canDeleteRange(range))
@@ -690,9 +686,8 @@ bool Editor::dispatchCPPEvent(const AtomicString& eventType,
 
   RefPtr<Clipboard> clipboard = newGeneralClipboard(policy, m_frame);
 
-  ExceptionCode ec = 0;
   RefPtr<Event> evt = ClipboardEvent::create(eventType, true, true, clipboard);
-  target->dispatchEvent(evt, ec);
+  target->dispatchEvent(evt, IGNORE_EXCEPTION);
   bool noDefaultProcessing = evt->defaultPrevented();
   if (noDefaultProcessing && policy == ClipboardWritable) {
     Pasteboard* pasteboard = Pasteboard::generalPasteboard();
@@ -1482,8 +1477,7 @@ void Editor::setComposition(const String& text, SetCompositionMode mode) {
     RefPtr<CompositionEvent> event =
         CompositionEvent::create(eventNames().compositionendEvent,
                                  m_frame->document()->domWindow(), text);
-    ExceptionCode ec = 0;
-    target->dispatchEvent(event, ec);
+    target->dispatchEvent(event, IGNORE_EXCEPTION);
   }
 
   // If text is empty, then delete the old composition here.  If text is
@@ -1571,9 +1565,8 @@ void Editor::setComposition(const String& text,
             CompositionEvent::create(eventNames().compositionendEvent,
                                      m_frame->document()->domWindow(), text);
     }
-    ExceptionCode ec = 0;
     if (event.get())
-      target->dispatchEvent(event, ec);
+      target->dispatchEvent(event, IGNORE_EXCEPTION);
   }
 
   // If text is empty, then delete the old composition here.  If text is
@@ -1659,8 +1652,6 @@ void Editor::learnSpelling() {
 }
 
 void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
-  ExceptionCode ec = 0;
-
   // The basic approach is to search in two phases - from the selection end to
   // the end of the doc, and
   // then we wrap and search from the doc start to (approximately) where we
@@ -1705,7 +1696,7 @@ void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
     Position rangeCompliantPosition = position.parentAnchoredEquivalent();
     spellingSearchRange->setStart(
         rangeCompliantPosition.deprecatedNode(),
-        rangeCompliantPosition.deprecatedEditingOffset(), ec);
+        rangeCompliantPosition.deprecatedEditingOffset(), IGNORE_EXCEPTION);
     startedWithSelection = false;  // won't need to wrap
   }
 
@@ -1713,7 +1704,8 @@ void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
   Node* topNode = highestEditableRoot(position);
   // FIXME: lastOffsetForEditing() is wrong here if
   // editingIgnoresContent(highestEditableRoot()) returns true (e.g. a <table>)
-  spellingSearchRange->setEnd(topNode, lastOffsetForEditing(topNode), ec);
+  spellingSearchRange->setEnd(topNode, lastOffsetForEditing(topNode),
+                              IGNORE_EXCEPTION);
 
   // If spellingSearchRange starts in the middle of a word, advance to the next
   // word so we start checking
@@ -1727,7 +1719,7 @@ void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
     // else we were already at the start of the editable node
   }
 
-  if (spellingSearchRange->collapsed(ec))
+  if (spellingSearchRange->collapsed(IGNORE_EXCEPTION))
     return;  // nothing to search in
 
   // Get the spell checker if it is available
@@ -1754,7 +1746,7 @@ void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
   String foundItem;
   RefPtr<Range> firstMisspellingRange;
   if (unifiedTextCheckerEnabled()) {
-    grammarSearchRange = spellingSearchRange->cloneRange(ec);
+    grammarSearchRange = spellingSearchRange->cloneRange(IGNORE_EXCEPTION);
     foundItem = TextCheckingHelper(client(), spellingSearchRange)
                     .findFirstMisspellingOrBadGrammar(
                         isGrammarCheckingEnabled(), isSpelling, foundOffset,
@@ -1772,13 +1764,14 @@ void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
                                                firstMisspellingRange);
 
 #if USE(GRAMMAR_CHECKING)
-    grammarSearchRange = spellingSearchRange->cloneRange(ec);
+    grammarSearchRange = spellingSearchRange->cloneRange(IGNORE_EXCEPTION);
     if (!misspelledWord.isEmpty()) {
       // Stop looking at start of next misspelled word
       CharacterIterator chars(grammarSearchRange.get());
       chars.advance(misspellingOffset);
       grammarSearchRange->setEnd(chars.range()->startContainer(),
-                                 chars.range()->startOffset(), ec);
+                                 chars.range()->startOffset(),
+                                 IGNORE_EXCEPTION);
     }
 
     if (isGrammarCheckingEnabled())
@@ -1792,13 +1785,13 @@ void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
   // (but don't bother if we started at the beginning of the
   // block rather than at a selection).
   if (startedWithSelection && !misspelledWord && !badGrammarPhrase) {
-    spellingSearchRange->setStart(topNode, 0, ec);
+    spellingSearchRange->setStart(topNode, 0, IGNORE_EXCEPTION);
     // going until the end of the very first chunk we tested is far enough
     spellingSearchRange->setEnd(searchEndNodeAfterWrap,
-                                searchEndOffsetAfterWrap, ec);
+                                searchEndOffsetAfterWrap, IGNORE_EXCEPTION);
 
     if (unifiedTextCheckerEnabled()) {
-      grammarSearchRange = spellingSearchRange->cloneRange(ec);
+      grammarSearchRange = spellingSearchRange->cloneRange(IGNORE_EXCEPTION);
       foundItem = TextCheckingHelper(client(), spellingSearchRange)
                       .findFirstMisspellingOrBadGrammar(
                           isGrammarCheckingEnabled(), isSpelling, foundOffset,
@@ -1816,13 +1809,14 @@ void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
                                                  firstMisspellingRange);
 
 #if USE(GRAMMAR_CHECKING)
-      grammarSearchRange = spellingSearchRange->cloneRange(ec);
+      grammarSearchRange = spellingSearchRange->cloneRange(IGNORE_EXCEPTION);
       if (!misspelledWord.isEmpty()) {
         // Stop looking at start of next misspelled word
         CharacterIterator chars(grammarSearchRange.get());
         chars.advance(misspellingOffset);
         grammarSearchRange->setEnd(chars.range()->startContainer(),
-                                   chars.range()->startOffset(), ec);
+                                   chars.range()->startOffset(),
+                                   IGNORE_EXCEPTION);
       }
 
       if (isGrammarCheckingEnabled())
@@ -3154,8 +3148,7 @@ static bool isFrameInRange(Frame* frame, Range* range) {
   for (HTMLFrameOwnerElement* ownerElement = frame->ownerElement();
        ownerElement; ownerElement = ownerElement->document()->ownerElement()) {
     if (ownerElement->document() == range->ownerDocument()) {
-      ExceptionCode ec = 0;
-      inRange = range->intersectsNode(ownerElement, ec);
+      inRange = range->intersectsNode(ownerElement, IGNORE_EXCEPTION);
       break;
     }
   }

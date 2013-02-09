@@ -160,9 +160,8 @@ void XMLDocumentParser::exitText() {
     return;
 
 #if !USE(QXMLSTREAM)
-  ExceptionCode ec = 0;
   m_leafTextNode->appendData(
-      toString(m_bufferedText.data(), m_bufferedText.size()), ec);
+      toString(m_bufferedText.data(), m_bufferedText.size()), IGNORE_EXCEPTION);
   Vector<xmlChar> empty;
   m_bufferedText.swap(empty);
 #endif

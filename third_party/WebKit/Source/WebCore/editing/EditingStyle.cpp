@@ -1415,9 +1415,8 @@ PassRefPtr<EditingStyle> EditingStyle::styleAtSelectionStart(
       (selection.isRange() ||
        hasTransparentBackgroundColor(style->m_mutableStyle.get()))) {
     RefPtr<Range> range(selection.toNormalizedRange());
-    ExceptionCode ec = 0;
-    if (PassRefPtr<CSSValue> value =
-            backgroundColorInEffect(range->commonAncestorContainer(ec)))
+    if (PassRefPtr<CSSValue> value = backgroundColorInEffect(
+            range->commonAncestorContainer(IGNORE_EXCEPTION)))
       style->setProperty(CSSPropertyBackgroundColor, value->cssText());
   }
 

@@ -1459,11 +1459,10 @@ PlainTextRange AccessibilityRenderObject::ariaSelectedTextRange() const {
   if (!node)
     return PlainTextRange();
 
-  ExceptionCode ec = 0;
   VisibleSelection visibleSelection = selection();
   RefPtr<Range> currentSelectionRange = visibleSelection.toNormalizedRange();
   if (!currentSelectionRange ||
-      !currentSelectionRange->intersectsNode(node, ec))
+      !currentSelectionRange->intersectsNode(node, IGNORE_EXCEPTION))
     return PlainTextRange();
 
   int start = indexForVisiblePosition(visibleSelection.start());
@@ -1945,9 +1944,8 @@ VisiblePosition AccessibilityRenderObject::visiblePositionForIndex(
   if (index <= 0)
     return VisiblePosition(firstPositionInOrBeforeNode(node), DOWNSTREAM);
 
-  ExceptionCode ec = 0;
   RefPtr<Range> range = Range::create(m_renderer->document());
-  range->selectNodeContents(node, ec);
+  range->selectNodeContents(node, IGNORE_EXCEPTION);
   CharacterIterator it(range.get());
   it.advance(index - 1);
   return VisiblePosition(
@@ -1976,10 +1974,9 @@ int AccessibilityRenderObject::indexForVisiblePosition(
       highestEditableRoot(indexPosition, HasEditableAXRole) != node)
     return 0;
 
-  ExceptionCode ec = 0;
   RefPtr<Range> range = Range::create(m_renderer->document());
-  range->setStart(node, 0, ec);
-  range->setEnd(indexPosition, ec);
+  range->setStart(node, 0, IGNORE_EXCEPTION);
+  range->setEnd(indexPosition, IGNORE_EXCEPTION);
 
 #if PLATFORM(GTK)
   // We need to consider replaced elements for GTK, as they will be

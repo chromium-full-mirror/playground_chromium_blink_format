@@ -480,9 +480,9 @@ bool DragController::dispatchTextInputEventFor(Frame* innerFrame,
                     : dragData->asPlainText(innerFrame);
   Node* target = innerFrame->editor()->findEventTargetFrom(
       m_page->dragCaretController()->caretPosition());
-  ExceptionCode ec = 0;
   return target->dispatchEvent(
-      TextEvent::createForDrop(innerFrame->document()->domWindow(), text), ec);
+      TextEvent::createForDrop(innerFrame->document()->domWindow(), text),
+      IGNORE_EXCEPTION);
 }
 
 bool DragController::concludeEditDrag(DragData* dragData) {
