@@ -81,7 +81,7 @@ class WrapperWindow : public QQuickView {
 PlatformWebView::PlatformWebView(WKContextRef contextRef,
                                  WKPageGroupRef pageGroupRef,
                                  WKDictionaryRef options)
-    : m_windowIsKey(true), m_modalEventLoop(0) {
+    : m_windowIsKey(true), m_options(options), m_modalEventLoop(0) {
   WKRetainPtr<WKStringRef> useFixedLayoutKey(
       AdoptWK, WKStringCreateWithUTF8CString("UseFixedLayout"));
   m_usingFixedLayout =

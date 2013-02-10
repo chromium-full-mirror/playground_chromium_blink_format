@@ -38,7 +38,8 @@ PlatformWebView::PlatformWebView(WKContextRef context,
                                  WKDictionaryRef /*options*/)
     : m_view(WKViewCreate(context, pageGroup)),
       m_window(gtk_window_new(GTK_WINDOW_POPUP)),
-      m_windowIsKey(true) {
+      m_windowIsKey(true),
+      m_options(options) {
   gtk_container_add(GTK_CONTAINER(m_window), GTK_WIDGET(m_view));
 
   GtkAllocation size = {0, 0, 800, 600};

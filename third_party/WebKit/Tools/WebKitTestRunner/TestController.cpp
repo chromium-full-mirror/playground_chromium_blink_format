@@ -196,9 +196,13 @@ WKPageRef TestController::createOtherPage(WKPageRef oldPage,
                                           WKDictionaryRef,
                                           WKEventModifiers,
                                           WKEventMouseButton,
-                                          const void*) {
-  PlatformWebView* view = new PlatformWebView(WKPageGetContext(oldPage),
-                                              WKPageGetPageGroup(oldPage));
+                                          const void* clientInfo) {
+  PlatformWebView* parentView =
+      static_cast<PlatformWebView*>(const_cast<void*>(clientInfo));
+
+  PlatformWebView* view =
+      new PlatformWebView(WKPageGetContext(oldPage),
+                          WKPageGetPageGroup(oldPage), parentView->options());
   WKPageRef newPage = view->page();
 
   view->resizeTo(800, 600);
