@@ -584,8 +584,6 @@ class UnlinkedCodeBlock : public JSCell {
   RefCountedArray<UnlinkedInstruction> m_unlinkedInstructions;
 
   int m_numParameters;
-  JSGlobalData* m_globalData;
-
   int m_thisRegister;
   int m_argumentsRegister;
   int m_activationRegister;
@@ -596,11 +594,21 @@ class UnlinkedCodeBlock : public JSCell {
   bool m_isStrictMode : 1;
   bool m_isConstructor : 1;
   bool m_hasCapturedVariables : 1;
+  CodeType m_codeType : 2;
+  CodeFeatures m_features : 16;
+
   unsigned m_firstLine;
   unsigned m_lineCount;
 
-  CodeFeatures m_features;
-  CodeType m_codeType;
+  unsigned m_resolveOperationCount;
+  unsigned m_putToBaseOperationCount;
+  unsigned m_arrayProfileCount;
+  unsigned m_arrayAllocationProfileCount;
+  unsigned m_objectAllocationProfileCount;
+  unsigned m_valueProfileCount;
+  unsigned m_llintCallLinkInfoCount;
+
+  JSGlobalData* m_globalData;
 
   Vector<unsigned> m_jumpTargets;
 
@@ -622,14 +630,6 @@ class UnlinkedCodeBlock : public JSCell {
   Vector<Comment> m_bytecodeComments;
   size_t m_bytecodeCommentIterator;
 #endif
-
-  unsigned m_resolveOperationCount;
-  unsigned m_putToBaseOperationCount;
-  unsigned m_arrayProfileCount;
-  unsigned m_arrayAllocationProfileCount;
-  unsigned m_objectAllocationProfileCount;
-  unsigned m_valueProfileCount;
-  unsigned m_llintCallLinkInfoCount;
 
  public:
   struct RareData {
