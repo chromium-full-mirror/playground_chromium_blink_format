@@ -536,7 +536,6 @@
 #define ENABLE_DASHBOARD_SUPPORT 1
 #endif
 #define WTF_USE_CF 1
-#define WTF_USE_PTHREADS 1
 #define HAVE_READLINE 1
 #define HAVE_RUNLOOP_TIMER 1
 #define ENABLE_FULLSCREEN_API 1
@@ -555,7 +554,6 @@
 
 #if PLATFORM(CHROMIUM) && OS(DARWIN)
 #define WTF_USE_CF 1
-#define WTF_USE_PTHREADS 1
 #define WTF_USE_WK_SCROLLBAR_PAINTER 1
 #endif
 
@@ -598,7 +596,6 @@
 #define WTF_USE_CF 1
 #define WTF_USE_CFNETWORK 1
 #define WTF_USE_NETWORK_CFDATA_ARRAY_CALLBACK 1
-#define WTF_USE_PTHREADS 1
 #define WTF_USE_WEB_THREAD 1
 
 #if PLATFORM(IOS_SIMULATOR)
@@ -649,10 +646,6 @@
 #endif
 #endif
 
-#if OS(UNIX) && (PLATFORM(GTK) || PLATFORM(QT))
-#define WTF_USE_PTHREADS 1
-#endif
-
 #if !defined(HAVE_ACCESSIBILITY)
 #if PLATFORM(IOS) || PLATFORM(MAC) || PLATFORM(WIN) || PLATFORM(GTK) || \
     (PLATFORM(CHROMIUM) && !OS(ANDROID)) || PLATFORM(EFL)
@@ -668,6 +661,7 @@
 #define HAVE_SYS_PARAM_H 1
 #define HAVE_SYS_TIME_H 1
 #define WTF_USE_OS_RANDOMNESS 1
+#define WTF_USE_PTHREADS 1
 #endif /* OS(UNIX) */
 
 #if OS(UNIX) && !OS(ANDROID) && !OS(QNX)
@@ -732,7 +726,6 @@
 #if OS(QNX)
 #define HAVE_MADV_FREE_REUSE 1
 #define HAVE_MADV_FREE 1
-#define WTF_USE_PTHREADS 1
 #endif
 
 /* ENABLE macro defaults */
