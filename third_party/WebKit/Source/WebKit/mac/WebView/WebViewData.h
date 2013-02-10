@@ -190,7 +190,7 @@ class LayerFlushController : public WebCore::LayerFlushSchedulerClient {
   WebFullScreenController* newFullscreenController;
 #endif
 
-#if ENABLE(GLIB_SUPPORT)
+#if USE(GLIB)
   CFRunLoopObserverRef glibRunLoopObserver;
 #endif
   id<WebGeolocationProvider> _geolocationProvider;
