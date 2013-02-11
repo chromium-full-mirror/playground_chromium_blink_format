@@ -130,6 +130,7 @@ class KURL {
   bool canSetHostOrPort() const { return isHierarchical(); }
 
   bool canSetPathname() const { return isHierarchical(); }
+  bool isHierarchical() const;
 
 #if USE(GOOGLEURL)
   const String& string() const { return m_url.string(); }
@@ -241,7 +242,6 @@ class KURL {
 
  private:
   void invalidate();
-  bool isHierarchical() const;
   static bool protocolIs(const String&, const char*);
 #if USE(GOOGLEURL)
   friend class KURLGooglePrivate;
