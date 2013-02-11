@@ -81,221 +81,207 @@ mailing address.
 
 using WebCore::GIFImageDecoder;
 
-// Define the Mozilla macro setup so that we can leave the macros alone.
-#define PR_BEGIN_MACRO do {
-#define PR_END_MACRO \
-  }                  \
-  while (0)
+// GETN(n, s) requests at least 'n' bytes available from 'q', at start of state
+// 's'.
+//
+// Note, the hold will never need to be bigger than 256 bytes to gather up in
+// the hold,
+// as each GIF block (except colormaps) can never be bigger than 256 bytes.
+// Colormaps are directly copied in the resp. global_colormap or dynamically
+// allocated local_colormap.
+// So a fixed buffer in GIFImageReader is good enough.
+// This buffer is only needed to copy left-over data from one GifWrite call to
+// the next
+#define GETN(n, s)          \
+  do {                      \
+    m_bytesToConsume = (n); \
+    m_state = (s);          \
+  } while (0)
 
-/*
- * GETN(n, s) requests at least 'n' bytes available from 'q', at start of state
- * 's'
- *
- * Note, the hold will never need to be bigger than 256 bytes to gather up in
- * the hold,
- * as each GIF block (except colormaps) can never be bigger than 256 bytes.
- * Colormaps are directly copied in the resp. global_colormap or dynamically
- * allocated local_colormap.
- * So a fixed buffer in GIFImageReader is good enough.
- * This buffer is only needed to copy left-over data from one GifWrite call to
- * the next
- */
-#define GETN(n, s)        \
-  PR_BEGIN_MACRO          \
-  bytes_to_consume = (n); \
-  state = (s);            \
-  PR_END_MACRO
-
-/* Get a 16-bit value stored in little-endian format */
+// Get a 16-bit value stored in little-endian format.
 #define GETINT16(p) ((p)[1] << 8 | (p)[0])
 
-//******************************************************************************
 // Send the data to the display front-end.
-bool GIFImageReader::output_row() {
-  GIFFrameReader* gs = frame_reader;
+bool GIFImageReader::outputRow() {
+  int drowStart = m_frameContext->irow;
+  int drowEnd = m_frameContext->irow;
 
-  int drow_start, drow_end;
+  // Haeberli-inspired hack for interlaced GIFs: Replicate lines while
+  // displaying to diminish the "venetian-blind" effect as the image is
+  // loaded. Adjust pixel vertical positions to avoid the appearance of the
+  // image crawling up the screen as successive passes are drawn.
+  if (m_frameContext->progressiveDisplay && m_frameContext->interlaced &&
+      m_frameContext->ipass < 4) {
+    unsigned rowDup = 0;
+    unsigned rowShift = 0;
 
-  drow_start = drow_end = gs->irow;
-
-  /*
-   * Haeberli-inspired hack for interlaced GIFs: Replicate lines while
-   * displaying to diminish the "venetian-blind" effect as the image is
-   * loaded. Adjust pixel vertical positions to avoid the appearance of the
-   * image crawling up the screen as successive passes are drawn.
-   */
-  if (gs->progressive_display && gs->interlaced && gs->ipass < 4) {
-    unsigned row_dup = 0, row_shift = 0;
-
-    switch (gs->ipass) {
+    switch (m_frameContext->ipass) {
       case 1:
-        row_dup = 7;
-        row_shift = 3;
+        rowDup = 7;
+        rowShift = 3;
         break;
       case 2:
-        row_dup = 3;
-        row_shift = 1;
+        rowDup = 3;
+        rowShift = 1;
         break;
       case 3:
-        row_dup = 1;
-        row_shift = 0;
+        rowDup = 1;
+        rowShift = 0;
         break;
       default:
         break;
     }
 
-    drow_start -= row_shift;
-    drow_end = drow_start + row_dup;
+    drowStart -= rowShift;
+    drowEnd = drowStart + rowDup;
 
-    /* Extend if bottom edge isn't covered because of the shift upward. */
-    if (((gs->height - 1) - drow_end) <= row_shift)
-      drow_end = gs->height - 1;
+    // Extend if bottom edge isn't covered because of the shift upward.
+    if (((m_frameContext->height - 1) - drowEnd) <= rowShift)
+      drowEnd = m_frameContext->height - 1;
 
-    /* Clamp first and last rows to upper and lower edge of image. */
-    if (drow_start < 0)
-      drow_start = 0;
-    if ((unsigned)drow_end >= gs->height)
-      drow_end = gs->height - 1;
+    // Clamp first and last rows to upper and lower edge of image.
+    if (drowStart < 0)
+      drowStart = 0;
+
+    if ((unsigned)drowEnd >= m_frameContext->height)
+      drowEnd = m_frameContext->height - 1;
   }
 
-  /* Protect against too much image data */
-  if ((unsigned)drow_start >= gs->height)
+  // Protect against too much image data.
+  if ((unsigned)drowStart >= m_frameContext->height)
     return true;
 
   // CALLBACK: Let the client know we have decoded a row.
-  if (clientptr && frame_reader &&
-      !clientptr->haveDecodedRow(
-          images_count - 1, frame_reader->rowbuf, frame_reader->rowend,
-          drow_start, drow_end - drow_start + 1,
-          gs->progressive_display && gs->interlaced && gs->ipass > 1))
+  if (m_client && m_frameContext &&
+      !m_client->haveDecodedRow(
+          m_imagesCount - 1, m_frameContext->rowbuf, m_frameContext->rowend,
+          drowStart, drowEnd - drowStart + 1,
+          m_frameContext->progressiveDisplay && m_frameContext->interlaced &&
+              m_frameContext->ipass > 1))
     return false;
 
-  gs->rowp = gs->rowbuf;
+  m_frameContext->rowp = m_frameContext->rowbuf;
 
-  if (!gs->interlaced)
-    gs->irow++;
+  if (!m_frameContext->interlaced)
+    m_frameContext->irow++;
   else {
     do {
-      switch (gs->ipass) {
+      switch (m_frameContext->ipass) {
         case 1:
-          gs->irow += 8;
-          if (gs->irow >= gs->height) {
-            gs->ipass++;
-            gs->irow = 4;
+          m_frameContext->irow += 8;
+          if (m_frameContext->irow >= m_frameContext->height) {
+            m_frameContext->ipass++;
+            m_frameContext->irow = 4;
           }
           break;
 
         case 2:
-          gs->irow += 8;
-          if (gs->irow >= gs->height) {
-            gs->ipass++;
-            gs->irow = 2;
+          m_frameContext->irow += 8;
+          if (m_frameContext->irow >= m_frameContext->height) {
+            m_frameContext->ipass++;
+            m_frameContext->irow = 2;
           }
           break;
 
         case 3:
-          gs->irow += 4;
-          if (gs->irow >= gs->height) {
-            gs->ipass++;
-            gs->irow = 1;
+          m_frameContext->irow += 4;
+          if (m_frameContext->irow >= m_frameContext->height) {
+            m_frameContext->ipass++;
+            m_frameContext->irow = 1;
           }
           break;
 
         case 4:
-          gs->irow += 2;
-          if (gs->irow >= gs->height) {
-            gs->ipass++;
-            gs->irow = 0;
+          m_frameContext->irow += 2;
+          if (m_frameContext->irow >= m_frameContext->height) {
+            m_frameContext->ipass++;
+            m_frameContext->irow = 0;
           }
           break;
 
         default:
           break;
       }
-    } while (gs->irow > (gs->height - 1));
+    } while (m_frameContext->irow > (m_frameContext->height - 1));
   }
-
   return true;
 }
 
-//******************************************************************************
-/* Perform Lempel-Ziv-Welch decoding */
-bool GIFImageReader::do_lzw(const unsigned char* q) {
-  GIFFrameReader* gs = frame_reader;
-  if (!gs)
+// Perform Lempel-Ziv-Welch decoding.
+bool GIFImageReader::doLZW(const unsigned char* q) {
+  if (!m_frameContext)
     return true;
 
   int code;
   int incode;
   const unsigned char* ch;
 
-  /* Copy all the decoder state variables into locals so the compiler
-   * won't worry about them being aliased.  The locals will be homed
-   * back into the GIF decoder structure when we exit.
-   */
-  int avail = gs->avail;
-  int bits = gs->bits;
-  int cnt = count;
-  int codesize = gs->codesize;
-  int codemask = gs->codemask;
-  int oldcode = gs->oldcode;
-  int clear_code = gs->clear_code;
-  unsigned char firstchar = gs->firstchar;
-  int datum = gs->datum;
+  // Copy all the decoder state variables into locals so the compiler
+  // won't worry about them being aliased. The locals will be homed
+  // back into the GIF decoder structure when we exit.
+  int avail = m_frameContext->avail;
+  int bits = m_frameContext->bits;
+  int cnt = m_count;
+  int codesize = m_frameContext->codesize;
+  int codemask = m_frameContext->codemask;
+  int oldcode = m_frameContext->oldcode;
+  int clearCode = m_frameContext->clearCode;
+  unsigned char firstchar = m_frameContext->firstchar;
+  int datum = m_frameContext->datum;
 
-  if (!gs->prefix) {
-    gs->prefix = new unsigned short[MAX_BITS];
-    memset(gs->prefix, 0, MAX_BITS * sizeof(short));
+  if (!m_frameContext->prefix) {
+    m_frameContext->prefix = new unsigned short[MAX_BITS];
+    memset(m_frameContext->prefix, 0, MAX_BITS * sizeof(short));
   }
 
-  unsigned short* prefix = gs->prefix;
-  unsigned char* stackp = gs->stackp;
-  unsigned char* suffix = gs->suffix;
-  unsigned char* stack = gs->stack;
-  unsigned char* rowp = gs->rowp;
-  unsigned char* rowend = gs->rowend;
-  unsigned rows_remaining = gs->rows_remaining;
+  unsigned short* prefix = m_frameContext->prefix;
+  unsigned char* stackp = m_frameContext->stackp;
+  unsigned char* suffix = m_frameContext->suffix;
+  unsigned char* stack = m_frameContext->stack;
+  unsigned char* rowp = m_frameContext->rowp;
+  unsigned char* rowend = m_frameContext->rowend;
+  unsigned rowsRemaining = m_frameContext->rowsRemaining;
 
   if (rowp == rowend)
     return true;
 
-#define OUTPUT_ROW           \
-  PR_BEGIN_MACRO             \
-  if (!output_row())         \
-    return false;            \
-  rows_remaining--;          \
-  rowp = frame_reader->rowp; \
-  if (!rows_remaining)       \
-    goto END;                \
-  PR_END_MACRO
+#define OUTPUT_ROW               \
+  do {                           \
+    if (!outputRow())            \
+      return false;              \
+    rowsRemaining--;             \
+    rowp = m_frameContext->rowp; \
+    if (!rowsRemaining)          \
+      goto END;                  \
+  } while (0)
 
   for (ch = q; cnt-- > 0; ch++) {
-    /* Feed the next byte into the decoder's 32-bit input buffer. */
+    // Feed the next byte into the decoder's 32-bit input buffer.
     datum += ((int)*ch) << bits;
     bits += 8;
 
-    /* Check for underflow of decoder's 32-bit input buffer. */
+    // Check for underflow of decoder's 32-bit input buffer.
     while (bits >= codesize) {
-      /* Get the leading variable-length symbol from the data stream */
+      // Get the leading variable-length symbol from the data stream.
       code = datum & codemask;
       datum >>= codesize;
       bits -= codesize;
 
-      /* Reset the dictionary to its original state, if requested */
-      if (code == clear_code) {
-        codesize = gs->datasize + 1;
+      // Reset the dictionary to its original state, if requested.
+      if (code == clearCode) {
+        codesize = m_frameContext->datasize + 1;
         codemask = (1 << codesize) - 1;
-        avail = clear_code + 2;
+        avail = clearCode + 2;
         oldcode = -1;
         continue;
       }
 
-      /* Check for explicit end-of-stream code */
-      if (code == (clear_code + 1)) {
-        /* end-of-stream should only appear after all image data */
-        if (!rows_remaining)
+      // Check for explicit end-of-stream code.
+      if (code == (clearCode + 1)) {
+        // end-of-stream should only appear after all image data.
+        if (!rowsRemaining)
           return true;
-        return clientptr ? clientptr->setFailed() : false;
+        return m_client ? m_client->setFailed() : false;
       }
 
       if (oldcode == -1) {
@@ -313,12 +299,12 @@ bool GIFImageReader::do_lzw(const unsigned char* q) {
         code = oldcode;
 
         if (stackp == stack + MAX_BITS)
-          return clientptr ? clientptr->setFailed() : false;
+          return m_client ? m_client->setFailed() : false;
       }
 
-      while (code >= clear_code) {
+      while (code >= clearCode) {
         if (code >= MAX_BITS || code == prefix[code])
-          return clientptr ? clientptr->setFailed() : false;
+          return m_client ? m_client->setFailed() : false;
 
         // Even though suffix[] only holds characters through suffix[avail - 1],
         // allowing code >= avail here lets us be more tolerant of malformed
@@ -328,61 +314,53 @@ bool GIFImageReader::do_lzw(const unsigned char* q) {
         code = prefix[code];
 
         if (stackp == stack + MAX_BITS)
-          return clientptr ? clientptr->setFailed() : false;
+          return m_client ? m_client->setFailed() : false;
       }
 
       *stackp++ = firstchar = suffix[code];
 
-      /* Define a new codeword in the dictionary. */
+      // Define a new codeword in the dictionary.
       if (avail < 4096) {
         prefix[avail] = oldcode;
         suffix[avail] = firstchar;
         avail++;
 
-        /* If we've used up all the codewords of a given length
-         * increase the length of codewords by one bit, but don't
-         * exceed the specified maximum codeword size of 12 bits.
-         */
-        if (((avail & codemask) == 0) && (avail < 4096)) {
+        // If we've used up all the codewords of a given length
+        // increase the length of codewords by one bit, but don't
+        // exceed the specified maximum codeword size of 12 bits.
+        if ((!(avail & codemask)) && (avail < 4096)) {
           codesize++;
           codemask += avail;
         }
       }
       oldcode = incode;
 
-      /* Copy the decoded data out to the scanline buffer. */
+      // Copy the decoded data out to the scanline buffer.
       do {
         *rowp++ = *--stackp;
-        if (rowp == rowend) {
+        if (rowp == rowend)
           OUTPUT_ROW;
-        }
       } while (stackp > stack);
     }
   }
 
 END:
-
-  /* Home the local copies of the GIF decoder state variables */
-  gs->avail = avail;
-  gs->bits = bits;
-  gs->codesize = codesize;
-  gs->codemask = codemask;
-  count = cnt;
-  gs->oldcode = oldcode;
-  gs->firstchar = firstchar;
-  gs->datum = datum;
-  gs->stackp = stackp;
-  gs->rowp = rowp;
-  gs->rows_remaining = rows_remaining;
-
+  // Home the local copies of the GIF decoder state variables.
+  m_frameContext->avail = avail;
+  m_frameContext->bits = bits;
+  m_frameContext->codesize = codesize;
+  m_frameContext->codemask = codemask;
+  m_count = cnt;
+  m_frameContext->oldcode = oldcode;
+  m_frameContext->firstchar = firstchar;
+  m_frameContext->datum = datum;
+  m_frameContext->stackp = stackp;
+  m_frameContext->rowp = rowp;
+  m_frameContext->rowsRemaining = rowsRemaining;
   return true;
 }
 
-/******************************************************************************/
-/*
- * process data arriving from the stream for the gif decoder
- */
-
+// Process data arriving from the stream for the gif decoder.
 bool GIFImageReader::read(const unsigned char* buf,
                           unsigned len,
                           GIFImageDecoder::GIFQuery query,
@@ -394,195 +372,198 @@ bool GIFImageReader::read(const unsigned char* buf,
 
   const unsigned char* q = buf;
 
-  // Add what we have so far to the block
+  // Add what we have so far to the block.
   // If previous call to me left something in the hold first complete current
   // block
-  // Or if we are filling the colormaps, first complete the colormap
+  // or if we are filling the colormaps, first complete the colormap.
   unsigned char* p = 0;
-  if (state == gif_global_colormap)
-    p = global_colormap;
-  else if (state == gif_image_colormap)
-    p = frame_reader ? frame_reader->local_colormap : 0;
-  else if (bytes_in_hold)
-    p = hold;
+  if (m_state == GIFGlobalColormap)
+    p = m_globalColormap;
+  else if (m_state == GIFImageColormap)
+    p = m_frameContext ? m_frameContext->localColormap : 0;
+  else if (m_bytesInHold)
+    p = m_hold;
   else
     p = 0;
 
-  if (p || (state == gif_global_colormap) || (state == gif_image_colormap)) {
+  if (p || (m_state == GIFGlobalColormap) || (m_state == GIFImageColormap)) {
     // Add what we have sofar to the block
-    unsigned l = len < bytes_to_consume ? len : bytes_to_consume;
+    unsigned length = len < m_bytesToConsume ? len : m_bytesToConsume;
     if (p)
-      memcpy(p + bytes_in_hold, buf, l);
+      memcpy(p + m_bytesInHold, buf, length);
 
-    if (l < bytes_to_consume) {
+    if (length < m_bytesToConsume) {
       // Not enough in 'buf' to complete current block, get more
-      bytes_in_hold += l;
-      bytes_to_consume -= l;
-      if (clientptr)
-        clientptr->decodingHalted(0);
+      m_bytesInHold += length;
+      m_bytesToConsume -= length;
+      if (m_client)
+        m_client->decodingHalted(0);
       return false;
     }
+
     // Reset hold buffer count
-    bytes_in_hold = 0;
+    m_bytesInHold = 0;
+
     // Point 'q' to complete block in hold (or in colormap)
     q = p;
   }
 
   // Invariant:
   //    'q' is start of current to be processed block (hold, colormap or buf)
-  //    'bytes_to_consume' is number of bytes to consume from 'buf'
+  //    'm_bytesToConsume' is number of bytes to consume from 'buf'
   //    'buf' points to the bytes to be consumed from the input buffer
   //    'len' is number of bytes left in input buffer from position 'buf'.
-  //    At entrance of the for loop will 'buf' will be moved 'bytes_to_consume'
+  //    At entrance of the for loop will 'buf' will be moved 'm_bytesToConsume'
   //    to point to next buffer, 'len' is adjusted accordingly.
   //    So that next round in for loop, q gets pointed to the next buffer.
+  for (; len >= m_bytesToConsume; q = buf) {
+    // Eat the current block from the buffer, q keeps pointed at current block.
+    buf += m_bytesToConsume;
+    len -= m_bytesToConsume;
 
-  for (; len >= bytes_to_consume; q = buf) {
-    // Eat the current block from the buffer, q keeps pointed at current block
-    buf += bytes_to_consume;
-    len -= bytes_to_consume;
-
-    switch (state) {
-      case gif_lzw:
-        if (!do_lzw(q))
-          return false;  // If do_lzw() encountered an error, it has already
-                         // called
-                         // clientptr->setFailed().
-        GETN(1, gif_sub_block);
+    switch (m_state) {
+      case GIFLZW:
+        if (!doLZW(q))
+          return false;  // If doLZW() encountered an error, it has already
+                         // called m_client->setFailed().
+        GETN(1, GIFSubBlock);
         break;
 
-      case gif_lzw_start: {
-        /* Initialize LZW parser/decoder */
+      case GIFLZWStart: {
+        // Initialize LZW parser/decoder.
         int datasize = *q;
+
         // Since we use a codesize of 1 more than the datasize, we need to
         // ensure
         // that our datasize is strictly less than the MAX_LZW_BITS value (12).
         // This sets the largest possible codemask correctly at 4095.
         if (datasize >= MAX_LZW_BITS)
-          return clientptr ? clientptr->setFailed() : false;
-        int clear_code = 1 << datasize;
-        if (clear_code >= MAX_BITS)
-          return clientptr ? clientptr->setFailed() : false;
+          return m_client ? m_client->setFailed() : false;
+        int clearCode = 1 << datasize;
+        if (clearCode >= MAX_BITS)
+          return m_client ? m_client->setFailed() : false;
 
-        if (frame_reader) {
-          frame_reader->datasize = datasize;
-          frame_reader->clear_code = clear_code;
-          frame_reader->avail = frame_reader->clear_code + 2;
-          frame_reader->oldcode = -1;
-          frame_reader->codesize = frame_reader->datasize + 1;
-          frame_reader->codemask = (1 << frame_reader->codesize) - 1;
+        if (m_frameContext) {
+          m_frameContext->datasize = datasize;
+          m_frameContext->clearCode = clearCode;
+          m_frameContext->avail = m_frameContext->clearCode + 2;
+          m_frameContext->oldcode = -1;
+          m_frameContext->codesize = m_frameContext->datasize + 1;
+          m_frameContext->codemask = (1 << m_frameContext->codesize) - 1;
+          m_frameContext->datum = m_frameContext->bits = 0;
 
-          frame_reader->datum = frame_reader->bits = 0;
+          // Init the tables.
+          if (!m_frameContext->suffix)
+            m_frameContext->suffix = new unsigned char[MAX_BITS];
 
-          /* init the tables */
-          if (!frame_reader->suffix)
-            frame_reader->suffix = new unsigned char[MAX_BITS];
           // Clearing the whole suffix table lets us be more tolerant of bad
           // data.
-          memset(frame_reader->suffix, 0, MAX_BITS);
-          for (int i = 0; i < frame_reader->clear_code; i++)
-            frame_reader->suffix[i] = i;
+          memset(m_frameContext->suffix, 0, MAX_BITS);
+          for (int i = 0; i < m_frameContext->clearCode; i++)
+            m_frameContext->suffix[i] = i;
 
-          if (!frame_reader->stack)
-            frame_reader->stack = new unsigned char[MAX_BITS];
-          frame_reader->stackp = frame_reader->stack;
+          if (!m_frameContext->stack)
+            m_frameContext->stack = new unsigned char[MAX_BITS];
+          m_frameContext->stackp = m_frameContext->stack;
         }
 
-        GETN(1, gif_sub_block);
-      } break;
+        GETN(1, GIFSubBlock);
+        break;
+      }
 
-      /* All GIF files begin with "GIF87a" or "GIF89a" */
-      case gif_type: {
+      case GIFType: {
+        // All GIF files begin with "GIF87a" or "GIF89a".
         if (!strncmp((char*)q, "GIF89a", 6))
-          version = 89;
+          m_version = 89;
         else if (!strncmp((char*)q, "GIF87a", 6))
-          version = 87;
+          m_version = 87;
         else
-          return clientptr ? clientptr->setFailed() : false;
-        GETN(7, gif_global_header);
-      } break;
+          return m_client ? m_client->setFailed() : false;
+        GETN(7, GIFGlobalHeader);
+        break;
+      }
 
-      case gif_global_header: {
-        /* This is the height and width of the "screen" or
-         * frame into which images are rendered.  The
-         * individual images can be smaller than the
-         * screen size and located with an origin anywhere
-         * within the screen.
-         */
-
-        screen_width = GETINT16(q);
-        screen_height = GETINT16(q + 2);
+      case GIFGlobalHeader: {
+        // This is the height and width of the "screen" or frame into which
+        // images are rendered. The
+        // individual images can be smaller than the screen size and located
+        // with an origin anywhere
+        // within the screen.
+        m_screenWidth = GETINT16(q);
+        m_screenHeight = GETINT16(q + 2);
 
         // CALLBACK: Inform the decoderplugin of our size.
-        if (clientptr && !clientptr->setSize(screen_width, screen_height))
+        if (m_client && !m_client->setSize(m_screenWidth, m_screenHeight))
           return false;
 
-        screen_bgcolor = q[5];
-        global_colormap_size = 2 << (q[4] & 0x07);
+        m_screenBgcolor = q[5];
+        m_globalColormapSize = 2 << (q[4] & 0x07);
 
-        if ((q[4] & 0x80) && global_colormap_size > 0) { /* global map */
+        if ((q[4] & 0x80) && m_globalColormapSize > 0) { /* global map */
           // Get the global colormap
-          const unsigned size = 3 * global_colormap_size;
+          const unsigned size = 3 * m_globalColormapSize;
 
           // Malloc the color map, but only if we're not just counting frames.
           if (query != GIFImageDecoder::GIFFrameCountQuery)
-            global_colormap = new unsigned char[size];
+            m_globalColormap = new unsigned char[size];
 
           if (len < size) {
             // Use 'hold' pattern to get the global colormap
-            GETN(size, gif_global_colormap);
+            GETN(size, GIFGlobalColormap);
             break;
           }
 
-          // Copy everything and go directly to gif_image_start.
-          if (global_colormap)
-            memcpy(global_colormap, buf, size);
+          // Copy everything and go directly to GIFImage_start.
+          if (m_globalColormap)
+            memcpy(m_globalColormap, buf, size);
           buf += size;
           len -= size;
         }
 
-        GETN(1, gif_image_start);
+        GETN(1, GIFImageStart);
 
         // q[6] = Pixel Aspect Ratio
         //   Not used
         //   float aspect = (float)((q[6] + 15) / 64.0);
-      } break;
-
-      case gif_global_colormap:
-        // Everything is already copied into global_colormap
-        GETN(1, gif_image_start);
         break;
+      }
 
-      case gif_image_start: {
-        if (*q == ';') { /* terminator */
-          GETN(0, gif_done);
+      case GIFGlobalColormap: {
+        // Everything is already copied into m_globalColormap
+        GETN(1, GIFImageStart);
+        break;
+      }
+
+      case GIFImageStart: {
+        if (*q == ';') {  // terminator.
+          GETN(0, GIFDone);
           break;
         }
 
-        if (*q == '!') { /* extension */
-          GETN(2, gif_extension);
+        if (*q == '!') {  // extension.
+          GETN(2, GIFExtension);
           break;
         }
 
-        /* If we get anything other than ',' (image separator), '!'
-         * (extension), or ';' (trailer), there is extraneous data
-         * between blocks. The GIF87a spec tells us to keep reading
-         * until we find an image separator, but GIF89a says such
-         * a file is corrupt. We follow GIF89a and bail out. */
+        // If we get anything other than ',' (image separator), '!'
+        // (extension), or ';' (trailer), there is extraneous data
+        // between blocks. The GIF87a spec tells us to keep reading
+        // until we find an image separator, but GIF89a says such
+        // a file is corrupt. We follow GIF89a and bail out.
         if (*q != ',')
-          return clientptr ? clientptr->setFailed() : false;
+          return m_client ? m_client->setFailed() : false;
 
-        GETN(9, gif_image_header);
-      } break;
+        GETN(9, GIFImageHeader);
+        break;
+      }
 
-      case gif_extension: {
-        count = q[1];
-        gstate es = gif_skip_block;
+      case GIFExtension: {
+        m_count = q[1];
+        GIFState es = GIFSkipBlock;
 
         // The GIF spec mandates lengths for three of the extensions below.
         // However, it's possible for GIFs in the wild to deviate. For example,
-        // some GIFs that embed ICC color profiles using
-        // gif_application_extension
+        // some GIFs that embed ICC color profiles using GIFApplicationExtension
         // violate the spec and treat this extension block like a sort of
         // "extension + data" block, giving a size greater than 11 and filling
         // the
@@ -600,135 +581,143 @@ bool GIFImageReader::read(const unsigned char* buf,
         // and we'll soon fail to decode anyway.)
         switch (*q) {
           case 0xf9:
-            es = gif_control_extension;
-            count = std::max(count, 4);
+            es = GIFControlExtension;
+            m_count = std::max(m_count, 4);
             break;
 
           case 0x01:
             // ignoring plain text extension
-            count = std::max(count, 12);
+            m_count = std::max(m_count, 12);
             break;
 
           case 0xff:
-            es = gif_application_extension;
-            count = std::max(count, 11);
+            es = GIFApplicationExtension;
+            m_count = std::max(m_count, 11);
             break;
 
           case 0xfe:
-            es = gif_consume_comment;
+            es = GIFConsumeComment;
             break;
         }
 
-        if (count)
-          GETN(count, es);
+        if (m_count)
+          GETN(m_count, es);
         else
-          GETN(1, gif_image_start);
-      } break;
+          GETN(1, GIFImageStart);
+        break;
+      }
 
-      case gif_consume_block:
+      case GIFConsumeBlock: {
         if (!*q)
-          GETN(1, gif_image_start);
+          GETN(1, GIFImageStart);
         else
-          GETN(*q, gif_skip_block);
+          GETN(*q, GIFSkipBlock);
         break;
+      }
 
-      case gif_skip_block:
-        GETN(1, gif_consume_block);
+      case GIFSkipBlock: {
+        GETN(1, GIFConsumeBlock);
         break;
+      }
 
-      case gif_control_extension: {
+      case GIFControlExtension: {
         if (query != GIFImageDecoder::GIFFrameCountQuery) {
-          if (!frame_reader)
-            frame_reader = new GIFFrameReader();
+          if (!m_frameContext)
+            m_frameContext = new GIFFrameContext();
         }
 
-        if (frame_reader) {
+        if (m_frameContext) {
           if (*q & 0x1) {
-            frame_reader->tpixel = q[3];
-            frame_reader->is_transparent = true;
+            m_frameContext->tpixel = q[3];
+            m_frameContext->isTransparent = true;
           } else {
-            frame_reader->is_transparent = false;
+            m_frameContext->isTransparent = false;
             // ignoring gfx control extension
           }
           // NOTE: This relies on the values in the FrameDisposalMethod enum
           // matching those in the GIF spec!
-          int disposal_method = ((*q) >> 2) & 0x7;
-          frame_reader->disposal_method =
-              (WebCore::ImageFrame::FrameDisposalMethod)disposal_method;
+          int disposalMethod = ((*q) >> 2) & 0x7;
+          m_frameContext->disposalMethod =
+              (WebCore::ImageFrame::FrameDisposalMethod)disposalMethod;
+
           // Some specs say 3rd bit (value 4), other specs say value 3
           // Let's choose 3 (the more popular)
-          if (disposal_method == 4)
-            frame_reader->disposal_method =
+          if (disposalMethod == 4)
+            m_frameContext->disposalMethod =
                 WebCore::ImageFrame::DisposeOverwritePrevious;
-          frame_reader->delay_time = GETINT16(q + 1) * 10;
+          m_frameContext->delayTime = GETINT16(q + 1) * 10;
         }
-        GETN(1, gif_consume_block);
-      } break;
-
-      case gif_comment_extension: {
-        if (*q)
-          GETN(*q, gif_consume_comment);
-        else
-          GETN(1, gif_image_start);
-      } break;
-
-      case gif_consume_comment:
-        GETN(1, gif_comment_extension);
+        GETN(1, GIFConsumeBlock);
         break;
+      }
 
-      case gif_application_extension:
-        /* Check for netscape application extension */
+      case GIFCommentExtension: {
+        if (*q)
+          GETN(*q, GIFConsumeComment);
+        else
+          GETN(1, GIFImageStart);
+        break;
+      }
+
+      case GIFConsumeComment: {
+        GETN(1, GIFCommentExtension);
+        break;
+      }
+
+      case GIFApplicationExtension: {
+        // Check for netscape application extension.
         if (!strncmp((char*)q, "NETSCAPE2.0", 11) ||
             !strncmp((char*)q, "ANIMEXTS1.0", 11))
-          GETN(1, gif_netscape_extension_block);
+          GETN(1, GIFNetscapeExtensionBlock);
         else
-          GETN(1, gif_consume_block);
+          GETN(1, GIFConsumeBlock);
         break;
+      }
 
-      /* Netscape-specific GIF extension: animation looping */
-      case gif_netscape_extension_block:
+      // Netscape-specific GIF extension: animation looping.
+      case GIFNetscapeExtensionBlock: {
         if (*q)
-          GETN(*q, gif_consume_netscape_extension);
+          GETN(*q, GIFConsumeNetscapeExtension);
         else
-          GETN(1, gif_image_start);
+          GETN(1, GIFImageStart);
         break;
+      }
 
-      /* Parse netscape-specific application extensions */
-      case gif_consume_netscape_extension: {
-        int netscape_extension = q[0] & 7;
+      // Parse netscape-specific application extensions
+      case GIFConsumeNetscapeExtension: {
+        int netscapeExtension = q[0] & 7;
 
-        /* Loop entire animation specified # of times.  Only read the
-           loop count during the first iteration. */
-        if (netscape_extension == 1) {
-          loop_count = GETINT16(q + 1);
+        // Loop entire animation specified # of times. Only read the loop count
+        // during the first iteration.
+        if (netscapeExtension == 1) {
+          m_loopCount = GETINT16(q + 1);
 
-          /* Zero loop count is infinite animation loop request */
-          if (loop_count == 0)
-            loop_count = WebCore::cAnimationLoopInfinite;
+          // Zero loop count is infinite animation loop request.
+          if (!m_loopCount)
+            m_loopCount = WebCore::cAnimationLoopInfinite;
 
-          GETN(1, gif_netscape_extension_block);
-        }
-        /* Wait for specified # of bytes to enter buffer */
-        else if (netscape_extension == 2) {
+          GETN(1, GIFNetscapeExtensionBlock);
+        } else if (netscapeExtension == 2) {
+          // Wait for specified # of bytes to enter buffer.
+
           // Don't do this, this extension doesn't exist (isn't used at all)
           // and doesn't do anything, as our streaming/buffering takes care of
           // it all...
           // See: http://semmix.pl/color/exgraf/eeg24.htm
-          GETN(1, gif_netscape_extension_block);
+          GETN(1, GIFNetscapeExtensionBlock);
         } else {
           // 0,3-7 are yet to be defined netscape extension codes
-          return clientptr ? clientptr->setFailed() : false;
+          return m_client ? m_client->setFailed() : false;
         }
-
         break;
       }
 
-      case gif_image_header: {
-        unsigned height, width, x_offset, y_offset;
+      case GIFImageHeader: {
+        unsigned height, width, xOffset, yOffset;
 
         /* Get image offsets, with respect to the screen origin */
-        x_offset = GETINT16(q);
-        y_offset = GETINT16(q + 2);
+        xOffset = GETINT16(q);
+        yOffset = GETINT16(q + 2);
 
         /* Get image width and height. */
         width = GETINT16(q + 4);
@@ -738,202 +727,205 @@ bool GIFImageReader::read(const unsigned char* buf,
          * size has weird width or height.  We assume that GIF87a
          * files don't contain animations.
          */
-        if ((images_decoded == 0) &&
-            ((screen_height < height) || (screen_width < width) ||
-             (version == 87))) {
-          screen_height = height;
-          screen_width = width;
-          x_offset = 0;
-          y_offset = 0;
+        if (!m_imagesDecoded &&
+            ((m_screenHeight < height) || (m_screenWidth < width) ||
+             (m_version == 87))) {
+          m_screenHeight = height;
+          m_screenWidth = width;
+          xOffset = 0;
+          yOffset = 0;
 
           // CALLBACK: Inform the decoderplugin of our size.
-          if (clientptr && !clientptr->setSize(screen_width, screen_height))
+          if (m_client && !m_client->setSize(m_screenWidth, m_screenHeight))
             return false;
         }
 
-        /* Work around more broken GIF files that have zero image
-           width or height */
+        // Work around more broken GIF files that have zero image width or
+        // height
         if (!height || !width) {
-          height = screen_height;
-          width = screen_width;
+          height = m_screenHeight;
+          width = m_screenWidth;
           if (!height || !width)
-            return clientptr ? clientptr->setFailed() : false;
+            return m_client ? m_client->setFailed() : false;
         }
 
         if (query == GIFImageDecoder::GIFSizeQuery ||
-            haltAtFrame == images_decoded) {
-          // The decoder needs to stop.  Hand back the number of bytes we
+            haltAtFrame == m_imagesDecoded) {
+          // The decoder needs to stop. Hand back the number of bytes we
           // consumed from
           // buffer minus 9 (the amount we consumed to read the header).
-          if (clientptr)
-            clientptr->decodingHalted(len + 9);
-          GETN(9, gif_image_header);
+          if (m_client)
+            m_client->decodingHalted(len + 9);
+          GETN(9, GIFImageHeader);
           return true;
         }
 
-        images_count = images_decoded + 1;
+        m_imagesCount = m_imagesDecoded + 1;
 
-        if (query == GIFImageDecoder::GIFFullQuery && !frame_reader)
-          frame_reader = new GIFFrameReader();
+        if (query == GIFImageDecoder::GIFFullQuery && !m_frameContext)
+          m_frameContext = new GIFFrameContext();
 
-        if (frame_reader) {
-          frame_reader->x_offset = x_offset;
-          frame_reader->y_offset = y_offset;
-          frame_reader->height = height;
-          frame_reader->width = width;
+        if (m_frameContext) {
+          m_frameContext->xOffset = xOffset;
+          m_frameContext->yOffset = yOffset;
+          m_frameContext->height = height;
+          m_frameContext->width = width;
 
           /* This case will never be taken if this is the first image */
           /* being decoded. If any of the later images are larger     */
           /* than the screen size, we need to reallocate buffers.     */
-          if (screen_width < width) {
+          if (m_screenWidth < width) {
             /* XXX Deviant! */
+            delete[] m_frameContext->rowbuf;
+            m_screenWidth = width;
+            m_frameContext->rowbuf = new unsigned char[m_screenWidth];
+          } else if (!m_frameContext->rowbuf)
+            m_frameContext->rowbuf = new unsigned char[m_screenWidth];
 
-            delete[] frame_reader->rowbuf;
-            screen_width = width;
-            frame_reader->rowbuf = new unsigned char[screen_width];
-          } else if (!frame_reader->rowbuf) {
-            frame_reader->rowbuf = new unsigned char[screen_width];
-          }
-
-          if (!frame_reader->rowbuf)
-            return clientptr ? clientptr->setFailed() : false;
-          if (screen_height < height)
-            screen_height = height;
+          if (!m_frameContext->rowbuf)
+            return m_client ? m_client->setFailed() : false;
+          if (m_screenHeight < height)
+            m_screenHeight = height;
 
           if (q[8] & 0x40) {
-            frame_reader->interlaced = true;
-            frame_reader->ipass = 1;
+            m_frameContext->interlaced = true;
+            m_frameContext->ipass = 1;
           } else {
-            frame_reader->interlaced = false;
-            frame_reader->ipass = 0;
+            m_frameContext->interlaced = false;
+            m_frameContext->ipass = 0;
           }
 
-          if (images_decoded == 0) {
-            frame_reader->progressive_display = true;
-          } else {
-            /* Overlaying interlaced, transparent GIFs over
-               existing image data using the Haeberli display hack
-               requires saving the underlying image in order to
-               avoid jaggies at the transparency edges.  We are
-               unprepared to deal with that, so don't display such
-               images progressively */
-            frame_reader->progressive_display = false;
+          if (!m_imagesDecoded)
+            m_frameContext->progressiveDisplay = true;
+          else {
+            // Overlaying interlaced, transparent GIFs over
+            // existing image data using the Haeberli display hack
+            // requires saving the underlying image in order to
+            // avoid jaggies at the transparency edges. We are
+            // unprepared to deal with that, so don't display such
+            // images progressively
+            m_frameContext->progressiveDisplay = false;
           }
 
-          /* Clear state from last image */
-          frame_reader->irow = 0;
-          frame_reader->rows_remaining = frame_reader->height;
-          frame_reader->rowend = frame_reader->rowbuf + frame_reader->width;
-          frame_reader->rowp = frame_reader->rowbuf;
+          // Clear state from last image.
+          m_frameContext->irow = 0;
+          m_frameContext->rowsRemaining = m_frameContext->height;
+          m_frameContext->rowend =
+              m_frameContext->rowbuf + m_frameContext->width;
+          m_frameContext->rowp = m_frameContext->rowbuf;
 
-          /* bits per pixel is q[8]&0x07 */
+          // bits per pixel is q[8]&0x07
         }
 
-        if (q[8] & 0x80) /* has a local colormap? */
-        {
-          int num_colors = 2 << (q[8] & 0x7);
-          const unsigned size = 3 * num_colors;
-          unsigned char* map = frame_reader ? frame_reader->local_colormap : 0;
-          if (frame_reader &&
-              (!map || (num_colors > frame_reader->local_colormap_size))) {
+        // has a local colormap?
+        if (q[8] & 0x80) {
+          int numColors = 2 << (q[8] & 0x7);
+          const unsigned size = 3 * numColors;
+          unsigned char* map =
+              m_frameContext ? m_frameContext->localColormap : 0;
+          if (m_frameContext &&
+              (!map || (numColors > m_frameContext->localColormapSize))) {
             delete[] map;
             map = new unsigned char[size];
             if (!map)
-              return clientptr ? clientptr->setFailed() : false;
+              return m_client ? m_client->setFailed() : false;
           }
 
-          /* Switch to the new local palette after it loads */
-          if (frame_reader) {
-            frame_reader->local_colormap = map;
-            frame_reader->local_colormap_size = num_colors;
-            frame_reader->is_local_colormap_defined = true;
+          // Switch to the new local palette after it loads
+          if (m_frameContext) {
+            m_frameContext->localColormap = map;
+            m_frameContext->localColormapSize = numColors;
+            m_frameContext->isLocalColormapDefined = true;
           }
 
           if (len < size) {
             // Use 'hold' pattern to get the image colormap
-            GETN(size, gif_image_colormap);
+            GETN(size, GIFImageColormap);
             break;
           }
-          // Copy everything and directly go to gif_lzw_start
-          if (frame_reader)
-            memcpy(frame_reader->local_colormap, buf, size);
+
+          // Copy everything and directly go to GIFLZWStart
+          if (m_frameContext)
+            memcpy(m_frameContext->localColormap, buf, size);
           buf += size;
           len -= size;
-        } else if (frame_reader) {
-          /* Switch back to the global palette */
-          frame_reader->is_local_colormap_defined = false;
+        } else if (m_frameContext) {
+          // Switch back to the global palette
+          m_frameContext->isLocalColormapDefined = false;
         }
-        GETN(1, gif_lzw_start);
-      } break;
-
-      case gif_image_colormap:
-        // Everything is already copied into local_colormap
-        GETN(1, gif_lzw_start);
+        GETN(1, GIFLZWStart);
         break;
+      }
 
-      case gif_sub_block: {
-        if ((count = *q) != 0)
-        /* Still working on the same image: Process next LZW data block */
-        {
-          /* Make sure there are still rows left. If the GIF data */
-          /* is corrupt, we may not get an explicit terminator.   */
-          if (frame_reader && frame_reader->rows_remaining == 0) {
-            /* This is an illegal GIF, but we remain tolerant. */
-            GETN(1, gif_sub_block);
+      case GIFImageColormap: {
+        // Everything is already copied into localColormap
+        GETN(1, GIFLZWStart);
+        break;
+      }
+
+      case GIFSubBlock: {
+        // Still working on the same image: Process next LZW data block.
+        if ((m_count = *q)) {
+          // Make sure there are still rows left. If the GIF data
+          // is corrupt, we may not get an explicit terminator.
+          if (m_frameContext && !m_frameContext->rowsRemaining) {
+            // This is an illegal GIF, but we remain tolerant.
+            GETN(1, GIFSubBlock);
           }
-          GETN(count, gif_lzw);
-        } else
-        /* See if there are any more images in this sequence. */
-        {
-          images_decoded++;
+          GETN(m_count, GIFLZW);
+        } else {
+          // See if there are any more images in this sequence.
+          m_imagesDecoded++;
 
           // CALLBACK: The frame is now complete.
-          if (clientptr && frame_reader &&
-              !clientptr->frameComplete(images_decoded - 1,
-                                        frame_reader->delay_time,
-                                        frame_reader->disposal_method))
+          if (m_client && m_frameContext &&
+              !m_client->frameComplete(m_imagesDecoded - 1,
+                                       m_frameContext->delayTime,
+                                       m_frameContext->disposalMethod))
             return false;  // frameComplete() has already called
-                           // clientptr->setFailed().
+                           // m_client->setFailed().
 
-          /* Clear state from this image */
-          if (frame_reader) {
-            frame_reader->is_local_colormap_defined = false;
-            frame_reader->is_transparent = false;
+          // Clear state from this image
+          if (m_frameContext) {
+            m_frameContext->isLocalColormapDefined = false;
+            m_frameContext->isTransparent = false;
           }
 
-          GETN(1, gif_image_start);
+          GETN(1, GIFImageStart);
         }
-      } break;
+        break;
+      }
 
-      case gif_done:
+      case GIFDone: {
         // When the GIF is done, we can stop.
-        if (clientptr)
-          clientptr->gifComplete();
+        if (m_client)
+          m_client->gifComplete();
         return true;
+      }
 
-      // We shouldn't ever get here.
       default:
+        // We shouldn't ever get here.
         break;
     }
   }
 
-  // Copy the leftover into gs->hold
-  bytes_in_hold = len;
+  // Copy the leftover into m_frameContext->m_hold
+  m_bytesInHold = len;
   if (len) {
     // Add what we have sofar to the block
     unsigned char* p;
-    if (state == gif_global_colormap)
-      p = global_colormap;
-    else if (state == gif_image_colormap)
-      p = frame_reader ? frame_reader->local_colormap : 0;
+    if (m_state == GIFGlobalColormap)
+      p = m_globalColormap;
+    else if (m_state == GIFImageColormap)
+      p = m_frameContext ? m_frameContext->localColormap : 0;
     else
-      p = hold;
+      p = m_hold;
     if (p)
       memcpy(p, buf, len);
-    bytes_to_consume -= len;
+    m_bytesToConsume -= len;
   }
 
-  if (clientptr)
-    clientptr->decodingHalted(0);
+  if (m_client)
+    m_client->decodingHalted(0);
   return false;
 }
