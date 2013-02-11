@@ -39,9 +39,7 @@ PassOwnPtr<ScrollingStateTree> ScrollingStateTree::create() {
   return adoptPtr(new ScrollingStateTree);
 }
 
-ScrollingStateTree::ScrollingStateTree()
-    : m_rootStateNode(ScrollingStateScrollingNode::create(this, 0)),
-      m_hasChangedProperties(false) {}
+ScrollingStateTree::ScrollingStateTree() : m_hasChangedProperties(false) {}
 
 ScrollingStateTree::~ScrollingStateTree() {}
 
@@ -68,7 +66,7 @@ ScrollingNodeID ScrollingStateTree::attachNode(ScrollingNodeType nodeType,
     // the current children.
     clear();
 
-    rootStateNode()->setScrollingNodeID(newNodeID);
+    setRootStateNode(ScrollingStateScrollingNode::create(this, newNodeID));
     newNode = rootStateNode();
   } else {
     ScrollingStateNode* parent = stateNodeForID(parentID);
@@ -119,6 +117,7 @@ void ScrollingStateTree::detachNode(ScrollingNodeID nodeID) {
 
 void ScrollingStateTree::clear() {
   removeNode(rootStateNode());
+  m_stateNodeMap.clear();
 }
 
 PassOwnPtr<ScrollingStateTree> ScrollingStateTree::commit() {
@@ -142,6 +141,15 @@ PassOwnPtr<ScrollingStateTree> ScrollingStateTree::commit() {
 }
 
 void ScrollingStateTree::removeNode(ScrollingStateNode* node) {
+  if (!node)
+    return;
+
+  if (node == m_rootStateNode) {
+    didRemoveNode(node->scrollingNodeID());
+    m_rootStateNode = nullptr;
+    return;
+  }
+
   ASSERT(m_rootStateNode);
   m_rootStateNode->removeChild(node);
 
