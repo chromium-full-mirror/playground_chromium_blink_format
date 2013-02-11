@@ -58,6 +58,11 @@ class Counter : public RefCounted<Counter> {
     m_separator = separator;
   }
 
+  bool equals(const Counter& other) const {
+    return identifier() == other.identifier() &&
+           listStyle() == other.listStyle() && separator() == other.separator();
+  }
+
   PassRefPtr<Counter> cloneForCSSOM() const {
     return create(m_identifier ? m_identifier->cloneForCSSOM() : 0,
                   m_listStyle ? m_listStyle->cloneForCSSOM() : 0,

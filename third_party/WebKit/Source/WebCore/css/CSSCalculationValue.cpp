@@ -88,6 +88,10 @@ String CSSCalcValue::customCssText() const {
   return buildCssText(m_expression->customCssText());
 }
 
+bool CSSCalcValue::equals(const CSSCalcValue& other) const {
+  return compareCSSValuePtr(m_expression, other.m_expression);
+}
+
 #if ENABLE(CSS_VARIABLES)
 String CSSCalcValue::customSerializeResolvingVariables(
     const HashMap<AtomicString, String>& variables) const {
@@ -213,11 +217,21 @@ class CSSCalcPrimitiveValue : public CSSCalcExpressionNode {
     return 0;
   }
 
+  virtual bool equals(const CSSCalcExpressionNode& other) const {
+    if (type() != other.type())
+      return false;
+
+    return compareCSSValuePtr(
+        m_value, static_cast<const CSSCalcPrimitiveValue&>(other).m_value);
+  }
+
   virtual void reportMemoryUsage(
       MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
     MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
     info.addMember(m_value, "value");
   }
+
+  virtual Type type() const { return CssCalcPrimitiveValue; }
 
  private:
   explicit CSSCalcPrimitiveValue(CSSPrimitiveValue* value, bool isInteger)
@@ -364,6 +378,19 @@ class CSSCalcBinaryOperation : public CSSCalcExpressionNode {
            m_rightSide->hasVariableReference();
   }
 #endif
+
+  virtual bool equals(const CSSCalcExpressionNode& exp) const {
+    if (type() != exp.type())
+      return false;
+
+    const CSSCalcBinaryOperation& other =
+        static_cast<const CSSCalcBinaryOperation&>(exp);
+    return compareCSSValuePtr(m_leftSide, other.m_leftSide) &&
+           compareCSSValuePtr(m_rightSide, other.m_rightSide) &&
+           m_operator == other.m_operator;
+  }
+
+  virtual Type type() const { return CssCalcBinaryOperation; }
 
  private:
   CSSCalcBinaryOperation(PassRefPtr<CSSCalcExpressionNode> leftSide,

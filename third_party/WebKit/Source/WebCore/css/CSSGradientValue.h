@@ -53,6 +53,10 @@ struct CSSGradientColorStop {
   Color m_resolvedColor;
   bool m_colorIsDerivedFromElement;
   void reportMemoryUsage(MemoryObjectInfo*) const;
+  bool operator==(const CSSGradientColorStop& other) const {
+    return compareCSSValuePtr(m_color, other.m_color) &&
+           compareCSSValuePtr(m_position, other.m_position);
+  }
 };
 
 class CSSGradientValue : public CSSImageGeneratorValue {
@@ -157,6 +161,8 @@ class CSSLinearGradientValue : public CSSGradientValue {
     return adoptRef(new CSSLinearGradientValue(*this));
   }
 
+  bool equals(const CSSLinearGradientValue&) const;
+
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
@@ -206,6 +212,8 @@ class CSSRadialGradientValue : public CSSGradientValue {
 
   // Create the gradient for a given size.
   PassRefPtr<Gradient> createGradient(RenderObject*, const IntSize&);
+
+  bool equals(const CSSRadialGradientValue&) const;
 
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 

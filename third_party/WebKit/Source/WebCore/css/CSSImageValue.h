@@ -56,6 +56,8 @@ class CSSImageValue : public CSSValue {
 
   bool hasFailedOrCanceledSubresources() const;
 
+  bool equals(const CSSImageValue&) const;
+
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
   bool knownToBeOpaque(const RenderObject*) const;

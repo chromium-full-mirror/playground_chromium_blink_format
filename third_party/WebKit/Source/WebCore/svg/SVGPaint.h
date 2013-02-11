@@ -95,6 +95,8 @@ class SVGPaint : public SVGColor {
 
   PassRefPtr<SVGPaint> cloneForCSSOM() const;
 
+  bool equals(const SVGPaint&) const;
+
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:

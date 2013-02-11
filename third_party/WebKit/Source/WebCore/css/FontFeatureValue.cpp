@@ -45,6 +45,10 @@ String FontFeatureValue::customCssText() const {
   return builder.toString();
 }
 
+bool FontFeatureValue::equals(const FontFeatureValue& other) const {
+  return m_tag == other.m_tag && m_value == other.m_value;
+}
+
 void FontFeatureValue::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);

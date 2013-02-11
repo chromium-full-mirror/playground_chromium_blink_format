@@ -49,6 +49,8 @@ class CSSCanvasValue : public CSSImageGeneratorValue {
   bool isPending() const { return false; }
   void loadSubimages(CachedResourceLoader*) {}
 
+  bool equals(const CSSCanvasValue&) const;
+
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:

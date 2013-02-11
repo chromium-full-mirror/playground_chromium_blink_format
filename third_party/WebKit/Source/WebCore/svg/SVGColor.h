@@ -77,6 +77,8 @@ class SVGColor : public CSSValue {
 
   PassRefPtr<SVGColor> cloneForCSSOM() const;
 
+  bool equals(const SVGColor&) const;
+
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  protected:

@@ -41,6 +41,8 @@ class FontFeatureValue : public CSSValue {
   int value() const { return m_value; }
   String customCssText() const;
 
+  bool equals(const FontFeatureValue&) const;
+
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:

@@ -343,11 +343,9 @@ String StylePropertySet::get4Values(
       bottom.isImportant() != left.isImportant())
     return String();
 
-  bool showLeft = right.value()->cssText() != left.value()->cssText();
-  bool showBottom =
-      (top.value()->cssText() != bottom.value()->cssText()) || showLeft;
-  bool showRight =
-      (top.value()->cssText() != right.value()->cssText()) || showBottom;
+  bool showLeft = !right.value()->equals(*left.value());
+  bool showBottom = !top.value()->equals(*bottom.value()) || showLeft;
+  bool showRight = !top.value()->equals(*right.value()) || showBottom;
 
   StringBuilder result;
   result.append(top.value()->cssText());
@@ -1172,8 +1170,7 @@ bool StylePropertySet::propertyMatches(
   int foundPropertyIndex = findPropertyIndex(property.id());
   if (foundPropertyIndex == -1)
     return false;
-  return propertyAt(foundPropertyIndex).value()->cssText() ==
-         property.value()->cssText();
+  return propertyAt(foundPropertyIndex).value()->equals(*property.value());
 }
 
 void StylePropertySet::removeEquivalentProperties(
