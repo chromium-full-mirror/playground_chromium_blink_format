@@ -37,7 +37,9 @@
 #include "ClipboardEvent.h"
 #include "CompositionEvent.h"
 #include "CreateLinkCommand.h"
+#if ENABLE(DELETION_UI)
 #include "DeleteButtonController.h"
+#endif
 #include "DeleteSelectionCommand.h"
 #include "DictationAlternative.h"
 #include "DictationCommand.h"
@@ -54,6 +56,7 @@
 #include "GraphicsContext.h"
 #include "HTMLFormControlElement.h"
 #include "HTMLFrameOwnerElement.h"
+#include "HTMLImageElement.h"
 #include "HTMLNames.h"
 #include "HTMLTextAreaElement.h"
 #include "HitTestResult.h"
@@ -510,7 +513,9 @@ void Editor::notifyComponentsOnChangedSelection(
   if (client())
     client()->respondToChangedSelection(m_frame);
   setStartNewKillRingSequence(true);
+#if ENABLE(DELETION_UI)
   m_deleteButtonController->respondToChangedSelection(oldSelection);
+#endif
   m_alternativeTextController->respondToChangedSelection(oldSelection, options);
 }
 
@@ -897,7 +902,6 @@ void Editor::reappliedEditing(PassRefPtr<EditCommandComposition> cmd) {
 
 Editor::Editor(Frame* frame)
     : FrameDestructionObserver(frame),
-      m_deleteButtonController(adoptPtr(new DeleteButtonController(frame))),
       m_ignoreCompositionSelectionChange(false),
       m_shouldStartNewKillRingSequence(false)
       // This is off by default, since most editors want this behavior (this
@@ -909,7 +913,11 @@ Editor::Editor(Frame* frame)
       m_alternativeTextController(
           adoptPtr(new AlternativeTextController(frame))),
       m_areMarkedTextMatchesHighlighted(false),
-      m_defaultParagraphSeparator(EditorParagraphSeparatorIsDiv) {}
+      m_defaultParagraphSeparator(EditorParagraphSeparatorIsDiv) {
+#if ENABLE(DELETION_UI)
+  m_deleteButtonController = adoptPtr(new DeleteButtonController(frame));
+#endif
+}
 
 Editor::~Editor() {}
 
@@ -2694,9 +2702,13 @@ PassRefPtr<Range> Editor::rangeForPoint(const IntPoint& windowPoint) {
     return 0;
   IntPoint framePoint = frameView->windowToContents(windowPoint);
   VisibleSelection selection(frame->visiblePositionForPoint(framePoint));
+#if ENABLE(DELETION_UI)
   return avoidIntersectionWithNode(
       selection.toNormalizedRange().get(),
       m_deleteButtonController->containerElement());
+#else
+  return selection.toNormalizedRange();
+#endif
 }
 
 void Editor::revealSelectionAfterEditingOperation(
@@ -3414,7 +3426,9 @@ TextCheckingTypeMask Editor::resolveTextCheckingTypeMask(
 }
 
 void Editor::deviceScaleFactorChanged() {
+#if ENABLE(DELETION_UI)
   m_deleteButtonController->deviceScaleFactorChanged();
+#endif
 }
 
 bool Editor::unifiedTextCheckerEnabled() const {

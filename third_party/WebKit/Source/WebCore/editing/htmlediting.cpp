@@ -1245,6 +1245,7 @@ bool isNonTableCellHTMLBlockElement(const Node* node) {
          node->hasTagName(h5Tag);
 }
 
+#if ENABLE(DELETION_UI)
 PassRefPtr<Range> avoidIntersectionWithNode(const Range* range, Node* node) {
   if (!range)
     return 0;
@@ -1299,6 +1300,7 @@ VisibleSelection avoidIntersectionWithNode(const VisibleSelection& selection,
 
   return updatedSelection;
 }
+#endif
 
 Position adjustedSelectionStartForStyleComputation(
     const VisibleSelection& selection) {
