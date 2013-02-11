@@ -673,4 +673,16 @@ String textTrackNoLabelText() {
          "Menu item label for a closed captions track that has no other name"));
 }
 #endif
+
+String snapshottedPlugInLabelTitle() {
+  return String::fromUTF8(
+      C_("Snapshotted Plug-In",
+         "Title of the label to show on a snapshotted plug-in"));
+}
+
+String snapshottedPlugInLabelSubtitle() {
+  return String::fromUTF8(
+      C_("Click to restart",
+         "Subtitle of the label to show on a snapshotted plug-in"));
+}
 }
