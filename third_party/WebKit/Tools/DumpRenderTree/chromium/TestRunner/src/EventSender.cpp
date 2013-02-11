@@ -317,6 +317,8 @@ EventSender::EventSender() : m_delegate(0) {
 #endif
 }
 
+EventSender::~EventSender() {}
+
 void EventSender::setContextMenuData(
     const WebContextMenuData& contextMenuData) {
   m_lastContextMenuData =
