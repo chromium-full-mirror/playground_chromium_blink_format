@@ -171,10 +171,6 @@ WebProcess::WebProcess()
       m_usesNetworkProcess(false),
       m_webResourceLoadScheduler(new WebResourceLoadScheduler)
 #endif
-#if ENABLE(PLUGIN_PROCESS)
-      ,
-      m_pluginProcessConnectionManager(new PluginProcessConnectionManager)
-#endif
 #if USE(SOUP)
       ,
       m_soupRequestManager(this)
@@ -453,7 +449,7 @@ DownloadManager& WebProcess::downloadManager() {
 
 #if ENABLE(PLUGIN_PROCESS)
 PluginProcessConnectionManager& WebProcess::pluginProcessConnectionManager() {
-  return *m_pluginProcessConnectionManager;
+  return m_pluginProcessConnectionManager;
 }
 #endif
 
@@ -1052,7 +1048,7 @@ WebResourceLoadScheduler& WebProcess::webResourceLoadScheduler() {
 void WebProcess::pluginProcessCrashed(CoreIPC::Connection*,
                                       const String& pluginPath,
                                       uint32_t processType) {
-  m_pluginProcessConnectionManager->pluginProcessCrashed(
+  m_pluginProcessConnectionManager.pluginProcessCrashed(
       pluginPath, static_cast<PluginProcess::Type>(processType));
 }
 #endif
