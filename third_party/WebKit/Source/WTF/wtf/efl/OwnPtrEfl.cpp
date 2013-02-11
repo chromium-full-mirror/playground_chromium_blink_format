@@ -60,11 +60,6 @@ void deleteOwnedPtr(Eina_Module* ptr) {
                             // calls eina_module_unload().
 }
 
-void deleteOwnedPtr(Ecore_Timer* ptr) {
-  if (ptr)
-    ecore_timer_del(ptr);
-}
-
 void deleteOwnedPtr(Ecore_IMF_Context* ptr) {
   if (ptr)
     ecore_imf_context_del(ptr);
