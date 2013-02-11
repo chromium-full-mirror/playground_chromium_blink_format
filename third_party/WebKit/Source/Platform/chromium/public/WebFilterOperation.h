@@ -49,18 +49,19 @@ class WebFilterOperation {
     FilterTypeDropShadow,
     FilterTypeColorMatrix,
     FilterTypeZoom,
+    FilterTypeSaturatingBrightness,  // Not used in CSS/SVG.
   };
 
   FilterType type() const { return m_type; }
 
   float amount() const {
-    WEBKIT_ASSERT(m_type == FilterTypeGrayscale || m_type == FilterTypeSepia ||
-                  m_type == FilterTypeSaturate ||
-                  m_type == FilterTypeHueRotate || m_type == FilterTypeInvert ||
-                  m_type == FilterTypeBrightness ||
-                  m_type == FilterTypeContrast || m_type == FilterTypeOpacity ||
-                  m_type == FilterTypeBlur || m_type == FilterTypeDropShadow ||
-                  m_type == FilterTypeZoom);
+    WEBKIT_ASSERT(
+        m_type == FilterTypeGrayscale || m_type == FilterTypeSepia ||
+        m_type == FilterTypeSaturate || m_type == FilterTypeHueRotate ||
+        m_type == FilterTypeInvert || m_type == FilterTypeBrightness ||
+        m_type == FilterTypeContrast || m_type == FilterTypeOpacity ||
+        m_type == FilterTypeBlur || m_type == FilterTypeDropShadow ||
+        m_type == FilterTypeZoom || m_type == FilterTypeSaturatingBrightness);
     return m_amount;
   }
   WebPoint dropShadowOffset() const {
@@ -120,6 +121,9 @@ class WebFilterOperation {
   static WebFilterOperation createZoomFilter(WebRect rect, int inset) {
     return WebFilterOperation(FilterTypeZoom, rect, inset);
   }
+  static WebFilterOperation createSaturatingBrightnessFilter(float amount) {
+    return WebFilterOperation(FilterTypeSaturatingBrightness, amount);
+  }
 
   bool equals(const WebFilterOperation& other) const;
 
@@ -129,13 +133,13 @@ class WebFilterOperation {
   }
   void setType(FilterType type) { m_type = type; }
   void setAmount(float amount) {
-    WEBKIT_ASSERT(m_type == FilterTypeGrayscale || m_type == FilterTypeSepia ||
-                  m_type == FilterTypeSaturate ||
-                  m_type == FilterTypeHueRotate || m_type == FilterTypeInvert ||
-                  m_type == FilterTypeBrightness ||
-                  m_type == FilterTypeContrast || m_type == FilterTypeOpacity ||
-                  m_type == FilterTypeBlur || m_type == FilterTypeDropShadow ||
-                  m_type == FilterTypeZoom);
+    WEBKIT_ASSERT(
+        m_type == FilterTypeGrayscale || m_type == FilterTypeSepia ||
+        m_type == FilterTypeSaturate || m_type == FilterTypeHueRotate ||
+        m_type == FilterTypeInvert || m_type == FilterTypeBrightness ||
+        m_type == FilterTypeContrast || m_type == FilterTypeOpacity ||
+        m_type == FilterTypeBlur || m_type == FilterTypeDropShadow ||
+        m_type == FilterTypeZoom || m_type == FilterTypeSaturatingBrightness);
     m_amount = amount;
   }
   void setDropShadowOffset(WebPoint offset) {
