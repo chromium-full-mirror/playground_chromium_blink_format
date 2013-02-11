@@ -80,6 +80,7 @@ class RenderBoxModelObject : public RenderLayerModelObject {
   }
 
   LayoutSize offsetForInFlowPosition() const;
+  LayoutSize paintOffset() const;
 
   // IE extensions. Used to calculate offsetWidth/Height.  Overridden by inlines
   // (RenderFlow)

@@ -61,7 +61,8 @@ class RenderBox : public RenderBoxModelObject {
     return isRoot() || isPositioned() || createsGroup() || hasClipPath() ||
            hasOverflowClip() || hasTransform() || hasHiddenBackface() ||
            hasReflection() || style()->specifiesColumns() ||
-           !style()->hasAutoZIndex();
+           !style()->hasAutoZIndex() ||
+           (style()->shapeOutside() && isFloating());
   }
 
   // Use this with caution! No type checking is done!

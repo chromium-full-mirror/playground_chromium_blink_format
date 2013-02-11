@@ -3681,8 +3681,7 @@ void RenderBlock::paintObject(PaintInfo& paintInfo,
 
 LayoutPoint RenderBlock::flipFloatForWritingModeForChild(
     const FloatingObject* child,
-    const LayoutPoint& point,
-    FloatRenderingState renderingState) const {
+    const LayoutPoint& point) const {
   if (!style()->isFlippedBlocksWritingMode())
     return point;
 
@@ -3692,14 +3691,12 @@ LayoutPoint RenderBlock::flipFloatForWritingModeForChild(
   // calling code looks normal for the unflipped
   // case.
   if (isHorizontalWritingMode())
-    return LayoutPoint(
-        point.x(),
-        point.y() + height() - child->renderer()->height() -
-            2 * yPositionForFloatIncludingMargin(child, renderingState));
-  return LayoutPoint(
-      point.x() + width() - child->renderer()->width() -
-          2 * xPositionForFloatIncludingMargin(child, renderingState),
-      point.y());
+    return LayoutPoint(point.x(),
+                       point.y() + height() - child->renderer()->height() -
+                           2 * yPositionForFloatIncludingMargin(child));
+  return LayoutPoint(point.x() + width() - child->renderer()->width() -
+                         2 * xPositionForFloatIncludingMargin(child),
+                     point.y());
 }
 
 void RenderBlock::paintFloats(PaintInfo& paintInfo,
@@ -3719,13 +3716,10 @@ void RenderBlock::paintFloats(PaintInfo& paintInfo,
       currentPaintInfo.phase =
           preservePhase ? paintInfo.phase : PaintPhaseBlockBackground;
       LayoutPoint childPoint = flipFloatForWritingModeForChild(
-          r, LayoutPoint(paintOffset.x() +
-                             xPositionForFloatIncludingMargin(r, FloatPaint) -
+          r, LayoutPoint(paintOffset.x() + xPositionForFloatIncludingMargin(r) -
                              r->m_renderer->x(),
-                         paintOffset.y() +
-                             yPositionForFloatIncludingMargin(r, FloatPaint) -
-                             r->m_renderer->y()),
-          FloatPaint);
+                         paintOffset.y() + yPositionForFloatIncludingMargin(r) -
+                             r->m_renderer->y()));
       r->m_renderer->paint(currentPaintInfo, childPoint);
       if (!preservePhase) {
         currentPaintInfo.phase = PaintPhaseChildBlockBackgrounds;
@@ -4137,11 +4131,11 @@ GapRects RenderBlock::blockSelectionGaps(
       continue;  // We must be a normal flow object in order to even be
                  // considered.
 
-    if (curr->isInFlowPositioned() && curr->hasLayer()) {
+    if (curr->hasPaintOffset() && curr->hasLayer()) {
       // If the relposition offset is anything other than 0, then treat this
       // just like an absolute positioned element.
       // Just disregard it completely.
-      LayoutSize relOffset = curr->layer()->offsetForInFlowPosition();
+      LayoutSize relOffset = curr->layer()->paintOffset();
       if (relOffset.width() || relOffset.height())
         continue;
     }
@@ -4810,27 +4804,10 @@ bool RenderBlock::positionNewFloats() {
 
     setLogicalLeftForFloat(floatingObject, floatLogicalLocation.x());
 
-#if ENABLE(CSS_EXCLUSIONS)
-    if (childBox->exclusionShapeOutsideInfo()) {
-      // The CSS Exclusions specification says that the margins are ignored when
-      // a float has a shape outside.
-      setLogicalLeftForChild(
-          childBox,
-          floatLogicalLocation.x() -
-              childBox->exclusionShapeOutsideInfo()->shapeLogicalLeft());
-      setLogicalTopForChild(
-          childBox,
-          floatLogicalLocation.y() -
-              childBox->exclusionShapeOutsideInfo()->shapeLogicalTop());
-    } else {
-#endif
-      setLogicalLeftForChild(childBox,
-                             floatLogicalLocation.x() + childLogicalLeftMargin);
-      setLogicalTopForChild(
-          childBox, floatLogicalLocation.y() + marginBeforeForChild(childBox));
-#if ENABLE(CSS_EXCLUSIONS)
-    }
-#endif
+    setLogicalLeftForChild(childBox,
+                           floatLogicalLocation.x() + childLogicalLeftMargin);
+    setLogicalTopForChild(
+        childBox, floatLogicalLocation.y() + marginBeforeForChild(childBox));
 
     LayoutState* layoutState = view()->layoutState();
     bool isPaginated = layoutState->isPaginated();
@@ -4864,27 +4841,10 @@ bool RenderBlock::positionNewFloats() {
             computeLogicalLocationForFloat(floatingObject, newLogicalTop);
         setLogicalLeftForFloat(floatingObject, floatLogicalLocation.x());
 
-#if ENABLE(CSS_EXCLUSIONS)
-        if (childBox->exclusionShapeOutsideInfo()) {
-          // The CSS Exclusions specification says that the margins are ignored
-          // when a float has a shape outside.
-          setLogicalLeftForChild(
-              childBox,
-              floatLogicalLocation.x() -
-                  childBox->exclusionShapeOutsideInfo()->shapeLogicalLeft());
-          setLogicalTopForChild(
-              childBox,
-              floatLogicalLocation.y() -
-                  childBox->exclusionShapeOutsideInfo()->shapeLogicalTop());
-        } else {
-#endif
-          setLogicalLeftForChild(
-              childBox, floatLogicalLocation.x() + childLogicalLeftMargin);
-          setLogicalTopForChild(childBox, floatLogicalLocation.y() +
-                                              marginBeforeForChild(childBox));
-#if ENABLE(CSS_EXCLUSIONS)
-        }
-#endif
+        setLogicalLeftForChild(
+            childBox, floatLogicalLocation.x() + childLogicalLeftMargin);
+        setLogicalTopForChild(childBox, floatLogicalLocation.y() +
+                                            marginBeforeForChild(childBox));
 
         if (childBlock)
           childBlock->setChildNeedsLayout(true, MarkOnlyThis);
@@ -5473,8 +5433,6 @@ LayoutUnit RenderBlock::addOverhangingFloats(RenderBlock* child,
     LayoutUnit logicalBottom = childLogicalTop + logicalBottomForFloat;
     lowestFloatLogicalBottom = max(lowestFloatLogicalBottom, logicalBottom);
 
-    // FIXME: Bug 106927 Handle situations where float and shape-outside
-    // overflow differently.
     if (logicalBottom > logicalHeight()) {
       // If the object is not in the list, we add it now.
       if (!containsFloat(r->m_renderer)) {
@@ -6081,8 +6039,8 @@ static VisiblePosition positionForPointRespectingEditingBoundaries(
     RenderBox* child,
     const LayoutPoint& pointInParentCoordinates) {
   LayoutPoint childLocation = child->location();
-  if (child->isInFlowPositioned())
-    childLocation += child->offsetForInFlowPosition();
+  if (child->hasPaintOffset())
+    childLocation += child->paintOffset();
 
   // FIXME: This is wrong if the child's writing-mode is different from the
   // parent's.
