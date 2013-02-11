@@ -315,7 +315,6 @@ void DumpRenderTree::resetToConsistentStateBeforeTesting(
   settings->setSansSerifFontFamily("Arial");
   settings->setStandardFontFamily("Times");
   settings->setXSSAuditorEnabled(false);
-  settings->setFrameFlatteningEnabled(false);
   settings->setMaximumPagesInCache(0);
   settings->setPluginsEnabled(true);
 

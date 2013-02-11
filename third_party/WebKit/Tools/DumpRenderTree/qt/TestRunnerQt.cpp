@@ -425,11 +425,6 @@ void TestRunner::evaluateInWebInspector(long callId, const QString& script) {
                                                      callId, script);
 }
 
-void TestRunner::setFrameFlatteningEnabled(bool enabled) {
-  DumpRenderTreeSupportQt::setFrameFlatteningEnabled(m_drt->pageAdapter(),
-                                                     enabled);
-}
-
 void TestRunner::goBack() {
   DumpRenderTreeSupportQt::goBack(m_drt->pageAdapter());
 }

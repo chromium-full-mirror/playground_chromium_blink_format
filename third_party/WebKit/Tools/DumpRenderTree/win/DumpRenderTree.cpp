@@ -912,7 +912,6 @@ static void resetDefaultsToConsistentValues(IWebPreferences* preferences) {
                  // <http://bugs.webkit.org/show_bug.cgi?id=25592>
     prefsPrivate->setJavaScriptCanAccessClipboard(TRUE);
     prefsPrivate->setXSSAuditorEnabled(FALSE);
-    prefsPrivate->setFrameFlatteningEnabled(FALSE);
     prefsPrivate->setOfflineWebApplicationCacheEnabled(TRUE);
     prefsPrivate->setLoadsSiteIconsIgnoringImageLoadingPreference(FALSE);
   }
