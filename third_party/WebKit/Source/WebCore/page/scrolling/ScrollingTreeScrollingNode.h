@@ -46,7 +46,7 @@ class ScrollingTreeScrollingNode : public ScrollingTreeNode {
                                                        ScrollingNodeID);
   virtual ~ScrollingTreeScrollingNode();
 
-  virtual void update(ScrollingStateNode*) OVERRIDE;
+  virtual void updateBeforeChildren(ScrollingStateNode*) OVERRIDE;
 
   // FIXME: We should implement this when we support ScrollingTreeScrollingNodes
   // as children.
