@@ -413,7 +413,7 @@ bool IDBRequest::hasPendingActivity() const {
   //        get a handle to us and we have event listeners. This is order to
   //        handle
   //        user generated events properly.
-  return m_hasPendingActivity || ActiveDOMObject::hasPendingActivity();
+  return m_hasPendingActivity;
 }
 
 void IDBRequest::stop() {

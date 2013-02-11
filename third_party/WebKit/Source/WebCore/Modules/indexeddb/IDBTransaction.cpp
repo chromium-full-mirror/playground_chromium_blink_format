@@ -343,7 +343,7 @@ bool IDBTransaction::hasPendingActivity() const {
   //        get a handle to us or any child request object and any of those have
   //        event listeners. This is  in order to handle user generated events
   //        properly.
-  return m_hasPendingActivity || ActiveDOMObject::hasPendingActivity();
+  return m_hasPendingActivity;
 }
 
 IDBTransaction::Mode IDBTransaction::stringToMode(
