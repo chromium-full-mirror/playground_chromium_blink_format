@@ -42,9 +42,8 @@
 
 namespace WebCore {
 
-static const char* const UserInitiatedProfileName =
+static const char* const UserInitiatedProfileNameHeap =
     "org.webkit.profiles.user-initiated";
-static const char* const HeapProfileType = "HEAP";
 
 PassOwnPtr<InspectorHeapProfilerAgent> InspectorHeapProfilerAgent::create(
     InstrumentingAgents* instrumentingAgents,
@@ -187,7 +186,7 @@ void InspectorHeapProfilerAgent::takeHeapSnapshot(ErrorString*,
   };
 
   String title =
-      makeString(UserInitiatedProfileName, '.',
+      makeString(UserInitiatedProfileNameHeap, '.',
                  String::number(m_nextUserInitiatedHeapSnapshotNumber));
   ++m_nextUserInitiatedHeapSnapshotNumber;
 
