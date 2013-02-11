@@ -117,11 +117,15 @@ void PluginProcessConnectionManager::removePluginProcessConnection(
 }
 
 void PluginProcessConnectionManager::pluginProcessCrashed(
+    CoreIPC::Connection*,
     const String& pluginPath,
-    PluginProcess::Type processType) {
+    uint32_t opaquePluginType) {
   MutexLocker locker(m_pathsAndConnectionsMutex);
   CoreIPC::Connection* connection =
-      m_pathsAndConnections.get(std::make_pair(pluginPath, processType)).get();
+      m_pathsAndConnections
+          .get(std::make_pair(
+              pluginPath, static_cast<PluginProcess::Type>(opaquePluginType)))
+          .get();
 
   // It's OK for connection to be null here; it will happen if this web process
   // doesn't know

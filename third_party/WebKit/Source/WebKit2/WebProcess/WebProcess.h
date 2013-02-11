@@ -246,12 +246,6 @@ class WebProcess : public ChildProcess,
                            uint64_t callbackID);
 #endif
 
-#if ENABLE(PLUGIN_PROCESS)
-  void pluginProcessCrashed(CoreIPC::Connection*,
-                            const String& pluginPath,
-                            uint32_t processType);
-#endif
-
   void startMemorySampler(const SandboxExtension::Handle&,
                           const String&,
                           const double);
@@ -312,9 +306,6 @@ class WebProcess : public ChildProcess,
   // Implemented in generated WebProcessMessageReceiver.cpp
   void didReceiveWebProcessMessage(CoreIPC::Connection*,
                                    CoreIPC::MessageDecoder&);
-  void didReceiveWebProcessMessageOnConnectionWorkQueue(
-      CoreIPC::Connection*,
-      OwnPtr<CoreIPC::MessageDecoder>&);
 
   RefPtr<WebConnectionToUIProcess> m_webConnection;
 
