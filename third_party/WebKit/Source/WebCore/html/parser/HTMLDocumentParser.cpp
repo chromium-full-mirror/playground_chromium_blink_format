@@ -95,6 +95,7 @@ HTMLDocumentParser::HTMLDocumentParser(HTMLDocument* document,
       m_weakFactory(this)
 #endif
       ,
+      m_preloader(adoptPtr(new HTMLResourcePreloader(document))),
       m_endWasDelayed(false),
       m_haveBackgroundParser(false),
       m_pumpSessionNestingLevel(0) {
@@ -456,10 +457,10 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode) {
     ASSERT(m_tokenizer->state() == HTMLTokenizerState::DataState);
     if (!m_preloadScanner) {
       m_preloadScanner =
-          adoptPtr(new HTMLPreloadScanner(document(), m_options));
+          adoptPtr(new HTMLPreloadScanner(m_options, document()->url()));
       m_preloadScanner->appendToEnd(m_input.current());
     }
-    m_preloadScanner->scan();
+    m_preloadScanner->scan(m_preloader.get(), document()->baseElementURL());
   }
 
   InspectorInstrumentation::didWriteHTML(
@@ -543,9 +544,10 @@ void HTMLDocumentParser::insert(const SegmentedString& source) {
     // the main scanner can't deal with insertions.
     if (!m_insertionPreloadScanner)
       m_insertionPreloadScanner =
-          adoptPtr(new HTMLPreloadScanner(document(), m_options));
+          adoptPtr(new HTMLPreloadScanner(m_options, document()->url()));
     m_insertionPreloadScanner->appendToEnd(source);
-    m_insertionPreloadScanner->scan();
+    m_insertionPreloadScanner->scan(m_preloader.get(),
+                                    document()->baseElementURL());
   }
 
   endIfDelayed();
@@ -613,7 +615,7 @@ void HTMLDocumentParser::append(const SegmentedString& source) {
     } else {
       m_preloadScanner->appendToEnd(source);
       if (isWaitingForScripts())
-        m_preloadScanner->scan();
+        m_preloadScanner->scan(m_preloader.get(), document()->baseElementURL());
     }
   }
 
@@ -793,7 +795,7 @@ void HTMLDocumentParser::stopWatchingForLoad(CachedResource* cachedScript) {
 void HTMLDocumentParser::appendCurrentInputStreamToPreloadScannerAndScan() {
   ASSERT(m_preloadScanner);
   m_preloadScanner->appendToEnd(m_input.current());
-  m_preloadScanner->scan();
+  m_preloadScanner->scan(m_preloader.get(), document()->baseElementURL());
 }
 
 void HTMLDocumentParser::notifyFinished(CachedResource* cachedResource) {
