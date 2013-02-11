@@ -31,6 +31,8 @@
 
 namespace WebCore {
 
+typedef void (*LowMemoryHandler)(bool critical);
+
 class MemoryPressureHandler {
   WTF_MAKE_FAST_ALLOCATED;
 
@@ -38,19 +40,26 @@ class MemoryPressureHandler {
   friend MemoryPressureHandler& memoryPressureHandler();
 
   void install();
+
+  void setLowMemoryHandler(LowMemoryHandler handler) {
+    ASSERT(!m_installed);
+    m_lowMemoryHandler = handler;
+  }
+
+ private:
   void uninstall();
 
   void holdOff(unsigned);
 
- private:
   MemoryPressureHandler();
   ~MemoryPressureHandler();
 
   void respondToMemoryPressure();
-  void releaseMemory(bool critical);
+  static void releaseMemory(bool critical);
 
   bool m_installed;
   time_t m_lastRespondTime;
+  LowMemoryHandler m_lowMemoryHandler;
 };
 
 // Function to obtain the global memory pressure object.
