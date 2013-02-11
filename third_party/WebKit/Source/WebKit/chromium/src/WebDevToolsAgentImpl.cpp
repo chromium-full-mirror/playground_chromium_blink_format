@@ -757,7 +757,7 @@ bool WebDevToolsAgent::shouldInterruptForMessage(const WebString& message) {
                  [InspectorBackendDispatcher::kProfiler_getCPUProfileCmd] ||
          commandName ==
              InspectorBackendDispatcher::commandNames
-                 [InspectorBackendDispatcher::kProfiler_getHeapSnapshotCmd];
+                 [InspectorBackendDispatcher::kHeapProfiler_getHeapSnapshotCmd];
 }
 
 void WebDevToolsAgent::processPendingMessages() {
