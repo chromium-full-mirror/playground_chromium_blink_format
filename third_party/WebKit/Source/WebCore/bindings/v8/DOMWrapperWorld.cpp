@@ -81,7 +81,7 @@ static void isolatedWorldWeakCallback(v8::Isolate* isolate,
 
 void DOMWrapperWorld::makeContextWeak(v8::Handle<v8::Context> context) {
   ASSERT(isIsolatedWorld());
-  ASSERT(isolated(context) == this);
+  ASSERT(getWorld(context) == this);
   v8::Isolate* isolate = context->GetIsolate();
   v8::Persistent<v8::Context>::New(isolate, context)
       .MakeWeak(isolate, this, isolatedWorldWeakCallback);

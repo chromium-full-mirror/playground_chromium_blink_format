@@ -68,7 +68,7 @@ DOMDataStore* DOMDataStore::current(v8::Isolate* isolate) {
 
   if (DOMWrapperWorld::isolatedWorldsExist()) {
     DOMWrapperWorld* isolatedWorld =
-        DOMWrapperWorld::isolated(v8::Context::GetEntered());
+        DOMWrapperWorld::getWorld(v8::Context::GetEntered());
     if (UNLIKELY(!!isolatedWorld))
       return isolatedWorld->isolatedWorldDOMDataStore();
   }

@@ -54,7 +54,7 @@ v8::Handle<v8::Value> V8XMLHttpRequest::constructorCallbackCustom(
 
   RefPtr<SecurityOrigin> securityOrigin;
   if (context->isDocument()) {
-    if (DOMWrapperWorld* world = worldForEnteredContextIfIsolated())
+    if (DOMWrapperWorld* world = worldForEnteredContext())
       securityOrigin = world->isolatedWorldSecurityOrigin();
   }
 
