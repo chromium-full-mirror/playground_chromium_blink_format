@@ -131,6 +131,9 @@ class ProcessingChangeGuard {
 InputHandler::InputHandler(WebPagePrivate* page)
     : m_webPage(page),
       m_currentFocusElement(0),
+      m_previousFocusableTextElement(0),
+      m_nextFocusableTextElement(0),
+      m_hasSubmitButton(false),
       m_inputModeEnabled(false),
       m_processingChange(false),
       m_shouldEnsureFocusTextElementVisibleOnSelectionChanged(false),
@@ -140,6 +143,7 @@ InputHandler::InputHandler(WebPagePrivate* page)
       m_composingTextEnd(0),
       m_pendingKeyboardVisibilityChange(NoChange),
       m_delayKeyboardVisibilityChange(false),
+      m_sendFormStateOnNextKeyboardRequest(false),
       m_request(0),
       m_processingTransactionId(-1),
       m_shouldNotifyWebView(true),
@@ -969,9 +973,11 @@ void InputHandler::setElementUnfocused(bool refocusOccuring) {
     finishComposition();
 
     // Only hide the keyboard if we aren't refocusing on a new input field.
-    if (!refocusOccuring)
+    if (!refocusOccuring) {
       notifyClientOfKeyboardVisibilityChange(false,
                                              true /* triggeredByFocusChange */);
+      m_webPage->m_client->showFormControls(false /* visible */);
+    }
 
     m_webPage->m_client->inputFocusLost();
 
@@ -990,6 +996,9 @@ void InputHandler::setElementUnfocused(bool refocusOccuring) {
   // Clear the node details.
   m_currentFocusElement = 0;
   m_currentFocusElementType = TextEdit;
+  m_previousFocusableTextElement = 0;
+  m_nextFocusableTextElement = 0;
+  m_hasSubmitButton = false;
 }
 
 bool InputHandler::isInputModeEnabled() const {
@@ -1016,1733 +1025,1852 @@ void InputHandler::setInputModeEnabled(bool active) {
     m_currentFocusElement->document()->frame()->selection()->setFocused(true);
 }
 
-static void addInputStyleMaskForKeyboardType(int64_t& inputMask,
-                                             VirtualKeyboardType keyboardType) {
-  switch (keyboardType) {
-    case VKBTypeUrl:
-      inputMask |= IMF_URL_TYPE;
-      break;
-    case VKBTypePassword:
-      inputMask |= IMF_PASSWORD_TYPE;
-      break;
-    case VKBTypePin:
-      inputMask |= IMF_PIN_TYPE;
-      break;
-    case VKBTypePhone:
-      inputMask |= IMF_PHONE_TYPE;
-      break;
-    case VKBTypeEmail:
-      inputMask |= IMF_EMAIL_TYPE;
-      break;
-    default:
-      break;
-  }
-}
+void InputHandler::updateFormState() {
+  m_previousFocusableTextElement = 0;
+  m_nextFocusableTextElement = 0;
+  m_hasSubmitButton = false;
 
-void InputHandler::setElementFocused(Element* element) {
-  ASSERT(DOMSupport::isTextBasedContentEditableElement(element));
-  ASSERT(element && element->document() && element->document()->frame());
-
-#ifdef ENABLE_SPELLING_LOG
-  BlackBerry::Platform::StopWatch timer;
-  timer.start();
-#endif
-
-  if (!element || !(element->document()))
+  if (!m_currentFocusElement || !m_currentFocusElement->isFormControlElement())
     return;
 
-  Frame* frame = element->document()->frame();
-  if (!frame)
+  HTMLFormElement* formElement =
+      static_cast<HTMLFormControlElement*>(m_currentFocusElement.get())->form();
+  if (!formElement)
     return;
 
-  if (frame->selection()->isFocused() != isInputModeEnabled())
-    frame->selection()->setFocused(isInputModeEnabled());
+  const Vector<FormAssociatedElement*> formElementList =
+      formElement->associatedElements();
+  int formElementCount = formElementList.size();
+  if (formElementCount < 2)
+    return;
 
-  // Ensure visible when refocusing.
-  // If device does not have physical keyboard, wait to ensure visible until VKB
-  // resizes viewport so that both animations are combined into one.
-  m_shouldEnsureFocusTextElementVisibleOnSelectionChanged =
-      isActiveTextEdit() || DeviceInfo::instance()->hasPhysicalKeyboard();
+  InputLog(Platform::LogLevelInfo,
+           "InputHandler::updateFormState form has %d fields",
+           formElementCount);
 
-  // Clear the existing focus node details.
-  setElementUnfocused(true /*refocusOccuring*/);
+  m_hasSubmitButton = true;
+  for (int focusElementId = 0; focusElementId < formElementCount;
+       focusElementId++) {
+    if (toHTMLElement(formElementList[focusElementId]) != m_currentFocusElement)
+      continue;
 
-  // Mark this element as active and add to frame set.
-  m_currentFocusElement = element;
-  m_currentFocusElementType = TextEdit;
+    // Found the focused element, get the next and previous elements if they
+    // exist.
 
-  // Send details to the client about this element.
-  BlackBerryInputType type = elementType(element);
-  m_currentFocusElementTextEditMask = inputStyle(type, element);
-
-  VirtualKeyboardType keyboardType = keyboardTypeAttribute(element);
-  if (keyboardType == VKBTypeNotSet)
-    keyboardType = convertInputTypeToVKBType(type);
-
-  addInputStyleMaskForKeyboardType(m_currentFocusElementTextEditMask,
-                                   keyboardType);
-
-  VirtualKeyboardEnterKeyType enterKeyType =
-      keyboardEnterKeyTypeAttribute(element);
-
-  if (enterKeyType == VKBEnterKeyNotSet && type != InputTypeTextArea) {
-    if (element->isFormControlElement()) {
-      const HTMLFormControlElement* formElement =
-          static_cast<const HTMLFormControlElement*>(element);
-      if (formElement->form() && formElement->form()->defaultButton())
-        enterKeyType = VKBEnterKeySubmit;
+    // Previous
+    for (int previousElementId = focusElementId - 1; previousElementId >= 0;
+         previousElementId--) {
+      Element* element = const_cast<HTMLElement*>(
+          toHTMLElement(formElementList[previousElementId]));
+      if (DOMSupport::isTextBasedContentEditableElement(element)) {
+        m_previousFocusableTextElement = element;
+        InputLog(Platform::LogLevelInfo,
+                 "InputHandler::updateFormState found previous element");
+        break;
+      }
+    }
+    // Next
+    for (int nextElementId = focusElementId + 1;
+         nextElementId < formElementCount; nextElementId++) {
+      Element* element = const_cast<HTMLElement*>(
+          toHTMLElement(formElementList[nextElementId]));
+      if (DOMSupport::isTextBasedContentEditableElement(element)) {
+        m_nextFocusableTextElement = element;
+        InputLog(Platform::LogLevelInfo,
+                 "InputHandler::updateFormState found next element");
+        break;
+      }
     }
   }
 
-  FocusLog(Platform::LogLevelInfo,
-           "InputHandler::setElementFocused, Type=%d, Style=%lld, Keyboard "
-           "Type=%d, Enter Key=%d",
-           type, m_currentFocusElementTextEditMask, keyboardType, enterKeyType);
-
-  m_webPage->m_client->inputFocusGained(m_currentFocusElementTextEditMask,
-                                        keyboardType, enterKeyType);
-
-  handleInputLocaleChanged(m_webPage->m_webSettings->isWritingDirectionRTL());
-
-  if (!m_delayKeyboardVisibilityChange)
-    notifyClientOfKeyboardVisibilityChange(true,
-                                           true /* triggeredByFocusChange */);
-
-#ifdef ENABLE_SPELLING_LOG
-  SpellingLog(
-      Platform::LogLevelInfo,
-      "InputHandler::setElementFocused Focusing the field took %f seconds.",
-      timer.elapsed());
-#endif
-
-  // Check if the field should be spellchecked.
-  if (!shouldSpellCheckElement(element) || !isActiveTextEdit())
-    return;
-
-  // Spellcheck the field in its entirety.
-  VisibleSelection focusedBlock =
-      DOMSupport::visibleSelectionForInputElement(element);
-  m_spellingHandler->spellCheckTextBlock(focusedBlock,
-                                         TextCheckingProcessBatch);
-
-#ifdef ENABLE_SPELLING_LOG
-  SpellingLog(Platform::LogLevelInfo,
-              "InputHandler::setElementFocused Spellchecking the field "
-              "increased the total time to focus to %f seconds.",
-              timer.elapsed());
-#endif
-}
-
-bool InputHandler::shouldSpellCheckElement(const Element* element) const {
-  DOMSupport::AttributeState spellCheckAttr =
-      DOMSupport::elementSupportsSpellCheck(element);
-
-  // Explicitly set to off.
-  if (spellCheckAttr == DOMSupport::Off)
-    return false;
-
-  // Undefined and part of a set of cases which we do not wish to check. This
-  // includes user names and email addresses, so we are piggybacking on
-  // NoAutocomplete cases.
-  if (spellCheckAttr == DOMSupport::Default &&
-      (m_currentFocusElementTextEditMask & NO_AUTO_TEXT))
-    return false;
-
-  // Check if the system spell check setting is off
-  return m_spellCheckStatusConfirmed ? m_globalSpellCheckStatus : true;
-}
-
-void InputHandler::stopPendingSpellCheckRequests() {
-  m_spellingHandler->setSpellCheckActive(false);
-}
-
-void InputHandler::redrawSpellCheckDialogIfRequired(
-    const bool shouldMoveDialog) {
-  if (didSpellCheckWord()) {
-    imf_sp_text_t spellCheckingOptionRequest;
-    spellCheckingOptionRequest.startTextPosition = 0;
-    spellCheckingOptionRequest.endTextPosition = 0;
-    WebCore::IntSize screenOffset(-1, -1);
-    requestSpellingCheckingOptions(spellCheckingOptionRequest, screenOffset,
-                                   shouldMoveDialog);
+  if (!m_nextFocusableTextElement && !m_previousFocusableTextElement) {
+    m_hasSubmitButton = false;
+    InputLog(Platform::LogLevelInfo,
+             "InputHandler::updateFormState no valid elements found, clearing "
+             "state.");
   }
-}
 
-bool InputHandler::openDatePopup(HTMLInputElement* element,
-                                 BlackBerryInputType type) {
-  if (!element || element->isDisabledOrReadOnly() ||
-      !DOMSupport::isDateTimeInputField(element))
-    return false;
-
-  if (isActiveTextEdit())
-    clearCurrentFocusElement();
-
-  switch (type) {
-    case BlackBerry::Platform::InputTypeDate:
-    case BlackBerry::Platform::InputTypeTime:
-    case BlackBerry::Platform::InputTypeDateTime:
-    case BlackBerry::Platform::InputTypeDateTimeLocal:
-    case BlackBerry::Platform::InputTypeMonth: {
-      // Date input have button appearance, we hide caret when they get clicked.
-      element->document()->frame()->selection()->setCaretVisible(false);
-
-      // Check if popup already exists, close it if does.
-      m_webPage->m_page->chrome()->client()->closePagePopup(0);
-      WTF::String value = element->value();
-      WTF::String min = element->getAttribute(HTMLNames::minAttr).string();
-      WTF::String max = element->getAttribute(HTMLNames::maxAttr).string();
-      double step = element->getAttribute(HTMLNames::stepAttr).toDouble();
-
-      DatePickerClient* client =
-          new DatePickerClient(type, value, min, max, step, m_webPage, element);
-      return m_webPage->m_page->chrome()->client()->openPagePopup(
-          client, WebCore::IntRect());
-    }
-    default:  // Other types not supported
-      return false;
-  }
-}
-
-bool InputHandler::openColorPopup(HTMLInputElement* element) {
-  if (!element || element->isDisabledOrReadOnly() ||
-      !DOMSupport::isColorInputField(element))
-    return false;
-
-  if (isActiveTextEdit())
-    clearCurrentFocusElement();
-
-  m_currentFocusElement = element;
-  m_currentFocusElementType = TextPopup;
-
-  // Check if popup already exists, close it if does.
-  m_webPage->m_page->chrome()->client()->closePagePopup(0);
-
-  ColorPickerClient* client =
-      new ColorPickerClient(element->value(), m_webPage, element);
-  return m_webPage->m_page->chrome()->client()->openPagePopup(
-      client, WebCore::IntRect());
-}
-
-void InputHandler::setInputValue(const WTF::String& value) {
-  if (!isActiveTextPopup())
-    return;
-
-  HTMLInputElement* inputElement =
-      static_cast<HTMLInputElement*>(m_currentFocusElement.get());
-  inputElement->setValue(value);
-  clearCurrentFocusElement();
-}
-
-void InputHandler::nodeTextChanged(const Node* node) {
-  if (processingChange() || !node || node != m_currentFocusElement ||
-      !m_shouldNotifyWebView)
-    return;
-
-  InputLog(Platform::LogLevelInfo, "InputHandler::nodeTextChanged");
-
-  m_webPage->m_client->inputTextChanged();
-
-  // Remove the attributed text markers as the previous call triggered an end to
-  // the composition.
-  removeAttributedTextMarker();
-}
-
-WebCore::IntRect InputHandler::boundingBoxForInputField() {
-  if (!isActiveTextEdit())
-    return WebCore::IntRect();
-
-  if (!m_currentFocusElement->renderer())
-    return WebCore::IntRect();
-
-  // type="search" can have a 'X', so take the inner block bounding box to not
-  // include it.
-  if (HTMLInputElement* element = m_currentFocusElement->toInputElement())
-    if (element->isSearchField())
-      return element->innerBlockElement()
-          ->renderer()
-          ->absoluteBoundingBoxRect();
-
-  return m_currentFocusElement->renderer()->absoluteBoundingBoxRect();
-}
-
-void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
-  if (!isActiveTextEdit() || !isInputModeEnabled() ||
-      !m_currentFocusElement->document())
-    return;
-
-  if (!(Platform::Settings::instance()
-            ->allowedScrollAdjustmentForInputFields() &
-        scrollType))
-    return;
-
-  // Fixed position elements cannot be scrolled into view.
-  if (DOMSupport::isFixedPositionOrHasFixedPositionAncestor(
-          m_currentFocusElement->renderer()))
-    return;
-
-  Frame* elementFrame = m_currentFocusElement->document()->frame();
-  if (!elementFrame)
-    return;
-
-  Frame* mainFrame = m_webPage->mainFrame();
-  if (!mainFrame)
-    return;
-
-  FrameView* mainFrameView = mainFrame->view();
-  if (!mainFrameView)
-    return;
-
-  WebCore::IntRect selectionFocusRect;
-  switch (elementFrame->selection()->selectionType()) {
-    case VisibleSelection::CaretSelection:
-      selectionFocusRect = elementFrame->selection()->absoluteCaretBounds();
-      break;
-    case VisibleSelection::RangeSelection: {
-      Position selectionPosition;
-      if (m_webPage->m_selectionHandler->lastUpdatedEndPointIsValid())
-        selectionPosition = elementFrame->selection()->end();
-      else
-        selectionPosition = elementFrame->selection()->start();
-      selectionFocusRect =
-          VisiblePosition(selectionPosition).absoluteCaretBounds();
-      break;
-    }
-    case VisibleSelection::NoSelection:
-      m_shouldEnsureFocusTextElementVisibleOnSelectionChanged = true;
+  void InputHandler::focusNextField() {
+    if (!m_nextFocusableTextElement)
       return;
+
+    m_nextFocusableTextElement->focus();
   }
 
-  int fontHeight = selectionFocusRect.height();
+  void InputHandler::focusPreviousField() {
+    if (!m_previousFocusableTextElement)
+      return;
 
-  // If the text is too small, zoom in to make it a minimum size.
-  // The minimum size being defined as 3 mm is a good value based on my
-  // observations.
-  static const int s_minimumTextHeightInPixels =
-      Graphics::Screen::primaryScreen()->heightInMMToPixels(3);
+    m_previousFocusableTextElement->focus();
+  }
 
-  double zoomScaleRequired;
-  if (m_webPage->isUserScalable() && fontHeight &&
-      fontHeight * m_webPage->currentScale() < s_minimumTextHeightInPixels &&
-      !isRunningDrt())
-    zoomScaleRequired =
-        static_cast<double>(s_minimumTextHeightInPixels) / fontHeight;
-  else
-    zoomScaleRequired = m_webPage->currentScale();  // Don't scale.
+  void InputHandler::submitForm() {
+    if (!m_hasSubmitButton)
+      return;
 
-  // Zoom level difference must exceed the given threshold before we perform a
-  // zoom animation.
-  if (abs(zoomScaleRequired - m_webPage->currentScale()) <
-      zoomAnimationThreshold)
-    zoomScaleRequired = m_webPage->currentScale();  // Don't scale.
+    HTMLFormElement* formElement =
+        static_cast<HTMLFormControlElement*>(m_currentFocusElement.get())
+            ->form();
+    if (!formElement)
+      return;
 
-  // The scroll location we should go to given the zoom required, could be
-  // adjusted later.
-  WebCore::FloatPoint offset(
-      selectionFocusRect.location().x() - m_webPage->scrollPosition().x(),
-      selectionFocusRect.location().y() - m_webPage->scrollPosition().y());
-  double inverseScale = zoomScaleRequired / m_webPage->currentScale();
-  WebCore::IntPoint destinationScrollLocation = WebCore::IntPoint(
-      max(0, static_cast<int>(roundf(selectionFocusRect.location().x() -
-                                     offset.x() / inverseScale))),
-      max(0, static_cast<int>(roundf(selectionFocusRect.location().y() -
-                                     offset.y() / inverseScale))));
+    InputLog(Platform::LogLevelInfo, "InputHandler::submitForm triggered");
+    if (elementType(m_currentFocusElement.get()) == InputTypeTextArea)
+      formElement->submit();
+    else
+      handleKeyboardInput(
+          Platform::KeyboardEvent(KEYCODE_RETURN,
+                                  Platform::KeyboardEvent::KeyChar, 0),
+          false /* changeIsPartOfComposition */);
+  }
 
-  if (elementFrame != mainFrame) {  // Element is in a subframe.
-    // Remove any scroll offset within the subframe to get the point relative to
-    // the main frame.
-    selectionFocusRect.move(-elementFrame->view()->scrollPosition().x(),
-                            -elementFrame->view()->scrollPosition().y());
-
-    // Adjust the selection rect based on the frame offset in relation to the
-    // main frame if it's a subframe.
-    if (elementFrame->ownerRenderer()) {
-      WebCore::IntPoint frameOffset =
-          elementFrame->ownerRenderer()->absoluteContentBox().location();
-      selectionFocusRect.move(frameOffset.x(), frameOffset.y());
+  static void addInputStyleMaskForKeyboardType(
+      int64_t & inputMask, VirtualKeyboardType keyboardType) {
+    switch (keyboardType) {
+      case VKBTypeUrl:
+        inputMask |= IMF_URL_TYPE;
+        break;
+      case VKBTypePassword:
+        inputMask |= IMF_PASSWORD_TYPE;
+        break;
+      case VKBTypePin:
+        inputMask |= IMF_PIN_TYPE;
+        break;
+      case VKBTypePhone:
+        inputMask |= IMF_PHONE_TYPE;
+        break;
+      case VKBTypeEmail:
+        inputMask |= IMF_EMAIL_TYPE;
+        break;
+      default:
+        break;
     }
   }
 
-  bool shouldConstrainScrollingToContentEdge = true;
-  Position start = elementFrame->selection()->start();
-  if (start.anchorNode() && start.anchorNode()->renderer()) {
-    if (RenderLayer* layer = start.anchorNode()->renderer()->enclosingLayer()) {
-      // Screen rect after the required zoom.
-      WebCore::IntRect actualScreenRect = WebCore::IntRect(
-          destinationScrollLocation.x(), destinationScrollLocation.y(),
-          m_webPage->actualVisibleSize().width() / inverseScale,
-          m_webPage->actualVisibleSize().height() / inverseScale);
+  void InputHandler::setElementFocused(Element * element) {
+    ASSERT(DOMSupport::isTextBasedContentEditableElement(element));
+    ASSERT(element && element->document() && element->document()->frame());
 
-      ScrollAlignment horizontalScrollAlignment =
-          ScrollAlignment::alignToEdgeIfNeeded;
-      ScrollAlignment verticalScrollAlignment =
-          ScrollAlignment::alignToEdgeIfNeeded;
+#ifdef ENABLE_SPELLING_LOG
+    BlackBerry::Platform::StopWatch timer;
+    timer.start();
+#endif
 
-      if (scrollType != EdgeIfNeeded) {
-        // Align the selection rect if possible so that we show the field's
-        // outline if the caret is at the edge of the field.
-        if (RenderObject* focusedRenderer = m_currentFocusElement->renderer()) {
-          WebCore::IntRect nodeOutlineBounds =
-              focusedRenderer->absoluteOutlineBounds();
-          WebCore::IntRect caretAtEdgeRect = rectForCaret(0);
-          int paddingX = abs(caretAtEdgeRect.x() - nodeOutlineBounds.x());
-          int paddingY = abs(caretAtEdgeRect.y() - nodeOutlineBounds.y());
+    if (!element || !(element->document()))
+      return;
 
-          if (selectionFocusRect.x() - paddingX == nodeOutlineBounds.x())
-            selectionFocusRect.setX(nodeOutlineBounds.x());
-          else if (selectionFocusRect.maxX() + paddingX ==
-                   nodeOutlineBounds.maxX())
-            selectionFocusRect.setX(nodeOutlineBounds.maxX() -
-                                    selectionFocusRect.width());
-          if (selectionFocusRect.y() - paddingY == nodeOutlineBounds.y())
-            selectionFocusRect.setY(nodeOutlineBounds.y() -
-                                    selectionFocusRect.height());
-          else if (selectionFocusRect.maxY() + paddingY ==
-                   nodeOutlineBounds.maxY())
-            selectionFocusRect.setY(nodeOutlineBounds.maxY() -
-                                    selectionFocusRect.height());
+    Frame* frame = element->document()->frame();
+    if (!frame)
+      return;
 
-          // If the editing point is on the left hand side of the screen when
-          // the node's
-          // rect is edge aligned, edge align the node rect.
-          if (selectionFocusRect.x() - caretAtEdgeRect.x() <
-              actualScreenRect.width() / 2)
-            selectionFocusRect.setX(nodeOutlineBounds.x());
-          else
-            horizontalScrollAlignment = ScrollAlignment::alignCenterIfNeeded;
-        }
-        verticalScrollAlignment = (scrollType == CenterAlways)
-                                      ? ScrollAlignment::alignCenterAlways
-                                      : ScrollAlignment::alignCenterIfNeeded;
+    if (frame->selection()->isFocused() != isInputModeEnabled())
+      frame->selection()->setFocused(isInputModeEnabled());
+
+    // Ensure visible when refocusing.
+    // If device does not have physical keyboard, wait to ensure visible until
+    // VKB resizes viewport so that both animations are combined into one.
+    m_shouldEnsureFocusTextElementVisibleOnSelectionChanged =
+        isActiveTextEdit() || DeviceInfo::instance()->hasPhysicalKeyboard();
+
+    // Clear the existing focus node details.
+    setElementUnfocused(true /*refocusOccuring*/);
+
+    // Mark this element as active and add to frame set.
+    m_currentFocusElement = element;
+    m_currentFocusElementType = TextEdit;
+    updateFormState();
+
+    if (isInputModeEnabled() && !m_delayKeyboardVisibilityChange)
+      m_webPage->m_client->showFormControls(m_hasSubmitButton /* visible */,
+                                            m_previousFocusableTextElement,
+                                            m_nextFocusableTextElement);
+    else
+      m_sendFormStateOnNextKeyboardRequest = true;
+
+    // Send details to the client about this element.
+    BlackBerryInputType type = elementType(element);
+    m_currentFocusElementTextEditMask = inputStyle(type, element);
+
+    VirtualKeyboardType keyboardType = keyboardTypeAttribute(element);
+    if (keyboardType == VKBTypeNotSet)
+      keyboardType = convertInputTypeToVKBType(type);
+
+    addInputStyleMaskForKeyboardType(m_currentFocusElementTextEditMask,
+                                     keyboardType);
+
+    VirtualKeyboardEnterKeyType enterKeyType =
+        keyboardEnterKeyTypeAttribute(element);
+
+    if (enterKeyType == VKBEnterKeyNotSet && type != InputTypeTextArea) {
+      if (element->isFormControlElement()) {
+        const HTMLFormControlElement* formElement =
+            static_cast<const HTMLFormControlElement*>(element);
+        if (formElement->form() && formElement->form()->defaultButton())
+          enterKeyType = VKBEnterKeySubmit;
       }
-
-      // Pad the rect to improve the visual appearance.
-      // Convert the padding back from transformed to ensure a consistent
-      // padding regardless of
-      // zoom level as controls do not zoom.
-      static const int s_focusRectPaddingSize =
-          Graphics::Screen::primaryScreen()->heightInMMToPixels(3);
-      selectionFocusRect.inflate(
-          m_webPage
-              ->mapFromTransformed(WebCore::IntSize(0, s_focusRectPaddingSize))
-              .height());
-
-      WebCore::IntRect revealRect(layer->getRectToExpose(
-          actualScreenRect, selectionFocusRect, horizontalScrollAlignment,
-          verticalScrollAlignment));
-
-      // Don't constrain scroll position when animation finishes.
-      shouldConstrainScrollingToContentEdge = false;
-
-      // In order to adjust the scroll position to ensure the focused input
-      // field is visible,
-      // we allow overscrolling. However this overscroll has to be strictly
-      // allowed towards the
-      // bottom of the page on the y axis only, where the virtual keyboard pops
-      // up from.
-      destinationScrollLocation = revealRect.location();
-      destinationScrollLocation.clampNegativeToZero();
-      WebCore::IntPoint maximumScrollPosition = WebCore::IntPoint(
-          mainFrameView->contentsWidth() - actualScreenRect.width(),
-          mainFrameView->contentsHeight() - actualScreenRect.height());
-      destinationScrollLocation =
-          destinationScrollLocation.shrunkTo(maximumScrollPosition);
     }
-  }
 
-  if (destinationScrollLocation != mainFrameView->scrollPosition() ||
-      zoomScaleRequired != m_webPage->currentScale()) {
-    InputLog(
+    FocusLog(Platform::LogLevelInfo,
+             "InputHandler::setElementFocused, Type=%d, Style=%lld, Keyboard "
+             "Type=%d, Enter Key=%d",
+             type, m_currentFocusElementTextEditMask, keyboardType,
+             enterKeyType);
+
+    m_webPage->m_client->inputFocusGained(m_currentFocusElementTextEditMask,
+                                          keyboardType, enterKeyType);
+
+    handleInputLocaleChanged(m_webPage->m_webSettings->isWritingDirectionRTL());
+
+    if (!m_delayKeyboardVisibilityChange)
+      notifyClientOfKeyboardVisibilityChange(true,
+                                             true /* triggeredByFocusChange */);
+
+#ifdef ENABLE_SPELLING_LOG
+    SpellingLog(
         Platform::LogLevelInfo,
-        "InputHandler::ensureFocusTextElementVisible zooming in to %f from %f "
-        "and scrolling to point %s from %s",
-        zoomScaleRequired, m_webPage->currentScale(),
-        Platform::IntPoint(destinationScrollLocation).toString().c_str(),
-        Platform::IntPoint(mainFrameView->scrollPosition()).toString().c_str());
+        "InputHandler::setElementFocused Focusing the field took %f seconds.",
+        timer.elapsed());
+#endif
 
-    // Animate to given scroll position & zoom level
-    m_webPage->m_finalBlockPoint =
-        WebCore::FloatPoint(destinationScrollLocation);
-    m_webPage->m_blockZoomFinalScale = zoomScaleRequired;
-    m_webPage->m_shouldReflowBlock = false;
-    m_webPage->m_userPerformedManualZoom = true;
-    m_webPage->m_userPerformedManualScroll = true;
-    m_webPage->m_shouldConstrainScrollingToContentEdge =
-        shouldConstrainScrollingToContentEdge;
-    m_webPage->client()->animateBlockZoom(zoomScaleRequired,
-                                          m_webPage->m_finalBlockPoint);
-  }
-}
+    // Check if the field should be spellchecked.
+    if (!shouldSpellCheckElement(element) || !isActiveTextEdit())
+      return;
 
-void InputHandler::ensureFocusPluginElementVisible() {
-  if (!isActivePlugin() || !m_currentFocusElement->document())
-    return;
+    // Spellcheck the field in its entirety.
+    VisibleSelection focusedBlock =
+        DOMSupport::visibleSelectionForInputElement(element);
+    m_spellingHandler->spellCheckTextBlock(focusedBlock,
+                                           TextCheckingProcessBatch);
 
-  Frame* elementFrame = m_currentFocusElement->document()->frame();
-  if (!elementFrame)
-    return;
-
-  Frame* mainFrame = m_webPage->mainFrame();
-  if (!mainFrame)
-    return;
-
-  FrameView* mainFrameView = mainFrame->view();
-  if (!mainFrameView)
-    return;
-
-  WebCore::IntRect selectionFocusRect;
-
-  RenderWidget* renderWidget =
-      static_cast<RenderWidget*>(m_currentFocusElement->renderer());
-  if (renderWidget) {
-    PluginView* pluginView = static_cast<PluginView*>(renderWidget->widget());
-
-    if (pluginView)
-      selectionFocusRect = pluginView->ensureVisibleRect();
+#ifdef ENABLE_SPELLING_LOG
+    SpellingLog(Platform::LogLevelInfo,
+                "InputHandler::setElementFocused Spellchecking the field "
+                "increased the total time to focus to %f seconds.",
+                timer.elapsed());
+#endif
   }
 
-  if (selectionFocusRect.isEmpty())
-    return;
+  bool InputHandler::shouldSpellCheckElement(const Element* element) const {
+    DOMSupport::AttributeState spellCheckAttr =
+        DOMSupport::elementSupportsSpellCheck(element);
 
-  // FIXME: We may need to scroll the subframe (recursively) in the future.
-  // Revisit this...
-  if (elementFrame != mainFrame) {  // Element is in a subframe.
-    // Remove any scroll offset within the subframe to get the point relative to
-    // the main frame.
-    selectionFocusRect.move(-elementFrame->view()->scrollPosition().x(),
-                            -elementFrame->view()->scrollPosition().y());
+    // Explicitly set to off.
+    if (spellCheckAttr == DOMSupport::Off)
+      return false;
 
-    // Adjust the selection rect based on the frame offset in relation to the
-    // main frame if it's a subframe.
-    if (elementFrame->ownerRenderer()) {
-      WebCore::IntPoint frameOffset =
-          elementFrame->ownerRenderer()->absoluteContentBox().location();
-      selectionFocusRect.move(frameOffset.x(), frameOffset.y());
+    // Undefined and part of a set of cases which we do not wish to check. This
+    // includes user names and email addresses, so we are piggybacking on
+    // NoAutocomplete cases.
+    if (spellCheckAttr == DOMSupport::Default &&
+        (m_currentFocusElementTextEditMask & NO_AUTO_TEXT))
+      return false;
+
+    // Check if the system spell check setting is off
+    return m_spellCheckStatusConfirmed ? m_globalSpellCheckStatus : true;
+  }
+
+  void InputHandler::stopPendingSpellCheckRequests() {
+    m_spellingHandler->setSpellCheckActive(false);
+  }
+
+  void InputHandler::redrawSpellCheckDialogIfRequired(
+      const bool shouldMoveDialog) {
+    if (didSpellCheckWord()) {
+      imf_sp_text_t spellCheckingOptionRequest;
+      spellCheckingOptionRequest.startTextPosition = 0;
+      spellCheckingOptionRequest.endTextPosition = 0;
+      WebCore::IntSize screenOffset(-1, -1);
+      requestSpellingCheckingOptions(spellCheckingOptionRequest, screenOffset,
+                                     shouldMoveDialog);
     }
   }
 
-  WebCore::IntRect actualScreenRect = WebCore::IntRect(
-      mainFrameView->scrollPosition(), m_webPage->actualVisibleSize());
-  if (actualScreenRect.contains(selectionFocusRect))
-    return;
-
-  // Calculate a point such that the center of the requested rectangle
-  // is at the center of the screen. FIXME: If the element was partially on
-  // screen
-  // we might want to just bring the offscreen portion into view, someone needs
-  // to decide if that's the behavior we want or not.
-  WebCore::IntPoint pos(
-      selectionFocusRect.center().x() - actualScreenRect.width() / 2,
-      selectionFocusRect.center().y() - actualScreenRect.height() / 2);
-
-  mainFrameView->setScrollPosition(pos);
-}
-
-void InputHandler::ensureFocusElementVisible(bool centerInView) {
-  if (isActivePlugin())
-    ensureFocusPluginElementVisible();
-  else
-    ensureFocusTextElementVisible(centerInView ? CenterAlways : CenterIfNeeded);
-}
-
-void InputHandler::frameUnloaded(const Frame* frame) {
-  if (!isActiveTextEdit())
-    return;
-
-  if (m_currentFocusElement->document()->frame() != frame)
-    return;
-
-  FocusLog(Platform::LogLevelInfo, "InputHandler::frameUnloaded");
-
-  setElementUnfocused(false /*refocusOccuring*/);
-}
-
-void InputHandler::setDelayKeyboardVisibilityChange(bool value) {
-  m_delayKeyboardVisibilityChange = value;
-  m_pendingKeyboardVisibilityChange = NoChange;
-}
-
-void InputHandler::processPendingKeyboardVisibilityChange() {
-  if (!m_delayKeyboardVisibilityChange) {
-    ASSERT(m_pendingKeyboardVisibilityChange == NoChange);
-    return;
-  }
-
-  m_delayKeyboardVisibilityChange = false;
-
-  if (m_pendingKeyboardVisibilityChange == NoChange)
-    return;
-
-  notifyClientOfKeyboardVisibilityChange(m_pendingKeyboardVisibilityChange ==
-                                         Visible);
-  m_pendingKeyboardVisibilityChange = NoChange;
-}
-
-void InputHandler::notifyClientOfKeyboardVisibilityChange(
-    bool visible,
-    bool triggeredByFocusChange) {
-  // If we aren't ready for input, keyboard changes should be ignored.
-  if (!isInputModeEnabled() && visible)
-    return;
-
-  // If we are processing a change assume the keyboard is visbile to avoid
-  // flooding the VKB with show requests.
-  if (!triggeredByFocusChange && processingChange() && visible)
-    return;
-
-  if (!m_delayKeyboardVisibilityChange) {
-    m_webPage->showVirtualKeyboard(visible);
-    return;
-  }
-
-  m_pendingKeyboardVisibilityChange = visible ? Visible : NotVisible;
-}
-
-bool InputHandler::selectionAtStartOfElement() {
-  if (!isActiveTextEdit())
-    return false;
-
-  ASSERT(m_currentFocusElement->document() &&
-         m_currentFocusElement->document()->frame());
-
-  if (!selectionStart())
-    return true;
-
-  return false;
-}
-
-bool InputHandler::selectionAtEndOfElement() {
-  if (!isActiveTextEdit())
-    return false;
-
-  ASSERT(m_currentFocusElement->document() &&
-         m_currentFocusElement->document()->frame());
-
-  return selectionStart() == static_cast<int>(elementText().length());
-}
-
-int InputHandler::selectionStart() const {
-  return selectionPosition(true);
-}
-
-int InputHandler::selectionEnd() const {
-  return selectionPosition(false);
-}
-
-int InputHandler::selectionPosition(bool start) const {
-  if (!m_currentFocusElement->document() ||
-      !m_currentFocusElement->document()->frame())
-    return 0;
-
-  if (HTMLTextFormControlElement* controlElement =
-          DOMSupport::toTextControlElement(m_currentFocusElement.get()))
-    return start ? controlElement->selectionStart()
-                 : controlElement->selectionEnd();
-
-  FrameSelection caretSelection;
-  caretSelection.setSelection(
-      m_currentFocusElement->document()->frame()->selection()->selection());
-  RefPtr<Range> rangeSelection = caretSelection.selection().toNormalizedRange();
-  if (!rangeSelection)
-    return 0;
-
-  int selectionPointInNode =
-      start ? rangeSelection->startOffset() : rangeSelection->endOffset();
-  Node* containerNode =
-      start ? rangeSelection->startContainer() : rangeSelection->endContainer();
-
-  ExceptionCode ec;
-  RefPtr<Range> rangeForNode = rangeOfContents(m_currentFocusElement.get());
-  rangeForNode->setEnd(containerNode, selectionPointInNode, ec);
-  ASSERT(!ec);
-
-  return TextIterator::rangeLength(rangeForNode.get());
-}
-
-void InputHandler::selectionChanged() {
-  // This method can get called during WebPage shutdown process.
-  // If that is the case, just bail out since the client is not
-  // in a safe state of trust to request anything else from it.
-  if (!m_webPage->m_mainFrame)
-    return;
-
-  if (!isActiveTextEdit())
-    return;
-
-  if (processingChange())
-    return;
-
-  // Scroll the field if necessary. This must be done even if we are processing
-  // a change as the text change may have moved the caret. IMF doesn't require
-  // the update, but the user needs to see the caret.
-  if (m_shouldEnsureFocusTextElementVisibleOnSelectionChanged) {
-    ensureFocusTextElementVisible(EdgeIfNeeded);
-    m_shouldEnsureFocusTextElementVisibleOnSelectionChanged = false;
-  }
-
-  ASSERT(m_currentFocusElement->document() &&
-         m_currentFocusElement->document()->frame());
-
-  if (!m_shouldNotifyWebView)
-    return;
-
-  int newSelectionStart = selectionStart();
-  int newSelectionEnd = selectionEnd();
-
-  InputLog(Platform::LogLevelInfo,
-           "InputHandler::selectionChanged selectionStart=%u, selectionEnd=%u",
-           newSelectionStart, newSelectionEnd);
-
-  m_webPage->m_client->inputSelectionChanged(newSelectionStart,
-                                             newSelectionEnd);
-
-  // Remove the attributed text markers as the previous call triggered an end to
-  // the composition.
-  removeAttributedTextMarker();
-}
-
-bool InputHandler::setCursorPosition(int location) {
-  return setSelection(location, location);
-}
-
-bool InputHandler::setSelection(int start,
-                                int end,
-                                bool changeIsPartOfComposition) {
-  if (!isActiveTextEdit())
-    return false;
-
-  ASSERT(m_currentFocusElement->document() &&
-         m_currentFocusElement->document()->frame());
-
-  ProcessingChangeGuard guard(this);
-
-  VisibleSelection newSelection =
-      DOMSupport::visibleSelectionForRangeInputElement(
-          m_currentFocusElement.get(), start, end);
-  m_currentFocusElement->document()->frame()->selection()->setSelection(
-      newSelection,
-      changeIsPartOfComposition ? 0 : FrameSelection::CloseTyping |
-                                          FrameSelection::ClearTypingStyle);
-
-  InputLog(Platform::LogLevelInfo,
-           "InputHandler::setSelection selectionStart=%u, selectionEnd=%u",
-           start, end);
-
-  return start == selectionStart() && end == selectionEnd();
-}
-
-WebCore::IntRect InputHandler::rectForCaret(int index) {
-  if (!isActiveTextEdit())
-    return WebCore::IntRect();
-
-  ASSERT(m_currentFocusElement->document() &&
-         m_currentFocusElement->document()->frame());
-
-  if (index < 0 || index > static_cast<int>(elementText().length())) {
-    // Invalid request.
-    return WebCore::IntRect();
-  }
-
-  FrameSelection caretSelection;
-  caretSelection.setSelection(DOMSupport::visibleSelectionForRangeInputElement(
-                                  m_currentFocusElement.get(), index, index)
-                                  .visibleStart());
-  caretSelection.modify(FrameSelection::AlterationExtend, DirectionForward,
-                        CharacterGranularity);
-  return caretSelection.selection().visibleStart().absoluteCaretBounds();
-}
-
-void InputHandler::cancelSelection() {
-  if (!isActiveTextEdit())
-    return;
-
-  ASSERT(m_currentFocusElement->document() &&
-         m_currentFocusElement->document()->frame());
-
-  int selectionStartPosition = selectionStart();
-  ProcessingChangeGuard guard(this);
-  setCursorPosition(selectionStartPosition);
-}
-
-bool InputHandler::handleKeyboardInput(
-    const Platform::KeyboardEvent& keyboardEvent,
-    bool changeIsPartOfComposition) {
-  InputLog(
-      Platform::LogLevelInfo,
-      "InputHandler::handleKeyboardInput received character='%lc', type=%d",
-      keyboardEvent.character(), keyboardEvent.type());
-
-  // Clearing the m_shouldNotifyWebView state on any KeyboardEvent.
-  m_shouldNotifyWebView = true;
-
-  // Enable input mode if we are processing a key event.
-  setInputModeEnabled();
-
-  Platform::KeyboardEvent::Type type = keyboardEvent.type();
-  /*
-   * IMF sends us an unadultered KeyUp for all key presses. This key event
-   * should be allowed to be processed at all times.
-   * We bypass the check because the state of composition has no implication on
-   * this key event.
-   * In order to ensure we allow the correct key event through, we keep track of
-   * key down events with m_expectedKeyUpChar.
-  */
-  if (type == Platform::KeyboardEvent::KeyUp) {
-    // When IMF auto-capitalizes a KeyDown, say the first letter of a new
-    // sentence, our KeyUp will still be in lowercase.
-    if (m_expectedKeyUpChar == keyboardEvent.character() ||
-        (isASCIIUpper(m_expectedKeyUpChar) &&
-         m_expectedKeyUpChar == toASCIIUpper(keyboardEvent.character()))) {
-      m_expectedKeyUpChar = 0;
-      changeIsPartOfComposition = true;
-    }
-  }
-
-  // If we aren't specifically part of a composition, fail, IMF should never
-  // send key input
-  // while composing text. If IMF has failed, we should have already finished
-  // the
-  // composition manually. There is a caveat for KeyUp which is explained above.
-  if (!changeIsPartOfComposition && compositionActive())
-    return false;
-
-  ProcessingChangeGuard guard(this);
-
-  unsigned adjustedModifiers = keyboardEvent.modifiers();
-  if (WTF::isASCIIUpper(keyboardEvent.character()))
-    adjustedModifiers |= KEYMOD_SHIFT;
-
-  ASSERT(m_webPage->m_page->focusController());
-  bool keyboardEventHandled = false;
-  if (Frame* focusedFrame =
-          m_webPage->m_page->focusController()->focusedFrame()) {
-    bool isKeyChar = type == Platform::KeyboardEvent::KeyChar;
-
-    // If this is a KeyChar type then we handle it as a keydown followed by a
-    // key up.
-    if (isKeyChar)
-      type = Platform::KeyboardEvent::KeyDown;
-    else if (type == Platform::KeyboardEvent::KeyDown) {
-      m_expectedKeyUpChar = keyboardEvent.character();
-
-      m_shouldNotifyWebView = shouldNotifyWebView(keyboardEvent);
-    }
-
-    Platform::KeyboardEvent adjustedKeyboardEvent(keyboardEvent.character(),
-                                                  type, adjustedModifiers);
-    keyboardEventHandled = focusedFrame->eventHandler()->keyEvent(
-        PlatformKeyboardEvent(adjustedKeyboardEvent));
-
-    m_shouldNotifyWebView = true;
-
-    if (isKeyChar) {
-      type = Platform::KeyboardEvent::KeyUp;
-      adjustedKeyboardEvent = Platform::KeyboardEvent(keyboardEvent.character(),
-                                                      type, adjustedModifiers);
-      keyboardEventHandled =
-          focusedFrame->eventHandler()->keyEvent(
-              PlatformKeyboardEvent(adjustedKeyboardEvent)) ||
-          keyboardEventHandled;
-    }
-
-    if (!changeIsPartOfComposition && type == Platform::KeyboardEvent::KeyUp)
-      ensureFocusTextElementVisible(EdgeIfNeeded);
-  }
-  return keyboardEventHandled;
-}
-
-bool InputHandler::shouldNotifyWebView(
-    const Platform::KeyboardEvent& keyboardEvent) {
-  // If we receive the KeyDown of a Backspace or Enter key, set this flag to
-  // prevent sending unnecessary selection and caret changes to IMF.
-  return !(keyboardEvent.character() == KEYCODE_BACKSPACE ||
-           keyboardEvent.character() == KEYCODE_RETURN ||
-           keyboardEvent.character() == KEYCODE_KP_ENTER);
-}
-
-bool InputHandler::deleteSelection() {
-  if (!isActiveTextEdit())
-    return false;
-
-  ASSERT(m_currentFocusElement->document() &&
-         m_currentFocusElement->document()->frame());
-  Frame* frame = m_currentFocusElement->document()->frame();
-
-  if (frame->selection()->selectionType() != VisibleSelection::RangeSelection)
-    return false;
-
-  ASSERT(frame->editor());
-  return handleKeyboardInput(
-      Platform::KeyboardEvent(KEYCODE_BACKSPACE,
-                              Platform::KeyboardEvent::KeyDown, 0),
-      false /* changeIsPartOfComposition */);
-}
-
-void InputHandler::insertText(const WTF::String& string) {
-  if (!isActiveTextEdit())
-    return;
-
-  ASSERT(m_currentFocusElement->document() &&
-         m_currentFocusElement->document()->frame() &&
-         m_currentFocusElement->document()->frame()->editor());
-  Editor* editor = m_currentFocusElement->document()->frame()->editor();
-  editor->command("InsertText").execute(string);
-}
-
-void InputHandler::clearField() {
-  if (!isActiveTextEdit())
-    return;
-
-  ASSERT(m_currentFocusElement->document() &&
-         m_currentFocusElement->document()->frame() &&
-         m_currentFocusElement->document()->frame()->editor());
-  Editor* editor = m_currentFocusElement->document()->frame()->editor();
-
-  editor->command("SelectAll").execute();
-  editor->command("DeleteBackward").execute();
-}
-
-bool InputHandler::executeTextEditCommand(const WTF::String& commandName) {
-  ASSERT(m_webPage->focusedOrMainFrame() &&
-         m_webPage->focusedOrMainFrame()->editor());
-  Editor* editor = m_webPage->focusedOrMainFrame()->editor();
-
-  return editor->command(commandName).execute();
-}
-
-void InputHandler::cut() {
-  executeTextEditCommand("Cut");
-}
-
-void InputHandler::copy() {
-  executeTextEditCommand("Copy");
-}
-
-void InputHandler::paste() {
-  executeTextEditCommand("Paste");
-}
-
-void InputHandler::selectAll() {
-  executeTextEditCommand("SelectAll");
-}
-
-void InputHandler::addAttributedTextMarker(int start,
-                                           int end,
-                                           const AttributeTextStyle& style) {
-  if ((end - start) < 1 || end > static_cast<int>(elementText().length()))
-    return;
-
-  RefPtr<Range> markerRange = DOMSupport::visibleSelectionForRangeInputElement(
-                                  m_currentFocusElement.get(), start, end)
-                                  .toNormalizedRange();
-  m_currentFocusElement->document()->markers()->addMarker(
-      markerRange.get(), DocumentMarker::AttributeText,
-      WTF::String("Input Marker"), style);
-}
-
-void InputHandler::removeAttributedTextMarker() {
-  // Remove all attribute text markers.
-  if (m_currentFocusElement && m_currentFocusElement->document())
-    m_currentFocusElement->document()->markers()->removeMarkers(
-        DocumentMarker::AttributeText);
-
-  m_composingTextStart = 0;
-  m_composingTextEnd = 0;
-}
-
-void InputHandler::clearCurrentFocusElement() {
-  if (m_currentFocusElement)
-    m_currentFocusElement->blur();
-}
-
-bool InputHandler::willOpenPopupForNode(Node* node) {
-  // This method must be kept synchronized with InputHandler::didNodeOpenPopup.
-  if (!node)
-    return false;
-
-  ASSERT(!node->isInShadowTree());
-
-  if (node->hasTagName(HTMLNames::selectTag) ||
-      node->hasTagName(HTMLNames::optionTag)) {
-    // We open list popups for options and selects.
-    return true;
-  }
-
-  if (node->isElementNode()) {
-    Element* element = static_cast<Element*>(node);
-    if (DOMSupport::isPopupInputField(element))
-      return true;
-  }
-
-  return false;
-}
-
-bool InputHandler::didNodeOpenPopup(Node* node) {
-  // This method must be kept synchronized with
-  // InputHandler::willOpenPopupForNode.
-  if (!node)
-    return false;
-
-  ASSERT(!node->isInShadowTree());
-
-  if (node->hasTagName(HTMLNames::selectTag))
-    return openSelectPopup(static_cast<HTMLSelectElement*>(node));
-
-  if (node->hasTagName(HTMLNames::optionTag)) {
-    HTMLOptionElement* optionElement = static_cast<HTMLOptionElement*>(node);
-    return openSelectPopup(optionElement->ownerSelectElement());
-  }
-
-  if (HTMLInputElement* element = node->toInputElement()) {
-    if (DOMSupport::isDateTimeInputField(element))
-      return openDatePopup(element, elementType(element));
-
-    if (DOMSupport::isColorInputField(element))
-      return openColorPopup(element);
-  }
-  return false;
-}
-
-bool InputHandler::openSelectPopup(HTMLSelectElement* select) {
-  if (!select || select->disabled())
-    return false;
-
-  // If there's no view, do nothing and return.
-  if (!select->document()->view())
-    return false;
-
-  if (isActiveTextEdit())
-    clearCurrentFocusElement();
-
-  m_currentFocusElement = select;
-  m_currentFocusElementType = SelectPopup;
-
-  const WTF::Vector<HTMLElement*>& listItems = select->listItems();
-  int size = listItems.size();
-
-  bool multiple = select->multiple();
-  ScopeArray<BlackBerry::Platform::String> labels;
-  labels.reset(new BlackBerry::Platform::String[size]);
-
-  // Check if popup already exists, close it if does.
-  m_webPage->m_page->chrome()->client()->closePagePopup(0);
-
-  bool* enableds = 0;
-  int* itemTypes = 0;
-  bool* selecteds = 0;
-
-  if (size) {
-    enableds = new bool[size];
-    itemTypes = new int[size];
-    selecteds = new bool[size];
-    for (int i = 0; i < size; i++) {
-      if (listItems[i]->hasTagName(HTMLNames::optionTag)) {
-        HTMLOptionElement* option =
-            static_cast<HTMLOptionElement*>(listItems[i]);
-        labels[i] = option->textIndentedToRespectGroupLabel();
-        enableds[i] = option->disabled() ? 0 : 1;
-        selecteds[i] = option->selected();
-        itemTypes[i] =
-            option->parentNode() &&
-                    option->parentNode()->hasTagName(HTMLNames::optgroupTag)
-                ? TypeOptionInGroup
-                : TypeOption;
-      } else if (listItems[i]->hasTagName(HTMLNames::optgroupTag)) {
-        HTMLOptGroupElement* optGroup =
-            static_cast<HTMLOptGroupElement*>(listItems[i]);
-        labels[i] = optGroup->groupLabelText();
-        enableds[i] = optGroup->disabled() ? 0 : 1;
-        selecteds[i] = false;
-        itemTypes[i] = TypeGroup;
-      } else if (listItems[i]->hasTagName(HTMLNames::hrTag)) {
-        enableds[i] = false;
-        selecteds[i] = false;
-        itemTypes[i] = TypeSeparator;
+  bool InputHandler::openDatePopup(HTMLInputElement * element,
+                                   BlackBerryInputType type) {
+    if (!element || element->isDisabledOrReadOnly() ||
+        !DOMSupport::isDateTimeInputField(element))
+      return false;
+
+    if (isActiveTextEdit())
+      clearCurrentFocusElement();
+
+    switch (type) {
+      case BlackBerry::Platform::InputTypeDate:
+      case BlackBerry::Platform::InputTypeTime:
+      case BlackBerry::Platform::InputTypeDateTime:
+      case BlackBerry::Platform::InputTypeDateTimeLocal:
+      case BlackBerry::Platform::InputTypeMonth: {
+        // Date input have button appearance, we hide caret when they get
+        // clicked.
+        element->document()->frame()->selection()->setCaretVisible(false);
+
+        // Check if popup already exists, close it if does.
+        m_webPage->m_page->chrome()->client()->closePagePopup(0);
+        WTF::String value = element->value();
+        WTF::String min = element->getAttribute(HTMLNames::minAttr).string();
+        WTF::String max = element->getAttribute(HTMLNames::maxAttr).string();
+        double step = element->getAttribute(HTMLNames::stepAttr).toDouble();
+
+        DatePickerClient* client = new DatePickerClient(
+            type, value, min, max, step, m_webPage, element);
+        return m_webPage->m_page->chrome()->client()->openPagePopup(
+            client, WebCore::IntRect());
       }
+      default:  // Other types not supported
+        return false;
     }
   }
 
-  SelectPopupClient* selectClient =
-      new SelectPopupClient(multiple, size, labels, enableds, itemTypes,
-                            selecteds, m_webPage, select);
-  WebCore::IntRect elementRectInRootView =
-      select->document()->view()->contentsToRootView(
-          enclosingIntRect(select->getRect()));
-  // Fail to create HTML popup, use the old path
-  if (!m_webPage->m_page->chrome()->client()->openPagePopup(
-          selectClient, elementRectInRootView))
-    m_webPage->m_client->openPopupList(multiple, size, labels, enableds,
-                                       itemTypes, selecteds);
-  delete[] enableds;
-  delete[] itemTypes;
-  delete[] selecteds;
-  return true;
-}
-
-void InputHandler::setPopupListIndex(int index) {
-  if (index == -2)  // Abandon
-    return clearCurrentFocusElement();
-
-  if (!isActiveSelectPopup())
-    return clearCurrentFocusElement();
-
-  RenderObject* renderer = m_currentFocusElement->renderer();
-  if (renderer && renderer->isMenuList()) {
-    RenderMenuList* renderMenu = toRenderMenuList(renderer);
-    renderMenu->hidePopup();
-  }
-
-  HTMLSelectElement* selectElement =
-      static_cast<HTMLSelectElement*>(m_currentFocusElement.get());
-  int optionIndex = selectElement->listToOptionIndex(index);
-  selectElement->optionSelectedByUser(optionIndex, true /* deselect = true */,
-                                      true /* fireOnChangeNow = false */);
-  clearCurrentFocusElement();
-}
-
-void InputHandler::setPopupListIndexes(int size, const bool* selecteds) {
-  if (!isActiveSelectPopup())
-    return clearCurrentFocusElement();
-
-  if (size < 0)
-    return;
-
-  HTMLSelectElement* selectElement =
-      static_cast<HTMLSelectElement*>(m_currentFocusElement.get());
-  const WTF::Vector<HTMLElement*>& items = selectElement->listItems();
-  if (items.size() != static_cast<unsigned int>(size))
-    return;
-
-  HTMLOptionElement* option;
-  for (int i = 0; i < size; i++) {
-    if (items[i]->hasTagName(HTMLNames::optionTag)) {
-      option = static_cast<HTMLOptionElement*>(items[i]);
-      option->setSelectedState(selecteds[i]);
-    }
-  }
-
-  // Force repaint because we do not send mouse events to the select element
-  // and the element doesn't automatically repaint itself.
-  selectElement->dispatchFormControlChangeEvent();
-  selectElement->renderer()->repaint();
-  clearCurrentFocusElement();
-}
-
-bool InputHandler::setBatchEditingActive(bool active) {
-  if (!isActiveTextEdit())
-    return false;
-
-  ASSERT(m_currentFocusElement->document());
-  ASSERT(m_currentFocusElement->document()->frame());
-
-  // FIXME switch this to m_currentFocusElement->document()->frame() when we
-  // have separate
-  // backingstore for each frame.
-  BackingStoreClient* backingStoreClient = m_webPage->backingStoreClient();
-  ASSERT(backingStoreClient);
-
-  // Enable / Disable the backingstore to prevent visual updates.
-  // FIXME: Do we really need to suspend/resume both backingstore and screen
-  // here?
-  if (!active) {
-    backingStoreClient->backingStore()->resumeBackingStoreUpdates();
-    backingStoreClient->backingStore()->resumeScreenUpdates(
-        BackingStore::RenderAndBlit);
-  } else {
-    backingStoreClient->backingStore()->suspendBackingStoreUpdates();
-    backingStoreClient->backingStore()->suspendScreenUpdates();
-  }
-
-  return true;
-}
-
-bool InputHandler::isCaretAtEndOfText() {
-  return caretPosition() == static_cast<int>(elementText().length());
-}
-
-int InputHandler::caretPosition() const {
-  if (!isActiveTextEdit())
-    return -1;
-
-  // NOTE: This function is expected to return the start of the selection if
-  // a selection is applied.
-  return selectionStart();
-}
-
-int relativeLeftOffset(int caretPosition, int leftOffset) {
-  ASSERT(caretPosition >= 0);
-
-  return std::max(0, caretPosition - leftOffset);
-}
-
-int relativeRightOffset(int caretPosition,
-                        unsigned totalLengthOfText,
-                        int rightOffset) {
-  ASSERT(caretPosition >= 0);
-  ASSERT(totalLengthOfText < INT_MAX);
-
-  return std::min(caretPosition + rightOffset,
-                  static_cast<int>(totalLengthOfText));
-}
-
-bool InputHandler::deleteTextRelativeToCursor(int leftOffset, int rightOffset) {
-  if (!isActiveTextEdit() || compositionActive())
-    return false;
-
-  ProcessingChangeGuard guard(this);
-
-  InputLog(Platform::LogLevelInfo,
-           "InputHandler::deleteTextRelativeToCursor left %d right %d",
-           leftOffset, rightOffset);
-
-  int caretOffset = caretPosition();
-  int start = relativeLeftOffset(caretOffset, leftOffset);
-  int end =
-      relativeRightOffset(caretOffset, elementText().length(), rightOffset);
-
-  // If we have backspace in a single character, send this to webkit as a
-  // KeyboardEvent. Otherwise, call deleteText.
-  if (leftOffset == 1 && !rightOffset) {
-    if (!handleKeyboardInput(
-            Platform::KeyboardEvent(KEYCODE_BACKSPACE,
-                                    Platform::KeyboardEvent::KeyDown, 0),
-            true /* changeIsPartOfComposition */))
+  bool InputHandler::openColorPopup(HTMLInputElement * element) {
+    if (!element || element->isDisabledOrReadOnly() ||
+        !DOMSupport::isColorInputField(element))
       return false;
-  } else if (!deleteText(start, end))
-    return false;
 
-  // Scroll the field if necessary. The automatic update is suppressed
-  // by the processing change guard.
-  ensureFocusTextElementVisible(EdgeIfNeeded);
+    if (isActiveTextEdit())
+      clearCurrentFocusElement();
 
-  return true;
-}
+    m_currentFocusElement = element;
+    m_currentFocusElementType = TextPopup;
 
-bool InputHandler::deleteText(int start, int end) {
-  if (!isActiveTextEdit())
-    return false;
+    // Check if popup already exists, close it if does.
+    m_webPage->m_page->chrome()->client()->closePagePopup(0);
 
-  ProcessingChangeGuard guard(this);
-
-  if (end - start == 1)
-    return handleKeyboardInput(
-        Platform::KeyboardEvent(KEYCODE_BACKSPACE,
-                                Platform::KeyboardEvent::KeyDown, 0),
-        true /* changeIsPartOfComposition */);
-
-  if (!setSelection(start, end, true /*changeIsPartOfComposition*/))
-    return false;
-
-  InputLog(Platform::LogLevelInfo, "InputHandler::deleteText start %d end %d",
-           start, end);
-
-  return deleteSelection();
-}
-
-spannable_string_t* InputHandler::spannableTextInRange(int start,
-                                                       int end,
-                                                       int32_t flags) {
-  if (!isActiveTextEdit())
-    return 0;
-
-  if (start >= end)
-    return 0;
-
-  int length = end - start;
-
-  WTF::String textString = elementText().substring(start, length);
-
-  spannable_string_t* pst =
-      (spannable_string_t*)fastMalloc(sizeof(spannable_string_t));
-
-  // Don't use fastMalloc in case the string is unreasonably long. fastMalloc
-  // will
-  // crash immediately on failure.
-  pst->str = (wchar_t*)malloc(sizeof(wchar_t) * (length + 1));
-  if (!pst->str) {
-    Platform::logAlways(Platform::LogLevelCritical,
-                        "InputHandler::spannableTextInRange Cannot allocate "
-                        "memory for string.");
-    free(pst);
-    return 0;
+    ColorPickerClient* client =
+        new ColorPickerClient(element->value(), m_webPage, element);
+    return m_webPage->m_page->chrome()->client()->openPagePopup(
+        client, WebCore::IntRect());
   }
 
-  int stringLength = 0;
-  if (!convertStringToWchar(textString, pst->str, length + 1, &stringLength)) {
-    Platform::logAlways(
-        Platform::LogLevelCritical,
-        "InputHandler::spannableTextInRange failed to convert string.");
-    free(pst->str);
-    free(pst);
-    return 0;
+  void InputHandler::setInputValue(const WTF::String& value) {
+    if (!isActiveTextPopup())
+      return;
+
+    HTMLInputElement* inputElement =
+        static_cast<HTMLInputElement*>(m_currentFocusElement.get());
+    inputElement->setValue(value);
+    clearCurrentFocusElement();
   }
 
-  pst->length = stringLength;
-  pst->spans_count = 0;
-  pst->spans = 0;
+  void InputHandler::nodeTextChanged(const Node* node) {
+    if (processingChange() || !node || node != m_currentFocusElement ||
+        !m_shouldNotifyWebView)
+      return;
 
-  return pst;
-}
+    InputLog(Platform::LogLevelInfo, "InputHandler::nodeTextChanged");
 
-spannable_string_t* InputHandler::selectedText(int32_t flags) {
-  if (!isActiveTextEdit())
-    return 0;
+    m_webPage->m_client->inputTextChanged();
 
-  return spannableTextInRange(selectionStart(), selectionEnd(), flags);
-}
-
-spannable_string_t* InputHandler::textBeforeCursor(int32_t length,
-                                                   int32_t flags) {
-  if (!isActiveTextEdit())
-    return 0;
-
-  int caretOffset = caretPosition();
-  int start = relativeLeftOffset(caretOffset, length);
-  int end = caretOffset;
-
-  return spannableTextInRange(start, end, flags);
-}
-
-spannable_string_t* InputHandler::textAfterCursor(int32_t length,
-                                                  int32_t flags) {
-  if (!isActiveTextEdit())
-    return 0;
-
-  int caretOffset = caretPosition();
-  int start = caretOffset;
-  int end = relativeRightOffset(caretOffset, elementText().length(), length);
-
-  return spannableTextInRange(start, end, flags);
-}
-
-extracted_text_t* InputHandler::extractedTextRequest(
-    extracted_text_request_t* request,
-    int32_t flags) {
-  if (!isActiveTextEdit())
-    return 0;
-
-  extracted_text_t* extractedText =
-      (extracted_text_t*)fastMalloc(sizeof(extracted_text_t));
-
-  // 'flags' indicates whether the text is being monitored. This is not
-  // currently used.
-
-  // FIXME add smart limiting based on the hint sizes. Currently return all
-  // text.
-
-  extractedText->text = spannableTextInRange(0, elementText().length(), flags);
-
-  // FIXME confirm these should be 0 on this requested. Text changes will likely
-  // require
-  // the end be the length.
-  extractedText->partial_start_offset = 0;
-  extractedText->partial_end_offset = 0;
-  extractedText->start_offset = 0;
-
-  // Adjust selection values relative to the start offset, which may be a subset
-  // of the text in the field.
-  extractedText->selection_start =
-      selectionStart() - extractedText->start_offset;
-  extractedText->selection_end = selectionEnd() - extractedText->start_offset;
-
-  // selectionActive is not limited to inside the extracted text.
-  bool selectionActive =
-      extractedText->selection_start != extractedText->selection_end;
-  bool singleLine = m_currentFocusElement->hasTagName(HTMLNames::inputTag);
-
-  // FIXME flags has two values in doc, enum not in header yet.
-  extractedText->flags = selectionActive & singleLine;
-
-  return extractedText;
-}
-
-static void addCompositionTextStyleToAttributeTextStyle(
-    AttributeTextStyle& style) {
-  style.setUnderline(AttributeTextStyle::StandardUnderline);
-}
-
-static void addActiveTextStyleToAttributeTextStyle(AttributeTextStyle& style) {
-  style.setBackgroundColor(Color("blue"));
-  style.setTextColor(Color("white"));
-}
-
-static AttributeTextStyle compositionTextStyle() {
-  AttributeTextStyle style;
-  addCompositionTextStyleToAttributeTextStyle(style);
-  return style;
-}
-
-static AttributeTextStyle textStyleFromMask(int64_t mask) {
-  AttributeTextStyle style;
-  if (mask & COMPOSED_TEXT_ATTRIB)
-    addCompositionTextStyleToAttributeTextStyle(style);
-
-  if (mask & ACTIVE_REGION_ATTRIB)
-    addActiveTextStyleToAttributeTextStyle(style);
-
-  return style;
-}
-
-bool InputHandler::removeComposedText() {
-  if (compositionActive()) {
-    if (!deleteText(m_composingTextStart, m_composingTextEnd)) {
-      // Could not remove the existing composition region.
-      return false;
-    }
+    // Remove the attributed text markers as the previous call triggered an end
+    // to
+    // the composition.
     removeAttributedTextMarker();
   }
 
-  return true;
-}
+  WebCore::IntRect InputHandler::boundingBoxForInputField() {
+    if (!isActiveTextEdit())
+      return WebCore::IntRect();
 
-int32_t InputHandler::setComposingRegion(int32_t start, int32_t end) {
-  if (!isActiveTextEdit())
-    return -1;
+    if (!m_currentFocusElement->renderer())
+      return WebCore::IntRect();
 
-  if (!removeComposedText()) {
-    // Could not remove the existing composition region.
-    return -1;
+    // type="search" can have a 'X', so take the inner block bounding box to not
+    // include it.
+    if (HTMLInputElement* element = m_currentFocusElement->toInputElement())
+      if (element->isSearchField())
+        return element->innerBlockElement()
+            ->renderer()
+            ->absoluteBoundingBoxRect();
+
+    return m_currentFocusElement->renderer()->absoluteBoundingBoxRect();
   }
 
-  m_composingTextStart = start;
-  m_composingTextEnd = end;
+  void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
+    if (!isActiveTextEdit() || !isInputModeEnabled() ||
+        !m_currentFocusElement->document())
+      return;
 
-  if (compositionActive())
-    addAttributedTextMarker(start, end, compositionTextStyle());
+    if (!(Platform::Settings::instance()
+              ->allowedScrollAdjustmentForInputFields() &
+          scrollType))
+      return;
 
-  InputLog(Platform::LogLevelInfo,
-           "InputHandler::setComposingRegion start %d end %d", start, end);
+    // Fixed position elements cannot be scrolled into view.
+    if (DOMSupport::isFixedPositionOrHasFixedPositionAncestor(
+            m_currentFocusElement->renderer()))
+      return;
 
-  return 0;
-}
+    Frame* elementFrame = m_currentFocusElement->document()->frame();
+    if (!elementFrame)
+      return;
 
-int32_t InputHandler::finishComposition() {
-  if (!isActiveTextEdit())
-    return -1;
+    Frame* mainFrame = m_webPage->mainFrame();
+    if (!mainFrame)
+      return;
 
-  // FIXME if no composition is active, should we return failure -1?
-  if (!compositionActive())
-    return 0;
+    FrameView* mainFrameView = mainFrame->view();
+    if (!mainFrameView)
+      return;
 
-  // Remove all markers.
-  removeAttributedTextMarker();
-
-  InputLog(Platform::LogLevelInfo, "InputHandler::finishComposition completed");
-
-  return 0;
-}
-
-span_t* InputHandler::firstSpanInString(spannable_string_t* spannableString,
-                                        SpannableStringAttribute attrib) {
-  span_t* span = spannableString->spans;
-  for (unsigned int i = 0; i < spannableString->spans_count; i++) {
-    if (span->attributes_mask & attrib)
-      return span;
-    span++;
-  }
-
-  return 0;
-}
-
-bool InputHandler::isTrailingSingleCharacter(span_t* span,
-                                             unsigned stringLength,
-                                             unsigned composingTextLength) {
-  // Make sure the new string is one character larger than the old.
-  if (composingTextLength != stringLength - 1)
-    return false;
-
-  if (!span)
-    return false;
-
-  // Has only 1 character changed?
-  if (span->start == span->end) {
-    // Is this character the last character in the string?
-    if (span->start == stringLength - 1)
-      return true;
-  }
-  // Return after the first changed_attrib is found.
-  return false;
-}
-
-bool InputHandler::setText(spannable_string_t* spannableString) {
-  if (!isActiveTextEdit() || !spannableString)
-    return false;
-
-  ASSERT(m_currentFocusElement->document() &&
-         m_currentFocusElement->document()->frame());
-  Frame* frame = m_currentFocusElement->document()->frame();
-
-  Editor* editor = frame->editor();
-  ASSERT(editor);
-
-  // Disable selectionHandler's active selection as we will be resetting and
-  // these
-  // changes should not be handled as notification event.
-  m_webPage->m_selectionHandler->setSelectionActive(false);
-
-  WTF::String textToInsert = convertSpannableStringToString(spannableString);
-  int textLength = textToInsert.length();
-
-  InputLog(Platform::LogLevelInfo,
-           "InputHandler::setText spannableString is '%s', of length %d",
-           textToInsert.latin1().data(), textLength);
-
-  span_t* changedSpan = firstSpanInString(spannableString, CHANGED_ATTRIB);
-  int composingTextStart = m_composingTextStart;
-  int composingTextEnd = m_composingTextEnd;
-  int composingTextLength = compositionLength();
-  removeAttributedTextMarker();
-
-  if (isTrailingSingleCharacter(changedSpan, textLength, composingTextLength)) {
-    // If the text is unconverted, do not allow JS processing as it is not a
-    // "real"
-    // character in the field.
-    if (firstSpanInString(spannableString, UNCONVERTED_TEXT_ATTRIB)) {
-      InputLog(Platform::LogLevelInfo,
-               "InputHandler::setText Single trailing character detected. Text "
-               "is unconverted.");
-      return editor->command("InsertText").execute(textToInsert.right(1));
+    WebCore::IntRect selectionFocusRect;
+    switch (elementFrame->selection()->selectionType()) {
+      case VisibleSelection::CaretSelection:
+        selectionFocusRect = elementFrame->selection()->absoluteCaretBounds();
+        break;
+      case VisibleSelection::RangeSelection: {
+        Position selectionPosition;
+        if (m_webPage->m_selectionHandler->lastUpdatedEndPointIsValid())
+          selectionPosition = elementFrame->selection()->end();
+        else
+          selectionPosition = elementFrame->selection()->start();
+        selectionFocusRect =
+            VisiblePosition(selectionPosition).absoluteCaretBounds();
+        break;
+      }
+      case VisibleSelection::NoSelection:
+        m_shouldEnsureFocusTextElementVisibleOnSelectionChanged = true;
+        return;
     }
+
+    int fontHeight = selectionFocusRect.height();
+
+    // If the text is too small, zoom in to make it a minimum size.
+    // The minimum size being defined as 3 mm is a good value based on my
+    // observations.
+    static const int s_minimumTextHeightInPixels =
+        Graphics::Screen::primaryScreen()->heightInMMToPixels(3);
+
+    double zoomScaleRequired;
+    if (m_webPage->isUserScalable() && fontHeight &&
+        fontHeight * m_webPage->currentScale() < s_minimumTextHeightInPixels &&
+        !isRunningDrt())
+      zoomScaleRequired =
+          static_cast<double>(s_minimumTextHeightInPixels) / fontHeight;
+    else
+      zoomScaleRequired = m_webPage->currentScale();  // Don't scale.
+
+    // Zoom level difference must exceed the given threshold before we perform a
+    // zoom animation.
+    if (abs(zoomScaleRequired - m_webPage->currentScale()) <
+        zoomAnimationThreshold)
+      zoomScaleRequired = m_webPage->currentScale();  // Don't scale.
+
+    // The scroll location we should go to given the zoom required, could be
+    // adjusted later.
+    WebCore::FloatPoint offset(
+        selectionFocusRect.location().x() - m_webPage->scrollPosition().x(),
+        selectionFocusRect.location().y() - m_webPage->scrollPosition().y());
+    double inverseScale = zoomScaleRequired / m_webPage->currentScale();
+    WebCore::IntPoint destinationScrollLocation = WebCore::IntPoint(
+        max(0, static_cast<int>(roundf(selectionFocusRect.location().x() -
+                                       offset.x() / inverseScale))),
+        max(0, static_cast<int>(roundf(selectionFocusRect.location().y() -
+                                       offset.y() / inverseScale))));
+
+    if (elementFrame != mainFrame) {  // Element is in a subframe.
+      // Remove any scroll offset within the subframe to get the point relative
+      // to the main frame.
+      selectionFocusRect.move(-elementFrame->view()->scrollPosition().x(),
+                              -elementFrame->view()->scrollPosition().y());
+
+      // Adjust the selection rect based on the frame offset in relation to the
+      // main frame if it's a subframe.
+      if (elementFrame->ownerRenderer()) {
+        WebCore::IntPoint frameOffset =
+            elementFrame->ownerRenderer()->absoluteContentBox().location();
+        selectionFocusRect.move(frameOffset.x(), frameOffset.y());
+      }
+    }
+
+    bool shouldConstrainScrollingToContentEdge = true;
+    Position start = elementFrame->selection()->start();
+    if (start.anchorNode() && start.anchorNode()->renderer()) {
+      if (RenderLayer* layer =
+              start.anchorNode()->renderer()->enclosingLayer()) {
+        // Screen rect after the required zoom.
+        WebCore::IntRect actualScreenRect = WebCore::IntRect(
+            destinationScrollLocation.x(), destinationScrollLocation.y(),
+            m_webPage->actualVisibleSize().width() / inverseScale,
+            m_webPage->actualVisibleSize().height() / inverseScale);
+
+        ScrollAlignment horizontalScrollAlignment =
+            ScrollAlignment::alignToEdgeIfNeeded;
+        ScrollAlignment verticalScrollAlignment =
+            ScrollAlignment::alignToEdgeIfNeeded;
+
+        if (scrollType != EdgeIfNeeded) {
+          // Align the selection rect if possible so that we show the field's
+          // outline if the caret is at the edge of the field.
+          if (RenderObject* focusedRenderer =
+                  m_currentFocusElement->renderer()) {
+            WebCore::IntRect nodeOutlineBounds =
+                focusedRenderer->absoluteOutlineBounds();
+            WebCore::IntRect caretAtEdgeRect = rectForCaret(0);
+            int paddingX = abs(caretAtEdgeRect.x() - nodeOutlineBounds.x());
+            int paddingY = abs(caretAtEdgeRect.y() - nodeOutlineBounds.y());
+
+            if (selectionFocusRect.x() - paddingX == nodeOutlineBounds.x())
+              selectionFocusRect.setX(nodeOutlineBounds.x());
+            else if (selectionFocusRect.maxX() + paddingX ==
+                     nodeOutlineBounds.maxX())
+              selectionFocusRect.setX(nodeOutlineBounds.maxX() -
+                                      selectionFocusRect.width());
+            if (selectionFocusRect.y() - paddingY == nodeOutlineBounds.y())
+              selectionFocusRect.setY(nodeOutlineBounds.y() -
+                                      selectionFocusRect.height());
+            else if (selectionFocusRect.maxY() + paddingY ==
+                     nodeOutlineBounds.maxY())
+              selectionFocusRect.setY(nodeOutlineBounds.maxY() -
+                                      selectionFocusRect.height());
+
+            // If the editing point is on the left hand side of the screen when
+            // the node's
+            // rect is edge aligned, edge align the node rect.
+            if (selectionFocusRect.x() - caretAtEdgeRect.x() <
+                actualScreenRect.width() / 2)
+              selectionFocusRect.setX(nodeOutlineBounds.x());
+            else
+              horizontalScrollAlignment = ScrollAlignment::alignCenterIfNeeded;
+          }
+          verticalScrollAlignment = (scrollType == CenterAlways)
+                                        ? ScrollAlignment::alignCenterAlways
+                                        : ScrollAlignment::alignCenterIfNeeded;
+        }
+
+        // Pad the rect to improve the visual appearance.
+        // Convert the padding back from transformed to ensure a consistent
+        // padding regardless of
+        // zoom level as controls do not zoom.
+        static const int s_focusRectPaddingSize =
+            Graphics::Screen::primaryScreen()->heightInMMToPixels(3);
+        selectionFocusRect.inflate(m_webPage
+                                       ->mapFromTransformed(WebCore::IntSize(
+                                           0, s_focusRectPaddingSize))
+                                       .height());
+
+        WebCore::IntRect revealRect(layer->getRectToExpose(
+            actualScreenRect, selectionFocusRect, horizontalScrollAlignment,
+            verticalScrollAlignment));
+
+        // Don't constrain scroll position when animation finishes.
+        shouldConstrainScrollingToContentEdge = false;
+
+        // In order to adjust the scroll position to ensure the focused input
+        // field is visible,
+        // we allow overscrolling. However this overscroll has to be strictly
+        // allowed towards the
+        // bottom of the page on the y axis only, where the virtual keyboard
+        // pops up from.
+        destinationScrollLocation = revealRect.location();
+        destinationScrollLocation.clampNegativeToZero();
+        WebCore::IntPoint maximumScrollPosition = WebCore::IntPoint(
+            mainFrameView->contentsWidth() - actualScreenRect.width(),
+            mainFrameView->contentsHeight() - actualScreenRect.height());
+        destinationScrollLocation =
+            destinationScrollLocation.shrunkTo(maximumScrollPosition);
+      }
+    }
+
+    if (destinationScrollLocation != mainFrameView->scrollPosition() ||
+        zoomScaleRequired != m_webPage->currentScale()) {
+      InputLog(Platform::LogLevelInfo,
+               "InputHandler::ensureFocusTextElementVisible zooming in to %f "
+               "from %f and scrolling to point %s from %s",
+               zoomScaleRequired, m_webPage->currentScale(),
+               Platform::IntPoint(destinationScrollLocation).toString().c_str(),
+               Platform::IntPoint(mainFrameView->scrollPosition())
+                   .toString()
+                   .c_str());
+
+      // Animate to given scroll position & zoom level
+      m_webPage->m_finalBlockPoint =
+          WebCore::FloatPoint(destinationScrollLocation);
+      m_webPage->m_blockZoomFinalScale = zoomScaleRequired;
+      m_webPage->m_shouldReflowBlock = false;
+      m_webPage->m_userPerformedManualZoom = true;
+      m_webPage->m_userPerformedManualScroll = true;
+      m_webPage->m_shouldConstrainScrollingToContentEdge =
+          shouldConstrainScrollingToContentEdge;
+      m_webPage->client()->animateBlockZoom(zoomScaleRequired,
+                                            m_webPage->m_finalBlockPoint);
+    }
+  }
+
+  void InputHandler::ensureFocusPluginElementVisible() {
+    if (!isActivePlugin() || !m_currentFocusElement->document())
+      return;
+
+    Frame* elementFrame = m_currentFocusElement->document()->frame();
+    if (!elementFrame)
+      return;
+
+    Frame* mainFrame = m_webPage->mainFrame();
+    if (!mainFrame)
+      return;
+
+    FrameView* mainFrameView = mainFrame->view();
+    if (!mainFrameView)
+      return;
+
+    WebCore::IntRect selectionFocusRect;
+
+    RenderWidget* renderWidget =
+        static_cast<RenderWidget*>(m_currentFocusElement->renderer());
+    if (renderWidget) {
+      PluginView* pluginView = static_cast<PluginView*>(renderWidget->widget());
+
+      if (pluginView)
+        selectionFocusRect = pluginView->ensureVisibleRect();
+    }
+
+    if (selectionFocusRect.isEmpty())
+      return;
+
+    // FIXME: We may need to scroll the subframe (recursively) in the future.
+    // Revisit this...
+    if (elementFrame != mainFrame) {  // Element is in a subframe.
+      // Remove any scroll offset within the subframe to get the point relative
+      // to the main frame.
+      selectionFocusRect.move(-elementFrame->view()->scrollPosition().x(),
+                              -elementFrame->view()->scrollPosition().y());
+
+      // Adjust the selection rect based on the frame offset in relation to the
+      // main frame if it's a subframe.
+      if (elementFrame->ownerRenderer()) {
+        WebCore::IntPoint frameOffset =
+            elementFrame->ownerRenderer()->absoluteContentBox().location();
+        selectionFocusRect.move(frameOffset.x(), frameOffset.y());
+      }
+    }
+
+    WebCore::IntRect actualScreenRect = WebCore::IntRect(
+        mainFrameView->scrollPosition(), m_webPage->actualVisibleSize());
+    if (actualScreenRect.contains(selectionFocusRect))
+      return;
+
+    // Calculate a point such that the center of the requested rectangle
+    // is at the center of the screen. FIXME: If the element was partially on
+    // screen
+    // we might want to just bring the offscreen portion into view, someone
+    // needs
+    // to decide if that's the behavior we want or not.
+    WebCore::IntPoint pos(
+        selectionFocusRect.center().x() - actualScreenRect.width() / 2,
+        selectionFocusRect.center().y() - actualScreenRect.height() / 2);
+
+    mainFrameView->setScrollPosition(pos);
+  }
+
+  void InputHandler::ensureFocusElementVisible(bool centerInView) {
+    if (isActivePlugin())
+      ensureFocusPluginElementVisible();
+    else
+      ensureFocusTextElementVisible(centerInView ? CenterAlways
+                                                 : CenterIfNeeded);
+  }
+
+  void InputHandler::frameUnloaded(const Frame* frame) {
+    if (!isActiveTextEdit())
+      return;
+
+    if (m_currentFocusElement->document()->frame() != frame)
+      return;
+
+    FocusLog(Platform::LogLevelInfo, "InputHandler::frameUnloaded");
+
+    setElementUnfocused(false /*refocusOccuring*/);
+  }
+
+  void InputHandler::setDelayKeyboardVisibilityChange(bool value) {
+    m_delayKeyboardVisibilityChange = value;
+    m_pendingKeyboardVisibilityChange = NoChange;
+  }
+
+  void InputHandler::processPendingKeyboardVisibilityChange() {
+    if (!m_delayKeyboardVisibilityChange) {
+      ASSERT(m_pendingKeyboardVisibilityChange == NoChange);
+      return;
+    }
+
+    m_delayKeyboardVisibilityChange = false;
+
+    if (m_pendingKeyboardVisibilityChange == NoChange)
+      return;
+
+    notifyClientOfKeyboardVisibilityChange(m_pendingKeyboardVisibilityChange ==
+                                           Visible);
+    m_pendingKeyboardVisibilityChange = NoChange;
+  }
+
+  void InputHandler::notifyClientOfKeyboardVisibilityChange(
+      bool visible, bool triggeredByFocusChange) {
+    // If we aren't ready for input, keyboard changes should be ignored.
+    if (!isInputModeEnabled() && visible)
+      return;
+
+    // If we are processing a change assume the keyboard is visbile to avoid
+    // flooding the VKB with show requests.
+    if (!triggeredByFocusChange && processingChange() && visible)
+      return;
+
+    if (!m_delayKeyboardVisibilityChange) {
+      if (m_sendFormStateOnNextKeyboardRequest) {
+        m_webPage->m_client->showFormControls(m_hasSubmitButton /* visible */,
+                                              m_previousFocusableTextElement,
+                                              m_nextFocusableTextElement);
+        m_sendFormStateOnNextKeyboardRequest = false;
+      }
+      m_webPage->showVirtualKeyboard(visible);
+      return;
+    }
+
+    m_pendingKeyboardVisibilityChange = visible ? Visible : NotVisible;
+  }
+
+  bool InputHandler::selectionAtStartOfElement() {
+    if (!isActiveTextEdit())
+      return false;
+
+    ASSERT(m_currentFocusElement->document() &&
+           m_currentFocusElement->document()->frame());
+
+    if (!selectionStart())
+      return true;
+
+    return false;
+  }
+
+  bool InputHandler::selectionAtEndOfElement() {
+    if (!isActiveTextEdit())
+      return false;
+
+    ASSERT(m_currentFocusElement->document() &&
+           m_currentFocusElement->document()->frame());
+
+    return selectionStart() == static_cast<int>(elementText().length());
+  }
+
+  int InputHandler::selectionStart() const { return selectionPosition(true); }
+
+  int InputHandler::selectionEnd() const { return selectionPosition(false); }
+
+  int InputHandler::selectionPosition(bool start) const {
+    if (!m_currentFocusElement->document() ||
+        !m_currentFocusElement->document()->frame())
+      return 0;
+
+    if (HTMLTextFormControlElement* controlElement =
+            DOMSupport::toTextControlElement(m_currentFocusElement.get()))
+      return start ? controlElement->selectionStart()
+                   : controlElement->selectionEnd();
+
+    FrameSelection caretSelection;
+    caretSelection.setSelection(
+        m_currentFocusElement->document()->frame()->selection()->selection());
+    RefPtr<Range> rangeSelection =
+        caretSelection.selection().toNormalizedRange();
+    if (!rangeSelection)
+      return 0;
+
+    int selectionPointInNode =
+        start ? rangeSelection->startOffset() : rangeSelection->endOffset();
+    Node* containerNode = start ? rangeSelection->startContainer()
+                                : rangeSelection->endContainer();
+
+    ExceptionCode ec;
+    RefPtr<Range> rangeForNode = rangeOfContents(m_currentFocusElement.get());
+    rangeForNode->setEnd(containerNode, selectionPointInNode, ec);
+    ASSERT(!ec);
+
+    return TextIterator::rangeLength(rangeForNode.get());
+  }
+
+  void InputHandler::selectionChanged() {
+    // This method can get called during WebPage shutdown process.
+    // If that is the case, just bail out since the client is not
+    // in a safe state of trust to request anything else from it.
+    if (!m_webPage->m_mainFrame)
+      return;
+
+    if (!isActiveTextEdit())
+      return;
+
+    if (processingChange())
+      return;
+
+    // Scroll the field if necessary. This must be done even if we are
+    // processing
+    // a change as the text change may have moved the caret. IMF doesn't require
+    // the update, but the user needs to see the caret.
+    if (m_shouldEnsureFocusTextElementVisibleOnSelectionChanged) {
+      ensureFocusTextElementVisible(EdgeIfNeeded);
+      m_shouldEnsureFocusTextElementVisibleOnSelectionChanged = false;
+    }
+
+    ASSERT(m_currentFocusElement->document() &&
+           m_currentFocusElement->document()->frame());
+
+    if (!m_shouldNotifyWebView)
+      return;
+
+    int newSelectionStart = selectionStart();
+    int newSelectionEnd = selectionEnd();
+
+    InputLog(
+        Platform::LogLevelInfo,
+        "InputHandler::selectionChanged selectionStart=%u, selectionEnd=%u",
+        newSelectionStart, newSelectionEnd);
+
+    m_webPage->m_client->inputSelectionChanged(newSelectionStart,
+                                               newSelectionEnd);
+
+    // Remove the attributed text markers as the previous call triggered an end
+    // to
+    // the composition.
+    removeAttributedTextMarker();
+  }
+
+  bool InputHandler::setCursorPosition(int location) {
+    return setSelection(location, location);
+  }
+
+  bool InputHandler::setSelection(int start, int end,
+                                  bool changeIsPartOfComposition) {
+    if (!isActiveTextEdit())
+      return false;
+
+    ASSERT(m_currentFocusElement->document() &&
+           m_currentFocusElement->document()->frame());
+
+    ProcessingChangeGuard guard(this);
+
+    VisibleSelection newSelection =
+        DOMSupport::visibleSelectionForRangeInputElement(
+            m_currentFocusElement.get(), start, end);
+    m_currentFocusElement->document()->frame()->selection()->setSelection(
+        newSelection,
+        changeIsPartOfComposition ? 0 : FrameSelection::CloseTyping |
+                                            FrameSelection::ClearTypingStyle);
+
     InputLog(Platform::LogLevelInfo,
-             "InputHandler::setText Single trailing character detected.");
+             "InputHandler::setSelection selectionStart=%u, selectionEnd=%u",
+             start, end);
+
+    return start == selectionStart() && end == selectionEnd();
+  }
+
+  WebCore::IntRect InputHandler::rectForCaret(int index) {
+    if (!isActiveTextEdit())
+      return WebCore::IntRect();
+
+    ASSERT(m_currentFocusElement->document() &&
+           m_currentFocusElement->document()->frame());
+
+    if (index < 0 || index > static_cast<int>(elementText().length())) {
+      // Invalid request.
+      return WebCore::IntRect();
+    }
+
+    FrameSelection caretSelection;
+    caretSelection.setSelection(
+        DOMSupport::visibleSelectionForRangeInputElement(
+            m_currentFocusElement.get(), index, index)
+            .visibleStart());
+    caretSelection.modify(FrameSelection::AlterationExtend, DirectionForward,
+                          CharacterGranularity);
+    return caretSelection.selection().visibleStart().absoluteCaretBounds();
+  }
+
+  void InputHandler::cancelSelection() {
+    if (!isActiveTextEdit())
+      return;
+
+    ASSERT(m_currentFocusElement->document() &&
+           m_currentFocusElement->document()->frame());
+
+    int selectionStartPosition = selectionStart();
+    ProcessingChangeGuard guard(this);
+    setCursorPosition(selectionStartPosition);
+  }
+
+  bool InputHandler::handleKeyboardInput(
+      const Platform::KeyboardEvent& keyboardEvent,
+      bool changeIsPartOfComposition) {
+    InputLog(
+        Platform::LogLevelInfo,
+        "InputHandler::handleKeyboardInput received character='%lc', type=%d",
+        keyboardEvent.character(), keyboardEvent.type());
+
+    // Clearing the m_shouldNotifyWebView state on any KeyboardEvent.
+    m_shouldNotifyWebView = true;
+
+    // Enable input mode if we are processing a key event.
+    setInputModeEnabled();
+
+    Platform::KeyboardEvent::Type type = keyboardEvent.type();
+    /*
+     * IMF sends us an unadultered KeyUp for all key presses. This key event
+     * should be allowed to be processed at all times.
+     * We bypass the check because the state of composition has no implication
+     * on this key event.
+     * In order to ensure we allow the correct key event through, we keep track
+     * of key down events with m_expectedKeyUpChar.
+    */
+    if (type == Platform::KeyboardEvent::KeyUp) {
+      // When IMF auto-capitalizes a KeyDown, say the first letter of a new
+      // sentence, our KeyUp will still be in lowercase.
+      if (m_expectedKeyUpChar == keyboardEvent.character() ||
+          (isASCIIUpper(m_expectedKeyUpChar) &&
+           m_expectedKeyUpChar == toASCIIUpper(keyboardEvent.character()))) {
+        m_expectedKeyUpChar = 0;
+        changeIsPartOfComposition = true;
+      }
+    }
+
+    // If we aren't specifically part of a composition, fail, IMF should never
+    // send key input
+    // while composing text. If IMF has failed, we should have already finished
+    // the
+    // composition manually. There is a caveat for KeyUp which is explained
+    // above.
+    if (!changeIsPartOfComposition && compositionActive())
+      return false;
+
+    ProcessingChangeGuard guard(this);
+
+    unsigned adjustedModifiers = keyboardEvent.modifiers();
+    if (WTF::isASCIIUpper(keyboardEvent.character()))
+      adjustedModifiers |= KEYMOD_SHIFT;
+
+    ASSERT(m_webPage->m_page->focusController());
+    bool keyboardEventHandled = false;
+    if (Frame* focusedFrame =
+            m_webPage->m_page->focusController()->focusedFrame()) {
+      bool isKeyChar = type == Platform::KeyboardEvent::KeyChar;
+
+      // If this is a KeyChar type then we handle it as a keydown followed by a
+      // key up.
+      if (isKeyChar)
+        type = Platform::KeyboardEvent::KeyDown;
+      else if (type == Platform::KeyboardEvent::KeyDown) {
+        m_expectedKeyUpChar = keyboardEvent.character();
+
+        m_shouldNotifyWebView = shouldNotifyWebView(keyboardEvent);
+      }
+
+      Platform::KeyboardEvent adjustedKeyboardEvent(keyboardEvent.character(),
+                                                    type, adjustedModifiers);
+      keyboardEventHandled = focusedFrame->eventHandler()->keyEvent(
+          PlatformKeyboardEvent(adjustedKeyboardEvent));
+
+      m_shouldNotifyWebView = true;
+
+      if (isKeyChar) {
+        type = Platform::KeyboardEvent::KeyUp;
+        adjustedKeyboardEvent = Platform::KeyboardEvent(
+            keyboardEvent.character(), type, adjustedModifiers);
+        keyboardEventHandled =
+            focusedFrame->eventHandler()->keyEvent(
+                PlatformKeyboardEvent(adjustedKeyboardEvent)) ||
+            keyboardEventHandled;
+      }
+
+      if (!changeIsPartOfComposition && type == Platform::KeyboardEvent::KeyUp)
+        ensureFocusTextElementVisible(EdgeIfNeeded);
+    }
+    return keyboardEventHandled;
+  }
+
+  bool InputHandler::shouldNotifyWebView(
+      const Platform::KeyboardEvent& keyboardEvent) {
+    // If we receive the KeyDown of a Backspace or Enter key, set this flag to
+    // prevent sending unnecessary selection and caret changes to IMF.
+    return !(keyboardEvent.character() == KEYCODE_BACKSPACE ||
+             keyboardEvent.character() == KEYCODE_RETURN ||
+             keyboardEvent.character() == KEYCODE_KP_ENTER);
+  }
+
+  bool InputHandler::deleteSelection() {
+    if (!isActiveTextEdit())
+      return false;
+
+    ASSERT(m_currentFocusElement->document() &&
+           m_currentFocusElement->document()->frame());
+    Frame* frame = m_currentFocusElement->document()->frame();
+
+    if (frame->selection()->selectionType() != VisibleSelection::RangeSelection)
+      return false;
+
+    ASSERT(frame->editor());
     return handleKeyboardInput(
-        Platform::KeyboardEvent(textToInsert[textLength - 1],
+        Platform::KeyboardEvent(KEYCODE_BACKSPACE,
                                 Platform::KeyboardEvent::KeyDown, 0),
         false /* changeIsPartOfComposition */);
   }
 
-  // If no spans have changed, treat it as a delete operation.
-  if (!changedSpan) {
-    // If the composition length is the same as our string length, then we don't
-    // need to do anything.
-    if (composingTextLength == textLength) {
-      InputLog(Platform::LogLevelInfo,
-               "InputHandler::setText No spans have changed. New text is the "
-               "same length as the old. Nothing to do.");
+  void InputHandler::insertText(const WTF::String& string) {
+    if (!isActiveTextEdit())
+      return;
+
+    ASSERT(m_currentFocusElement->document() &&
+           m_currentFocusElement->document()->frame() &&
+           m_currentFocusElement->document()->frame()->editor());
+    Editor* editor = m_currentFocusElement->document()->frame()->editor();
+    editor->command("InsertText").execute(string);
+  }
+
+  void InputHandler::clearField() {
+    if (!isActiveTextEdit())
+      return;
+
+    ASSERT(m_currentFocusElement->document() &&
+           m_currentFocusElement->document()->frame() &&
+           m_currentFocusElement->document()->frame()->editor());
+    Editor* editor = m_currentFocusElement->document()->frame()->editor();
+
+    editor->command("SelectAll").execute();
+    editor->command("DeleteBackward").execute();
+  }
+
+  bool InputHandler::executeTextEditCommand(const WTF::String& commandName) {
+    ASSERT(m_webPage->focusedOrMainFrame() &&
+           m_webPage->focusedOrMainFrame()->editor());
+    Editor* editor = m_webPage->focusedOrMainFrame()->editor();
+
+    return editor->command(commandName).execute();
+  }
+
+  void InputHandler::cut() { executeTextEditCommand("Cut"); }
+
+  void InputHandler::copy() { executeTextEditCommand("Copy"); }
+
+  void InputHandler::paste() { executeTextEditCommand("Paste"); }
+
+  void InputHandler::selectAll() { executeTextEditCommand("SelectAll"); }
+
+  void InputHandler::addAttributedTextMarker(int start, int end,
+                                             const AttributeTextStyle& style) {
+    if ((end - start) < 1 || end > static_cast<int>(elementText().length()))
+      return;
+
+    RefPtr<Range> markerRange =
+        DOMSupport::visibleSelectionForRangeInputElement(
+            m_currentFocusElement.get(), start, end)
+            .toNormalizedRange();
+    m_currentFocusElement->document()->markers()->addMarker(
+        markerRange.get(), DocumentMarker::AttributeText,
+        WTF::String("Input Marker"), style);
+  }
+
+  void InputHandler::removeAttributedTextMarker() {
+    // Remove all attribute text markers.
+    if (m_currentFocusElement && m_currentFocusElement->document())
+      m_currentFocusElement->document()->markers()->removeMarkers(
+          DocumentMarker::AttributeText);
+
+    m_composingTextStart = 0;
+    m_composingTextEnd = 0;
+  }
+
+  void InputHandler::clearCurrentFocusElement() {
+    if (m_currentFocusElement)
+      m_currentFocusElement->blur();
+  }
+
+  bool InputHandler::willOpenPopupForNode(Node * node) {
+    // This method must be kept synchronized with
+    // InputHandler::didNodeOpenPopup.
+    if (!node)
+      return false;
+
+    ASSERT(!node->isInShadowTree());
+
+    if (node->hasTagName(HTMLNames::selectTag) ||
+        node->hasTagName(HTMLNames::optionTag)) {
+      // We open list popups for options and selects.
       return true;
     }
 
-    if (composingTextLength - textLength == 1) {
-      InputLog(Platform::LogLevelInfo,
-               "InputHandler::setText No spans have changed. New text is one "
-               "character shorter than the old. Treating as 'delete'.");
+    if (node->isElementNode()) {
+      Element* element = static_cast<Element*>(node);
+      if (DOMSupport::isPopupInputField(element))
+        return true;
+    }
+
+    return false;
+  }
+
+  bool InputHandler::didNodeOpenPopup(Node * node) {
+    // This method must be kept synchronized with
+    // InputHandler::willOpenPopupForNode.
+    if (!node)
+      return false;
+
+    ASSERT(!node->isInShadowTree());
+
+    if (node->hasTagName(HTMLNames::selectTag))
+      return openSelectPopup(static_cast<HTMLSelectElement*>(node));
+
+    if (node->hasTagName(HTMLNames::optionTag)) {
+      HTMLOptionElement* optionElement = static_cast<HTMLOptionElement*>(node);
+      return openSelectPopup(optionElement->ownerSelectElement());
+    }
+
+    if (HTMLInputElement* element = node->toInputElement()) {
+      if (DOMSupport::isDateTimeInputField(element))
+        return openDatePopup(element, elementType(element));
+
+      if (DOMSupport::isColorInputField(element))
+        return openColorPopup(element);
+    }
+    return false;
+  }
+
+  bool InputHandler::openSelectPopup(HTMLSelectElement * select) {
+    if (!select || select->disabled())
+      return false;
+
+    // If there's no view, do nothing and return.
+    if (!select->document()->view())
+      return false;
+
+    if (isActiveTextEdit())
+      clearCurrentFocusElement();
+
+    m_currentFocusElement = select;
+    m_currentFocusElementType = SelectPopup;
+
+    const WTF::Vector<HTMLElement*>& listItems = select->listItems();
+    int size = listItems.size();
+
+    bool multiple = select->multiple();
+    ScopeArray<BlackBerry::Platform::String> labels;
+    labels.reset(new BlackBerry::Platform::String[size]);
+
+    // Check if popup already exists, close it if does.
+    m_webPage->m_page->chrome()->client()->closePagePopup(0);
+
+    bool* enableds = 0;
+    int* itemTypes = 0;
+    bool* selecteds = 0;
+
+    if (size) {
+      enableds = new bool[size];
+      itemTypes = new int[size];
+      selecteds = new bool[size];
+      for (int i = 0; i < size; i++) {
+        if (listItems[i]->hasTagName(HTMLNames::optionTag)) {
+          HTMLOptionElement* option =
+              static_cast<HTMLOptionElement*>(listItems[i]);
+          labels[i] = option->textIndentedToRespectGroupLabel();
+          enableds[i] = option->disabled() ? 0 : 1;
+          selecteds[i] = option->selected();
+          itemTypes[i] =
+              option->parentNode() &&
+                      option->parentNode()->hasTagName(HTMLNames::optgroupTag)
+                  ? TypeOptionInGroup
+                  : TypeOption;
+        } else if (listItems[i]->hasTagName(HTMLNames::optgroupTag)) {
+          HTMLOptGroupElement* optGroup =
+              static_cast<HTMLOptGroupElement*>(listItems[i]);
+          labels[i] = optGroup->groupLabelText();
+          enableds[i] = optGroup->disabled() ? 0 : 1;
+          selecteds[i] = false;
+          itemTypes[i] = TypeGroup;
+        } else if (listItems[i]->hasTagName(HTMLNames::hrTag)) {
+          enableds[i] = false;
+          selecteds[i] = false;
+          itemTypes[i] = TypeSeparator;
+        }
+      }
+    }
+
+    SelectPopupClient* selectClient =
+        new SelectPopupClient(multiple, size, labels, enableds, itemTypes,
+                              selecteds, m_webPage, select);
+    WebCore::IntRect elementRectInRootView =
+        select->document()->view()->contentsToRootView(
+            enclosingIntRect(select->getRect()));
+    // Fail to create HTML popup, use the old path
+    if (!m_webPage->m_page->chrome()->client()->openPagePopup(
+            selectClient, elementRectInRootView))
+      m_webPage->m_client->openPopupList(multiple, size, labels, enableds,
+                                         itemTypes, selecteds);
+    delete[] enableds;
+    delete[] itemTypes;
+    delete[] selecteds;
+    return true;
+  }
+
+  void InputHandler::setPopupListIndex(int index) {
+    if (index == -2)  // Abandon
+      return clearCurrentFocusElement();
+
+    if (!isActiveSelectPopup())
+      return clearCurrentFocusElement();
+
+    RenderObject* renderer = m_currentFocusElement->renderer();
+    if (renderer && renderer->isMenuList()) {
+      RenderMenuList* renderMenu = toRenderMenuList(renderer);
+      renderMenu->hidePopup();
+    }
+
+    HTMLSelectElement* selectElement =
+        static_cast<HTMLSelectElement*>(m_currentFocusElement.get());
+    int optionIndex = selectElement->listToOptionIndex(index);
+    selectElement->optionSelectedByUser(optionIndex, true /* deselect = true */,
+                                        true /* fireOnChangeNow = false */);
+    clearCurrentFocusElement();
+  }
+
+  void InputHandler::setPopupListIndexes(int size, const bool* selecteds) {
+    if (!isActiveSelectPopup())
+      return clearCurrentFocusElement();
+
+    if (size < 0)
+      return;
+
+    HTMLSelectElement* selectElement =
+        static_cast<HTMLSelectElement*>(m_currentFocusElement.get());
+    const WTF::Vector<HTMLElement*>& items = selectElement->listItems();
+    if (items.size() != static_cast<unsigned int>(size))
+      return;
+
+    HTMLOptionElement* option;
+    for (int i = 0; i < size; i++) {
+      if (items[i]->hasTagName(HTMLNames::optionTag)) {
+        option = static_cast<HTMLOptionElement*>(items[i]);
+        option->setSelectedState(selecteds[i]);
+      }
+    }
+
+    // Force repaint because we do not send mouse events to the select element
+    // and the element doesn't automatically repaint itself.
+    selectElement->dispatchFormControlChangeEvent();
+    selectElement->renderer()->repaint();
+    clearCurrentFocusElement();
+  }
+
+  bool InputHandler::setBatchEditingActive(bool active) {
+    if (!isActiveTextEdit())
+      return false;
+
+    ASSERT(m_currentFocusElement->document());
+    ASSERT(m_currentFocusElement->document()->frame());
+
+    // FIXME switch this to m_currentFocusElement->document()->frame() when we
+    // have separate
+    // backingstore for each frame.
+    BackingStoreClient* backingStoreClient = m_webPage->backingStoreClient();
+    ASSERT(backingStoreClient);
+
+    // Enable / Disable the backingstore to prevent visual updates.
+    // FIXME: Do we really need to suspend/resume both backingstore and screen
+    // here?
+    if (!active) {
+      backingStoreClient->backingStore()->resumeBackingStoreUpdates();
+      backingStoreClient->backingStore()->resumeScreenUpdates(
+          BackingStore::RenderAndBlit);
+    } else {
+      backingStoreClient->backingStore()->suspendBackingStoreUpdates();
+      backingStoreClient->backingStore()->suspendScreenUpdates();
+    }
+
+    return true;
+  }
+
+  bool InputHandler::isCaretAtEndOfText() {
+    return caretPosition() == static_cast<int>(elementText().length());
+  }
+
+  int InputHandler::caretPosition() const {
+    if (!isActiveTextEdit())
+      return -1;
+
+    // NOTE: This function is expected to return the start of the selection if
+    // a selection is applied.
+    return selectionStart();
+  }
+
+  int relativeLeftOffset(int caretPosition, int leftOffset) {
+    ASSERT(caretPosition >= 0);
+
+    return std::max(0, caretPosition - leftOffset);
+  }
+
+  int relativeRightOffset(int caretPosition, unsigned totalLengthOfText,
+                          int rightOffset) {
+    ASSERT(caretPosition >= 0);
+    ASSERT(totalLengthOfText < INT_MAX);
+
+    return std::min(caretPosition + rightOffset,
+                    static_cast<int>(totalLengthOfText));
+  }
+
+  bool InputHandler::deleteTextRelativeToCursor(int leftOffset,
+                                                int rightOffset) {
+    if (!isActiveTextEdit() || compositionActive())
+      return false;
+
+    ProcessingChangeGuard guard(this);
+
+    InputLog(Platform::LogLevelInfo,
+             "InputHandler::deleteTextRelativeToCursor left %d right %d",
+             leftOffset, rightOffset);
+
+    int caretOffset = caretPosition();
+    int start = relativeLeftOffset(caretOffset, leftOffset);
+    int end =
+        relativeRightOffset(caretOffset, elementText().length(), rightOffset);
+
+    // If we have backspace in a single character, send this to webkit as a
+    // KeyboardEvent. Otherwise, call deleteText.
+    if (leftOffset == 1 && !rightOffset) {
+      if (!handleKeyboardInput(
+              Platform::KeyboardEvent(KEYCODE_BACKSPACE,
+                                      Platform::KeyboardEvent::KeyDown, 0),
+              true /* changeIsPartOfComposition */))
+        return false;
+    } else if (!deleteText(start, end))
+      return false;
+
+    // Scroll the field if necessary. The automatic update is suppressed
+    // by the processing change guard.
+    ensureFocusTextElementVisible(EdgeIfNeeded);
+
+    return true;
+  }
+
+  bool InputHandler::deleteText(int start, int end) {
+    if (!isActiveTextEdit())
+      return false;
+
+    ProcessingChangeGuard guard(this);
+
+    if (end - start == 1)
       return handleKeyboardInput(
           Platform::KeyboardEvent(KEYCODE_BACKSPACE,
+                                  Platform::KeyboardEvent::KeyDown, 0),
+          true /* changeIsPartOfComposition */);
+
+    if (!setSelection(start, end, true /*changeIsPartOfComposition*/))
+      return false;
+
+    InputLog(Platform::LogLevelInfo, "InputHandler::deleteText start %d end %d",
+             start, end);
+
+    return deleteSelection();
+  }
+
+  spannable_string_t* InputHandler::spannableTextInRange(int start, int end,
+                                                         int32_t flags) {
+    if (!isActiveTextEdit())
+      return 0;
+
+    if (start >= end)
+      return 0;
+
+    int length = end - start;
+
+    WTF::String textString = elementText().substring(start, length);
+
+    spannable_string_t* pst =
+        (spannable_string_t*)fastMalloc(sizeof(spannable_string_t));
+
+    // Don't use fastMalloc in case the string is unreasonably long. fastMalloc
+    // will
+    // crash immediately on failure.
+    pst->str = (wchar_t*)malloc(sizeof(wchar_t) * (length + 1));
+    if (!pst->str) {
+      Platform::logAlways(Platform::LogLevelCritical,
+                          "InputHandler::spannableTextInRange Cannot allocate "
+                          "memory for string.");
+      free(pst);
+      return 0;
+    }
+
+    int stringLength = 0;
+    if (!convertStringToWchar(textString, pst->str, length + 1,
+                              &stringLength)) {
+      Platform::logAlways(
+          Platform::LogLevelCritical,
+          "InputHandler::spannableTextInRange failed to convert string.");
+      free(pst->str);
+      free(pst);
+      return 0;
+    }
+
+    pst->length = stringLength;
+    pst->spans_count = 0;
+    pst->spans = 0;
+
+    return pst;
+  }
+
+  spannable_string_t* InputHandler::selectedText(int32_t flags) {
+    if (!isActiveTextEdit())
+      return 0;
+
+    return spannableTextInRange(selectionStart(), selectionEnd(), flags);
+  }
+
+  spannable_string_t* InputHandler::textBeforeCursor(int32_t length,
+                                                     int32_t flags) {
+    if (!isActiveTextEdit())
+      return 0;
+
+    int caretOffset = caretPosition();
+    int start = relativeLeftOffset(caretOffset, length);
+    int end = caretOffset;
+
+    return spannableTextInRange(start, end, flags);
+  }
+
+  spannable_string_t* InputHandler::textAfterCursor(int32_t length,
+                                                    int32_t flags) {
+    if (!isActiveTextEdit())
+      return 0;
+
+    int caretOffset = caretPosition();
+    int start = caretOffset;
+    int end = relativeRightOffset(caretOffset, elementText().length(), length);
+
+    return spannableTextInRange(start, end, flags);
+  }
+
+  extracted_text_t* InputHandler::extractedTextRequest(
+      extracted_text_request_t * request, int32_t flags) {
+    if (!isActiveTextEdit())
+      return 0;
+
+    extracted_text_t* extractedText =
+        (extracted_text_t*)fastMalloc(sizeof(extracted_text_t));
+
+    // 'flags' indicates whether the text is being monitored. This is not
+    // currently used.
+
+    // FIXME add smart limiting based on the hint sizes. Currently return all
+    // text.
+
+    extractedText->text =
+        spannableTextInRange(0, elementText().length(), flags);
+
+    // FIXME confirm these should be 0 on this requested. Text changes will
+    // likely require
+    // the end be the length.
+    extractedText->partial_start_offset = 0;
+    extractedText->partial_end_offset = 0;
+    extractedText->start_offset = 0;
+
+    // Adjust selection values relative to the start offset, which may be a
+    // subset
+    // of the text in the field.
+    extractedText->selection_start =
+        selectionStart() - extractedText->start_offset;
+    extractedText->selection_end = selectionEnd() - extractedText->start_offset;
+
+    // selectionActive is not limited to inside the extracted text.
+    bool selectionActive =
+        extractedText->selection_start != extractedText->selection_end;
+    bool singleLine = m_currentFocusElement->hasTagName(HTMLNames::inputTag);
+
+    // FIXME flags has two values in doc, enum not in header yet.
+    extractedText->flags = selectionActive & singleLine;
+
+    return extractedText;
+  }
+
+  static void addCompositionTextStyleToAttributeTextStyle(AttributeTextStyle &
+                                                          style) {
+    style.setUnderline(AttributeTextStyle::StandardUnderline);
+  }
+
+  static void addActiveTextStyleToAttributeTextStyle(AttributeTextStyle &
+                                                     style) {
+    style.setBackgroundColor(Color("blue"));
+    style.setTextColor(Color("white"));
+  }
+
+  static AttributeTextStyle compositionTextStyle() {
+    AttributeTextStyle style;
+    addCompositionTextStyleToAttributeTextStyle(style);
+    return style;
+  }
+
+  static AttributeTextStyle textStyleFromMask(int64_t mask) {
+    AttributeTextStyle style;
+    if (mask & COMPOSED_TEXT_ATTRIB)
+      addCompositionTextStyleToAttributeTextStyle(style);
+
+    if (mask & ACTIVE_REGION_ATTRIB)
+      addActiveTextStyleToAttributeTextStyle(style);
+
+    return style;
+  }
+
+  bool InputHandler::removeComposedText() {
+    if (compositionActive()) {
+      if (!deleteText(m_composingTextStart, m_composingTextEnd)) {
+        // Could not remove the existing composition region.
+        return false;
+      }
+      removeAttributedTextMarker();
+    }
+
+    return true;
+  }
+
+  int32_t InputHandler::setComposingRegion(int32_t start, int32_t end) {
+    if (!isActiveTextEdit())
+      return -1;
+
+    if (!removeComposedText()) {
+      // Could not remove the existing composition region.
+      return -1;
+    }
+
+    m_composingTextStart = start;
+    m_composingTextEnd = end;
+
+    if (compositionActive())
+      addAttributedTextMarker(start, end, compositionTextStyle());
+
+    InputLog(Platform::LogLevelInfo,
+             "InputHandler::setComposingRegion start %d end %d", start, end);
+
+    return 0;
+  }
+
+  int32_t InputHandler::finishComposition() {
+    if (!isActiveTextEdit())
+      return -1;
+
+    // FIXME if no composition is active, should we return failure -1?
+    if (!compositionActive())
+      return 0;
+
+    // Remove all markers.
+    removeAttributedTextMarker();
+
+    InputLog(Platform::LogLevelInfo,
+             "InputHandler::finishComposition completed");
+
+    return 0;
+  }
+
+  span_t* InputHandler::firstSpanInString(spannable_string_t * spannableString,
+                                          SpannableStringAttribute attrib) {
+    span_t* span = spannableString->spans;
+    for (unsigned int i = 0; i < spannableString->spans_count; i++) {
+      if (span->attributes_mask & attrib)
+        return span;
+      span++;
+    }
+
+    return 0;
+  }
+
+  bool InputHandler::isTrailingSingleCharacter(
+      span_t * span, unsigned stringLength, unsigned composingTextLength) {
+    // Make sure the new string is one character larger than the old.
+    if (composingTextLength != stringLength - 1)
+      return false;
+
+    if (!span)
+      return false;
+
+    // Has only 1 character changed?
+    if (span->start == span->end) {
+      // Is this character the last character in the string?
+      if (span->start == stringLength - 1)
+        return true;
+    }
+    // Return after the first changed_attrib is found.
+    return false;
+  }
+
+  bool InputHandler::setText(spannable_string_t * spannableString) {
+    if (!isActiveTextEdit() || !spannableString)
+      return false;
+
+    ASSERT(m_currentFocusElement->document() &&
+           m_currentFocusElement->document()->frame());
+    Frame* frame = m_currentFocusElement->document()->frame();
+
+    Editor* editor = frame->editor();
+    ASSERT(editor);
+
+    // Disable selectionHandler's active selection as we will be resetting and
+    // these
+    // changes should not be handled as notification event.
+    m_webPage->m_selectionHandler->setSelectionActive(false);
+
+    WTF::String textToInsert = convertSpannableStringToString(spannableString);
+    int textLength = textToInsert.length();
+
+    InputLog(Platform::LogLevelInfo,
+             "InputHandler::setText spannableString is '%s', of length %d",
+             textToInsert.latin1().data(), textLength);
+
+    span_t* changedSpan = firstSpanInString(spannableString, CHANGED_ATTRIB);
+    int composingTextStart = m_composingTextStart;
+    int composingTextEnd = m_composingTextEnd;
+    int composingTextLength = compositionLength();
+    removeAttributedTextMarker();
+
+    if (isTrailingSingleCharacter(changedSpan, textLength,
+                                  composingTextLength)) {
+      // If the text is unconverted, do not allow JS processing as it is not a
+      // "real"
+      // character in the field.
+      if (firstSpanInString(spannableString, UNCONVERTED_TEXT_ATTRIB)) {
+        InputLog(Platform::LogLevelInfo,
+                 "InputHandler::setText Single trailing character detected. "
+                 "Text is unconverted.");
+        return editor->command("InsertText").execute(textToInsert.right(1));
+      }
+      InputLog(Platform::LogLevelInfo,
+               "InputHandler::setText Single trailing character detected.");
+      return handleKeyboardInput(
+          Platform::KeyboardEvent(textToInsert[textLength - 1],
+                                  Platform::KeyboardEvent::KeyDown, 0),
+          false /* changeIsPartOfComposition */);
+    }
+
+    // If no spans have changed, treat it as a delete operation.
+    if (!changedSpan) {
+      // If the composition length is the same as our string length, then we
+      // don't need to do anything.
+      if (composingTextLength == textLength) {
+        InputLog(Platform::LogLevelInfo,
+                 "InputHandler::setText No spans have changed. New text is the "
+                 "same length as the old. Nothing to do.");
+        return true;
+      }
+
+      if (composingTextLength - textLength == 1) {
+        InputLog(Platform::LogLevelInfo,
+                 "InputHandler::setText No spans have changed. New text is one "
+                 "character shorter than the old. Treating as 'delete'.");
+        return handleKeyboardInput(
+            Platform::KeyboardEvent(KEYCODE_BACKSPACE,
+                                    Platform::KeyboardEvent::KeyDown, 0),
+            true /* changeIsPartOfComposition */);
+      }
+    }
+
+    if (composingTextLength &&
+        !setSelection(composingTextStart, composingTextEnd,
+                      true /* changeIsPartOfComposition */))
+      return false;
+
+    // If there is no text to add just delete.
+    if (!textLength) {
+      if (selectionActive())
+        return handleKeyboardInput(
+            Platform::KeyboardEvent(KEYCODE_BACKSPACE,
+                                    Platform::KeyboardEvent::KeyDown, 0),
+            true /* changeIsPartOfComposition */);
+
+      // Nothing to do.
+      return true;
+    }
+
+    // Triggering an insert of the text with a space character trailing
+    // causes new text to adopt the previous text style.
+    // Remove it and apply it as a keypress later.
+    // Upstream Webkit bug created https://bugs.webkit.org/show_bug.cgi?id=70823
+    bool requiresSpaceKeyPress = false;
+    if (textLength > 0 && textToInsert[textLength - 1] == KEYCODE_SPACE) {
+      requiresSpaceKeyPress = true;
+      textLength--;
+      textToInsert.remove(textLength, 1);
+    }
+
+    InputLog(Platform::LogLevelInfo,
+             "InputHandler::setText Request being processed. Text before "
+             "processing: '%s'",
+             elementText().latin1().data());
+
+    if (textLength == 1 && !spannableString->spans_count) {
+      // Handle single key non-attributed entry as key press rather than insert
+      // to allow
+      // triggering of javascript events.
+      InputLog(Platform::LogLevelInfo,
+               "InputHandler::setText Single character entry treated as "
+               "key-press in the absense of spans.");
+      return handleKeyboardInput(
+          Platform::KeyboardEvent(textToInsert[0],
                                   Platform::KeyboardEvent::KeyDown, 0),
           true /* changeIsPartOfComposition */);
     }
-  }
 
-  if (composingTextLength &&
-      !setSelection(composingTextStart, composingTextEnd,
-                    true /* changeIsPartOfComposition */))
-    return false;
+    // Perform the text change as a single command if there is one.
+    if (!textToInsert.isEmpty() &&
+        !editor->command("InsertText").execute(textToInsert)) {
+      InputLog(Platform::LogLevelWarn,
+               "InputHandler::setText Failed to insert text '%s'",
+               textToInsert.latin1().data());
+      return false;
+    }
 
-  // If there is no text to add just delete.
-  if (!textLength) {
-    if (selectionActive())
-      return handleKeyboardInput(
-          Platform::KeyboardEvent(KEYCODE_BACKSPACE,
+    if (requiresSpaceKeyPress)
+      handleKeyboardInput(
+          Platform::KeyboardEvent(KEYCODE_SPACE,
                                   Platform::KeyboardEvent::KeyDown, 0),
           true /* changeIsPartOfComposition */);
 
-    // Nothing to do.
+    InputLog(Platform::LogLevelInfo,
+             "InputHandler::setText Request being processed. Text after "
+             "processing '%s'",
+             elementText().latin1().data());
+
     return true;
   }
 
-  // Triggering an insert of the text with a space character trailing
-  // causes new text to adopt the previous text style.
-  // Remove it and apply it as a keypress later.
-  // Upstream Webkit bug created https://bugs.webkit.org/show_bug.cgi?id=70823
-  bool requiresSpaceKeyPress = false;
-  if (textLength > 0 && textToInsert[textLength - 1] == KEYCODE_SPACE) {
-    requiresSpaceKeyPress = true;
-    textLength--;
-    textToInsert.remove(textLength, 1);
-  }
+  bool InputHandler::setTextAttributes(int insertionPoint,
+                                       spannable_string_t* spannableString) {
+    // Apply the attributes to the field.
+    span_t* span = spannableString->spans;
+    for (unsigned int i = 0; i < spannableString->spans_count; i++) {
+      unsigned int startPosition = insertionPoint + span->start;
+      // The end point includes the character that it is before. Ie, 0, 0
+      // applies to the first character as the end point includes the character
+      // at the position. This means the endPosition is always +1.
+      unsigned int endPosition = insertionPoint + span->end + 1;
+      if (endPosition < startPosition || endPosition > elementText().length())
+        return false;
 
-  InputLog(Platform::LogLevelInfo,
-           "InputHandler::setText Request being processed. Text before "
-           "processing: '%s'",
-           elementText().latin1().data());
+      if (!span->attributes_mask)
+        continue;  // Nothing to do.
 
-  if (textLength == 1 && !spannableString->spans_count) {
-    // Handle single key non-attributed entry as key press rather than insert to
-    // allow
-    // triggering of javascript events.
+      // MISSPELLED_WORD_ATTRIB is present as an option, but it is not currently
+      // used by IMF. When they add support for on the fly spell checking we can
+      // use it to apply spelling markers and disable continuous spell checking.
+
+      InputLog(Platform::LogLevelInfo,
+               "InputHandler::setTextAttributes adding marker %d to %d - %llu",
+               startPosition, endPosition, span->attributes_mask);
+      addAttributedTextMarker(startPosition, endPosition,
+                              textStyleFromMask(span->attributes_mask));
+
+      span++;
+    }
+
     InputLog(Platform::LogLevelInfo,
-             "InputHandler::setText Single character entry treated as "
-             "key-press in the absense of spans.");
-    return handleKeyboardInput(
-        Platform::KeyboardEvent(textToInsert[0],
-                                Platform::KeyboardEvent::KeyDown, 0),
-        true /* changeIsPartOfComposition */);
+             "InputHandler::setTextAttributes attribute count %d",
+             spannableString->spans_count);
+
+    return true;
   }
 
-  // Perform the text change as a single command if there is one.
-  if (!textToInsert.isEmpty() &&
-      !editor->command("InsertText").execute(textToInsert)) {
-    InputLog(Platform::LogLevelWarn,
-             "InputHandler::setText Failed to insert text '%s'",
-             textToInsert.latin1().data());
-    return false;
-  }
-
-  if (requiresSpaceKeyPress)
-    handleKeyboardInput(Platform::KeyboardEvent(
-                            KEYCODE_SPACE, Platform::KeyboardEvent::KeyDown, 0),
-                        true /* changeIsPartOfComposition */);
-
-  InputLog(Platform::LogLevelInfo,
-           "InputHandler::setText Request being processed. Text after "
-           "processing '%s'",
-           elementText().latin1().data());
-
-  return true;
-}
-
-bool InputHandler::setTextAttributes(int insertionPoint,
-                                     spannable_string_t* spannableString) {
-  // Apply the attributes to the field.
-  span_t* span = spannableString->spans;
-  for (unsigned int i = 0; i < spannableString->spans_count; i++) {
-    unsigned int startPosition = insertionPoint + span->start;
-    // The end point includes the character that it is before. Ie, 0, 0
-    // applies to the first character as the end point includes the character
-    // at the position. This means the endPosition is always +1.
-    unsigned int endPosition = insertionPoint + span->end + 1;
-    if (endPosition < startPosition || endPosition > elementText().length())
+  bool InputHandler::setRelativeCursorPosition(int insertionPoint,
+                                               int relativeCursorPosition) {
+    if (!isActiveTextEdit())
       return false;
 
-    if (!span->attributes_mask)
-      continue;  // Nothing to do.
+    // 1 place cursor at end of insertion text.
+    if (relativeCursorPosition == 1) {
+      m_currentFocusElement->document()->frame()->selection()->revealSelection(
+          ScrollAlignment::alignToEdgeIfNeeded);
+      return true;
+    }
 
-    // MISSPELLED_WORD_ATTRIB is present as an option, but it is not currently
-    // used by IMF. When they add support for on the fly spell checking we can
-    // use it to apply spelling markers and disable continuous spell checking.
+    int cursorPosition = 0;
+    if (relativeCursorPosition <= 0) {
+      // Zero = insertionPoint
+      // Negative value, move the cursor the requested number of characters
+      // before
+      // the start of the inserted text.
+      cursorPosition = insertionPoint + relativeCursorPosition;
+    } else {
+      // Positive value, move the cursor the requested number of characters
+      // after
+      // the end of the inserted text minus 1.
+      cursorPosition = caretPosition() + relativeCursorPosition - 1;
+    }
+
+    if (cursorPosition < 0 || cursorPosition > (int)elementText().length())
+      return false;
 
     InputLog(Platform::LogLevelInfo,
-             "InputHandler::setTextAttributes adding marker %d to %d - %llu",
-             startPosition, endPosition, span->attributes_mask);
-    addAttributedTextMarker(startPosition, endPosition,
-                            textStyleFromMask(span->attributes_mask));
+             "InputHandler::setRelativeCursorPosition cursor position %d",
+             cursorPosition);
 
-    span++;
+    return setCursorPosition(cursorPosition);
   }
 
-  InputLog(Platform::LogLevelInfo,
-           "InputHandler::setTextAttributes attribute count %d",
-           spannableString->spans_count);
+  bool InputHandler::setSpannableTextAndRelativeCursor(
+      spannable_string_t * spannableString, int relativeCursorPosition,
+      bool markTextAsComposing) {
+    InputLog(Platform::LogLevelInfo,
+             "InputHandler::setSpannableTextAndRelativeCursor(%d, %d, %d)",
+             spannableString->length, relativeCursorPosition,
+             markTextAsComposing);
 
-  return true;
-}
+    int insertionPoint =
+        compositionActive() ? m_composingTextStart : selectionStart();
 
-bool InputHandler::setRelativeCursorPosition(int insertionPoint,
-                                             int relativeCursorPosition) {
-  if (!isActiveTextEdit())
-    return false;
+    ProcessingChangeGuard guard(this);
 
-  // 1 place cursor at end of insertion text.
-  if (relativeCursorPosition == 1) {
-    m_currentFocusElement->document()->frame()->selection()->revealSelection(
-        ScrollAlignment::alignToEdgeIfNeeded);
+    if (!setText(spannableString))
+      return false;
+
+    if (!setTextAttributes(insertionPoint, spannableString))
+      return false;
+
+    if (!setRelativeCursorPosition(insertionPoint, relativeCursorPosition))
+      return false;
+
+    if (markTextAsComposing) {
+      m_composingTextStart = insertionPoint;
+      m_composingTextEnd = insertionPoint + spannableString->length;
+    }
+
     return true;
   }
 
-  int cursorPosition = 0;
-  if (relativeCursorPosition <= 0) {
-    // Zero = insertionPoint
-    // Negative value, move the cursor the requested number of characters before
-    // the start of the inserted text.
-    cursorPosition = insertionPoint + relativeCursorPosition;
-  } else {
-    // Positive value, move the cursor the requested number of characters after
-    // the end of the inserted text minus 1.
-    cursorPosition = caretPosition() + relativeCursorPosition - 1;
+  int32_t InputHandler::setComposingText(spannable_string_t * spannableString,
+                                         int32_t relativeCursorPosition) {
+    if (!isActiveTextEdit())
+      return -1;
+
+    if (!spannableString)
+      return -1;
+
+    InputLog(Platform::LogLevelInfo,
+             "InputHandler::setComposingText at relativeCursorPosition: %d",
+             relativeCursorPosition);
+
+    // Enable input mode if we are processing a key event.
+    setInputModeEnabled();
+
+    return setSpannableTextAndRelativeCursor(spannableString,
+                                             relativeCursorPosition,
+                                             true /* markTextAsComposing */)
+               ? 0
+               : -1;
   }
 
-  if (cursorPosition < 0 || cursorPosition > (int)elementText().length())
-    return false;
+  int32_t InputHandler::commitText(spannable_string_t * spannableString,
+                                   int32_t relativeCursorPosition) {
+    if (!isActiveTextEdit())
+      return -1;
 
-  InputLog(Platform::LogLevelInfo,
-           "InputHandler::setRelativeCursorPosition cursor position %d",
-           cursorPosition);
+    if (!spannableString)
+      return -1;
 
-  return setCursorPosition(cursorPosition);
-}
+    InputLog(Platform::LogLevelInfo, "InputHandler::commitText");
 
-bool InputHandler::setSpannableTextAndRelativeCursor(
-    spannable_string_t* spannableString,
-    int relativeCursorPosition,
-    bool markTextAsComposing) {
-  InputLog(Platform::LogLevelInfo,
-           "InputHandler::setSpannableTextAndRelativeCursor(%d, %d, %d)",
-           spannableString->length, relativeCursorPosition,
-           markTextAsComposing);
-
-  int insertionPoint =
-      compositionActive() ? m_composingTextStart : selectionStart();
-
-  ProcessingChangeGuard guard(this);
-
-  if (!setText(spannableString))
-    return false;
-
-  if (!setTextAttributes(insertionPoint, spannableString))
-    return false;
-
-  if (!setRelativeCursorPosition(insertionPoint, relativeCursorPosition))
-    return false;
-
-  if (markTextAsComposing) {
-    m_composingTextStart = insertionPoint;
-    m_composingTextEnd = insertionPoint + spannableString->length;
+    return setSpannableTextAndRelativeCursor(spannableString,
+                                             relativeCursorPosition,
+                                             false /* markTextAsComposing */)
+               ? 0
+               : -1;
   }
 
-  return true;
-}
-
-int32_t InputHandler::setComposingText(spannable_string_t* spannableString,
-                                       int32_t relativeCursorPosition) {
-  if (!isActiveTextEdit())
-    return -1;
-
-  if (!spannableString)
-    return -1;
-
-  InputLog(Platform::LogLevelInfo,
-           "InputHandler::setComposingText at relativeCursorPosition: %d",
-           relativeCursorPosition);
-
-  // Enable input mode if we are processing a key event.
-  setInputModeEnabled();
-
-  return setSpannableTextAndRelativeCursor(spannableString,
-                                           relativeCursorPosition,
-                                           true /* markTextAsComposing */)
-             ? 0
-             : -1;
-}
-
-int32_t InputHandler::commitText(spannable_string_t* spannableString,
-                                 int32_t relativeCursorPosition) {
-  if (!isActiveTextEdit())
-    return -1;
-
-  if (!spannableString)
-    return -1;
-
-  InputLog(Platform::LogLevelInfo, "InputHandler::commitText");
-
-  return setSpannableTextAndRelativeCursor(spannableString,
-                                           relativeCursorPosition,
-                                           false /* markTextAsComposing */)
-             ? 0
-             : -1;
-}
-
-void InputHandler::restoreViewState() {
-  setInputModeEnabled();
-  focusedNodeChanged();
-}
+  void InputHandler::restoreViewState() {
+    setInputModeEnabled();
+    focusedNodeChanged();
+  }
 }
 }

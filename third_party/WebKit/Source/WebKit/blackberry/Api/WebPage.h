@@ -267,6 +267,10 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
 
   void setFocused(bool);
 
+  void focusNextField();
+  void focusPreviousField();
+  void submitForm();
+
   void clearBrowsingData();
   void clearHistory();
   void clearCookies();

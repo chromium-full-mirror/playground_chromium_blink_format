@@ -202,6 +202,9 @@ class BLACKBERRY_EXPORT WebPageClient {
                                      unsigned selectionEnd) = 0;
   virtual void inputLearnText(wchar_t* text, int length) = 0;
 
+  virtual void showFormControls(bool visible,
+                                bool previousActive = false,
+                                bool nextActive = false) = 0;
   virtual void showVirtualKeyboard(bool) = 0;
 
   virtual void requestSpellingCheckingOptions(
