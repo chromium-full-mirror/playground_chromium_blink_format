@@ -216,9 +216,6 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
                                const QString& destination);
   static QStringList contextMenu(QWebPageAdapter*);
 
-  static double defaultMinimumTimerInterval();  // Not really tied to WebView
-  static void setMinimumTimerInterval(QWebPageAdapter*, double);
-
   static QUrl mediaContentUrlByElementId(QWebFrameAdapter*,
                                          const QString& elementId);
   static void setAlternateHtml(QWebFrameAdapter*,

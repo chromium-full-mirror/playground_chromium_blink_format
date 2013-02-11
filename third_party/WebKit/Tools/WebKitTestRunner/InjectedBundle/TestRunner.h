@@ -134,8 +134,6 @@ class TestRunner : public JSWrappable {
                                         bool allowDestinationSubdomains);
   void setUserStyleSheetEnabled(bool);
   void setUserStyleSheetLocation(JSStringRef);
-  void setMinimumTimerInterval(
-      double seconds);  // Interval specified in seconds.
   void setSpatialNavigationEnabled(bool);
   void setTabKeyCyclesThroughElements(bool);
   void setSerializeHTTPLoads();

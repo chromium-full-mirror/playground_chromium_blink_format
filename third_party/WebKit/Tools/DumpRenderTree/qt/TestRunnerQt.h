@@ -295,8 +295,6 @@ class TestRunner : public QObject {
   void evaluateScriptInIsolatedWorld(int worldID, const QString& script);
   void addUserStyleSheet(const QString& sourceCode);
 
-  void setMinimumTimerInterval(double);
-
   void originsWithLocalStorage();
   void deleteAllLocalStorage();
   void deleteLocalStorageForOrigin(const QString& originIdentifier);

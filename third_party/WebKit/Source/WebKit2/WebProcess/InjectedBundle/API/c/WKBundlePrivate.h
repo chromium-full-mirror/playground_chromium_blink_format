@@ -134,10 +134,6 @@ WK_EXPORT void WKBundleRemoveAllWebNotificationPermissions(
 WK_EXPORT uint64_t WKBundleGetWebNotificationID(WKBundleRef bundle,
                                                 JSContextRef context,
                                                 JSValueRef notification);
-WK_EXPORT void WKBundleSetMinimumTimerInterval(
-    WKBundleRef bundleRef,
-    WKBundlePageGroupRef pageGroupRef,
-    double interval);
 WK_EXPORT WKDataRef WKBundleCreateWKDataFromUInt8Array(WKBundleRef bundle,
                                                        JSContextRef context,
                                                        JSValueRef data);
