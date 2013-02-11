@@ -101,19 +101,19 @@ class BitVector {
   WTF_EXPORT_PRIVATE void clearAll();
 
   bool quickGet(size_t bit) const {
-    ASSERT(bit < size());
+    ASSERT_WITH_SECURITY_IMPLICATION(bit < size());
     return !!(bits()[bit / bitsInPointer()] &
               (static_cast<uintptr_t>(1) << (bit & (bitsInPointer() - 1))));
   }
 
   void quickSet(size_t bit) {
-    ASSERT(bit < size());
+    ASSERT_WITH_SECURITY_IMPLICATION(bit < size());
     bits()[bit / bitsInPointer()] |=
         (static_cast<uintptr_t>(1) << (bit & (bitsInPointer() - 1)));
   }
 
   void quickClear(size_t bit) {
-    ASSERT(bit < size());
+    ASSERT_WITH_SECURITY_IMPLICATION(bit < size());
     bits()[bit / bitsInPointer()] &=
         ~(static_cast<uintptr_t>(1) << (bit & (bitsInPointer() - 1)));
   }

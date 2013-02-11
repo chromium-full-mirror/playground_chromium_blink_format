@@ -1231,7 +1231,7 @@ static RGBA32 parseColorStringWithCrazyLegacyRules(const String& colorString) {
   ASSERT(greenIndex >= componentLength);
   ASSERT(greenIndex + 1 < componentLength * 2);
   ASSERT(blueIndex >= componentLength * 2);
-  ASSERT(blueIndex + 1 < digitBuffer.size());
+  ASSERT_WITH_SECURITY_IMPLICATION(blueIndex + 1 < digitBuffer.size());
 
   int redValue =
       toASCIIHexValue(digitBuffer[redIndex], digitBuffer[redIndex + 1]);

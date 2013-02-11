@@ -1056,12 +1056,13 @@ bool ChromeClientImpl::shouldRunModalDialogDuringPageDismissal(
     FrameLoader::PageDismissalType dismissalType) const {
   const char* kDialogs[] = {"alert", "confirm", "prompt", "showModalDialog"};
   int dialog = static_cast<int>(dialogType);
-  ASSERT(0 <= dialog && dialog < static_cast<int>(arraysize(kDialogs)));
+  ASSERT_WITH_SECURITY_IMPLICATION(
+      0 <= dialog && dialog < static_cast<int>(arraysize(kDialogs)));
 
   const char* kDismissals[] = {"beforeunload", "pagehide", "unload"};
   int dismissal = static_cast<int>(dismissalType) - 1;  // Exclude NoDismissal.
-  ASSERT(0 <= dismissal &&
-         dismissal < static_cast<int>(arraysize(kDismissals)));
+  ASSERT_WITH_SECURITY_IMPLICATION(
+      0 <= dismissal && dismissal < static_cast<int>(arraysize(kDismissals)));
 
   WebKit::Platform::current()->histogramEnumeration(
       "Renderer.ModalDialogsDuringPageDismissal",

@@ -755,7 +755,7 @@ SMILTime SVGSMILElement::findInstanceTime(BeginOrEnd beginOrEnd,
       approximateBinarySearch<const SMILTimeWithOrigin, SMILTime>(
           list, sizeOfList, minimumTime, extractTimeFromVector);
   int indexOfResult = result - list.begin();
-  ASSERT(indexOfResult < sizeOfList);
+  ASSERT_WITH_SECURITY_IMPLICATION(indexOfResult < sizeOfList);
   const SMILTime& currentTime = list[indexOfResult].time();
 
   // The special value "indefinite" does not yield an instance time in the begin

@@ -139,7 +139,8 @@ OSStatus TextCodecMac::decode(const unsigned char* inputBuffer,
 
     // First, fill the partial character buffer with as many bytes as are
     // available.
-    ASSERT(m_numBufferedBytes < sizeof(m_bufferedBytes));
+    ASSERT_WITH_SECURITY_IMPLICATION(m_numBufferedBytes <
+                                     sizeof(m_bufferedBytes));
     const int spaceInBuffer = sizeof(m_bufferedBytes) - m_numBufferedBytes;
     const int bytesToPutInBuffer = min(spaceInBuffer, inputBufferLength);
     ASSERT(bytesToPutInBuffer != 0);
