@@ -47,10 +47,13 @@
 #include "WebViewClient.h"
 #include "WebViewImpl.h"
 #include <gtest/gtest.h>
+#include <public/Platform.h>
 #include <public/WebSize.h>
-#include <webkit/support/webkit_support.h>
+#include <public/WebThread.h>
+#include <public/WebUnitTestSupport.h>
 
 using namespace WebKit;
+using WebKit::FrameTestHelpers::runPendingTasks;
 using WebKit::URLTestHelpers::toKURL;
 
 namespace {
@@ -159,7 +162,9 @@ class WebViewTest : public testing::Test {
  public:
   WebViewTest() : m_baseURL("http://www.test.com/") {}
 
-  virtual void TearDown() { webkit_support::UnregisterAllMockedURLs(); }
+  virtual void TearDown() {
+    Platform::current()->unitTestSupport()->unregisterAllMockedURLs();
+  }
 
  protected:
   void testAutoResize(const WebSize& minAutoResize,
@@ -618,7 +623,7 @@ static bool tapElementById(WebView* webView,
   event.y = center.y();
 
   webView->handleInputEvent(event);
-  webkit_support::RunAllPendingMessages();
+  runPendingTasks();
   return true;
 }
 
@@ -632,7 +637,7 @@ TEST_F(WebViewTest, DetectContentAroundPosition) {
       m_baseURL + "content_listeners.html", true, 0, &client);
   webView->resize(WebSize(500, 300));
   webView->layout();
-  webkit_support::RunAllPendingMessages();
+  runPendingTasks();
 
   WebString clickListener = WebString::fromUTF8("clickListener");
   WebString touchstartListener = WebString::fromUTF8("touchstartListener");
@@ -673,7 +678,7 @@ TEST_F(WebViewTest, DetectContentAroundPosition) {
   WebGestureEvent event;
   event.type = WebInputEvent::GestureTap;
   webView->handleInputEvent(event);
-  webkit_support::RunAllPendingMessages();
+  runPendingTasks();
   EXPECT_TRUE(client.pendingIntentsCancelled());
   webView->close();
 }
@@ -688,7 +693,7 @@ TEST_F(WebViewTest, ClientTapHandling) {
   event.x = 3;
   event.y = 8;
   webView->handleInputEvent(event);
-  webkit_support::RunAllPendingMessages();
+  runPendingTasks();
   EXPECT_EQ(3, client.tapX());
   EXPECT_EQ(8, client.tapY());
   client.reset();
@@ -696,7 +701,7 @@ TEST_F(WebViewTest, ClientTapHandling) {
   event.x = 25;
   event.y = 7;
   webView->handleInputEvent(event);
-  webkit_support::RunAllPendingMessages();
+  runPendingTasks();
   EXPECT_EQ(25, client.longpressX());
   EXPECT_EQ(7, client.longpressY());
   webView->close();
@@ -712,7 +717,7 @@ TEST_F(WebViewTest, LongPressSelection) {
       m_baseURL + "longpress_selection.html", true);
   webView->resize(WebSize(500, 300));
   webView->layout();
-  webkit_support::RunAllPendingMessages();
+  runPendingTasks();
 
   WebString target = WebString::fromUTF8("target");
   WebString onselectstartfalse = WebString::fromUTF8("onselectstartfalse");
@@ -735,7 +740,7 @@ TEST_F(WebViewTest, SelectionOnDisabledInput) {
       m_baseURL + "selection_disabled.html", true);
   webView->resize(WebSize(640, 480));
   webView->layout();
-  webkit_support::RunAllPendingMessages();
+  runPendingTasks();
 
   std::string testWord = "This text should be selected.";
 
@@ -761,7 +766,7 @@ TEST_F(WebViewTest, SelectionOnReadOnlyInput) {
       m_baseURL + "selection_readonly.html", true);
   webView->resize(WebSize(640, 480));
   webView->layout();
-  webkit_support::RunAllPendingMessages();
+  runPendingTasks();
 
   std::string testWord = "This text should be selected.";
 
