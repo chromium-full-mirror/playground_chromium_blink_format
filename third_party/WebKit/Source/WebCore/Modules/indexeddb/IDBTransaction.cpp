@@ -314,6 +314,7 @@ void IDBTransaction::onAbort(PassRefPtr<IDBDatabaseError> prpError) {
          it != m_objectStoreCleanupMap.end(); ++it)
       it->key->setMetadata(it->value);
     m_database->setMetadata(m_previousMetadata);
+    m_database->close();
   }
   m_objectStoreCleanupMap.clear();
   closeOpenCursors();
