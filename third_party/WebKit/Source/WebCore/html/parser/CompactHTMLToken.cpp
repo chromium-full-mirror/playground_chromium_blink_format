@@ -71,7 +71,7 @@ CompactHTMLToken::CompactHTMLToken(const HTMLToken* token,
       break;
     case HTMLTokenTypes::StartTag:
       m_attributes.reserveInitialCapacity(token->attributes().size());
-      for (Vector<AttributeBase>::const_iterator it =
+      for (Vector<HTMLToken::Attribute>::const_iterator it =
                token->attributes().begin();
            it != token->attributes().end(); ++it)
         m_attributes.append(

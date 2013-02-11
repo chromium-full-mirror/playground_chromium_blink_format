@@ -51,7 +51,7 @@ using namespace HTMLNames;
 // more than once.
 // We don't have an HTMLToken.cpp though, so this is the next best place.
 QualifiedName AtomicHTMLToken::nameForAttribute(
-    const AttributeBase& attribute) const {
+    const HTMLToken::Attribute& attribute) const {
   return QualifiedName(
       nullAtom, AtomicString(attribute.m_name.data(), attribute.m_name.size()),
       nullAtom);
