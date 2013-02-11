@@ -1004,7 +1004,7 @@ class CSEPhase : public Phase {
       return false;
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-    dataLogF("   Replacing @%u -> @%u", m_compileNode->index(),
+    dataLogF("   Replacing @%u -> @%u", m_currentNode->index(),
              replacement->index());
 #endif
 
@@ -1022,7 +1022,7 @@ class CSEPhase : public Phase {
 
   void eliminate() {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-    dataLogF("   Eliminating @%u", m_compileIndex);
+    dataLogF("   Eliminating @%u", m_currentNode->index());
 #endif
 
     ASSERT(m_currentNode->refCount() == 1);
