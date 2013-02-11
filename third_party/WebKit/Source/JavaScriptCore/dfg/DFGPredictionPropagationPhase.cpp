@@ -524,7 +524,9 @@ class PredictionPropagationPhase : public Phase {
       case CompareGreater:
       case CompareGreaterEq:
       case CompareEq:
+      case CompareEqConstant:
       case CompareStrictEq:
+      case CompareStrictEqConstant:
       case InstanceOf:
       case IsUndefined:
       case IsBoolean:
