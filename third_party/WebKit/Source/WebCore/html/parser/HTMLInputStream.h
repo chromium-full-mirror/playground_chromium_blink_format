@@ -67,6 +67,8 @@ class HTMLInputStream {
     m_last->close();
   }
 
+  void closeWithoutMarkingEndOfFile() { m_last->close(); }
+
   bool haveSeenEndOfFile() const { return m_last->isClosed(); }
 
   SegmentedString& current() { return m_first; }
