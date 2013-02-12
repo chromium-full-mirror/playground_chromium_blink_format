@@ -64,6 +64,7 @@ class TestInterfaces {
   EventSender* eventSender();
   TestRunner* testRunner();
   WebKit::WebView* webView();
+  WebTestDelegate* delegate();
 
  private:
   std::auto_ptr<AccessibilityController> m_accessibilityController;
@@ -72,6 +73,7 @@ class TestInterfaces {
   std::auto_ptr<TextInputController> m_textInputController;
   std::auto_ptr<TestRunner> m_testRunner;
   WebKit::WebView* m_webView;
+  WebTestDelegate* m_delegate;
 };
 }
 

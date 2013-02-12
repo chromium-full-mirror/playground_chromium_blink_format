@@ -96,6 +96,8 @@ class WebKitSupportTestEnvironment {
   }
   ~WebKitSupportTestEnvironment() { webkit_support::TearDownTestEnvironment(); }
 
+  MockWebKitPlatformSupport* mockPlatform() { return m_mockPlatform.get(); }
+
  private:
   OwnPtr<MockWebKitPlatformSupport> m_mockPlatform;
 };
@@ -275,7 +277,7 @@ int main(int argc, char* argv[]) {
       // debugging.
       shell.setLayoutTestTimeout(0x20000000);
     }
-    shell.initialize();
+    shell.initialize(testEnvironment.mockPlatform());
     if (serverMode && !tests.size()) {
 #if OS(ANDROID)
       // Send a signal to host to indicate DRT is ready to process commands.

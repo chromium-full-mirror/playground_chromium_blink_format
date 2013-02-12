@@ -28,39 +28,19 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebUserMediaClientMock_h
-#define WebUserMediaClientMock_h
+#ifndef MockConstraints_h
+#define MockConstraints_h
 
-#if ENABLE(MEDIA_STREAM)
+namespace WebKit {
+class WebMediaConstraints;
+}
 
-#include "WebTask.h"
-#include "WebUserMediaClient.h"
-#include "webkit/support/test_media_stream_client.h"
-#include <public/WebCommon.h>
-#include <public/WebString.h>
-#include <public/WebURL.h>
-#include <wtf/PassOwnPtr.h>
+namespace WebTestRunner {
 
-class WebUserMediaClientMock : public WebKit::WebUserMediaClient {
+class MockConstraints {
  public:
-  static PassOwnPtr<WebUserMediaClientMock> create();
-  ~WebUserMediaClientMock() {}
-
-  virtual void requestUserMedia(
-      const WebKit::WebUserMediaRequest&,
-      const WebKit::WebVector<WebKit::WebMediaStreamSource>&,
-      const WebKit::WebVector<WebKit::WebMediaStreamSource>&) OVERRIDE;
-  virtual void cancelUserMediaRequest(const WebKit::WebUserMediaRequest&);
-
-  // Task related methods
-  WebTestRunner::WebTaskList* taskList() { return &m_taskList; }
-
- private:
-  WebUserMediaClientMock() {}
-
-  WebTestRunner::WebTaskList m_taskList;
+  static bool verifyConstraints(const WebKit::WebMediaConstraints&);
 };
+}
 
-#endif  // ENABLE(MEDIA_STREAM)
-
-#endif  // WebUserMediaClientMock_h
+#endif  // MockConstraints_h

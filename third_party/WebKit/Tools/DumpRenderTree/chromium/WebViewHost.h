@@ -48,7 +48,6 @@ class MockWebSpeechInputController;
 class MockWebSpeechRecognizer;
 class SkCanvas;
 class TestShell;
-class WebUserMediaClientMock;
 
 namespace WebKit {
 class WebFrame;
@@ -262,9 +261,6 @@ class WebViewHost : public WebKit::WebViewClient,
 #endif
   virtual WebKit::WebDeviceOrientationClient* deviceOrientationClient()
       OVERRIDE;
-#if ENABLE(MEDIA_STREAM)
-  virtual WebKit::WebUserMediaClient* userMediaClient();
-#endif
 
   // WebKit::WebWidgetClient
   virtual void didAutoResize(const WebKit::WebSize& newSize);
@@ -391,7 +387,6 @@ class WebViewHost : public WebKit::WebViewClient,
   void discardBackingStore();
 
 #if ENABLE(MEDIA_STREAM)
-  WebUserMediaClientMock* userMediaClientMock();
   webkit_support::TestMediaStreamClient* testMediaStreamClient();
 #endif
 
@@ -445,7 +440,6 @@ class WebViewHost : public WebKit::WebViewClient,
 #endif
 
 #if ENABLE(MEDIA_STREAM)
-  OwnPtr<WebUserMediaClientMock> m_userMediaClientMock;
   OwnPtr<webkit_support::TestMediaStreamClient> m_testMediaStreamClient;
 #endif
 
