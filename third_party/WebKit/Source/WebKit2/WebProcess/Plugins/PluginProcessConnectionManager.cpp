@@ -46,6 +46,11 @@ PluginProcessConnectionManager::PluginProcessConnectionManager() {}
 
 PluginProcessConnectionManager::~PluginProcessConnectionManager() {}
 
+void PluginProcessConnectionManager::initializeConnection(
+    CoreIPC::Connection* connection) {
+  connection->addQueueClient(this);
+}
+
 PluginProcessConnection*
 PluginProcessConnectionManager::getPluginProcessConnection(
     const String& pluginPath,

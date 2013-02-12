@@ -71,6 +71,14 @@ void NetworkProcessProxy::getLaunchOptions(
   platformGetLaunchOptions(launchOptions);
 }
 
+void NetworkProcessProxy::connectionWillOpen(CoreIPC::Connection* connection) {
+#if USE(SECURITY_FRAMEWORK)
+  SecItemShimProxy::shared().initializeConnection(connection);
+#endif
+}
+
+void NetworkProcessProxy::connectionWillClose(CoreIPC::Connection*) {}
+
 void NetworkProcessProxy::getNetworkProcessConnection(
     PassRefPtr<
         Messages::WebProcessProxy::GetNetworkProcessConnection::DelayedReply>
@@ -181,10 +189,6 @@ void NetworkProcessProxy::didFinishLaunching(
     ProcessLauncher* launcher,
     CoreIPC::Connection::Identifier connectionIdentifier) {
   ChildProcessProxy::didFinishLaunching(launcher, connectionIdentifier);
-
-#if USE(SECURITY_FRAMEWORK)
-  connection()->addQueueClient(&SecItemShimProxy::shared());
-#endif
 
   if (CoreIPC::Connection::identifierIsNull(connectionIdentifier)) {
     // FIXME: Do better cleanup here.
