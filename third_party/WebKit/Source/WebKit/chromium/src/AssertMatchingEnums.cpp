@@ -657,6 +657,8 @@ COMPILE_ASSERT_MATCHING_ENUM(WebView::UserStyleInjectInSubsequentDocuments,
                              InjectInSubsequentDocuments);
 
 #if ENABLE(INDEXED_DATABASE)
+COMPILE_ASSERT_MATCHING_ENUM(WebIDBDatabaseExceptionUnknownError,
+                             IDBDatabaseException::UnknownError);
 COMPILE_ASSERT_MATCHING_ENUM(WebIDBDatabaseExceptionDataError,
                              IDBDatabaseException::DataError);
 COMPILE_ASSERT_MATCHING_ENUM(WebIDBDatabaseExceptionAbortError,
