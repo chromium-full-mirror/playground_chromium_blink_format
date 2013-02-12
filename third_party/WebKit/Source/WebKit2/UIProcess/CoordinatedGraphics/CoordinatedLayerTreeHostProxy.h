@@ -72,7 +72,6 @@ class CoordinatedLayerTreeHostProxy
   void createCompositingLayers(const Vector<WebCore::CoordinatedLayerID>&);
   void deleteCompositingLayers(const Vector<WebCore::CoordinatedLayerID>&);
   void setRootCompositingLayer(WebCore::CoordinatedLayerID);
-  void setContentsSize(const WebCore::FloatSize&);
   void setVisibleContentsRect(const WebCore::FloatRect&,
                               const WebCore::FloatPoint& trajectoryVector);
   void didRenderFrame(const WebCore::FloatPoint& scrollPosition,
