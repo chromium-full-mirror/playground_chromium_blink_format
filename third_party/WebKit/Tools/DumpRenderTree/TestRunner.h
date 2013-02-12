@@ -59,7 +59,6 @@ class TestRunner : public RefCounted<TestRunner> {
   bool callShouldCloseOnWebView();
   JSStringRef copyDecodedHostName(JSStringRef name);
   JSStringRef copyEncodedHostName(JSStringRef name);
-  void deliverWebIntent(JSStringRef action, JSStringRef type, JSStringRef data);
   void dispatchPendingLoadRequests();
   void display();
   void displayInvalidatedRegion();
@@ -86,7 +85,6 @@ class TestRunner : public RefCounted<TestRunner> {
   void queueNonLoadingScript(JSStringRef script);
   void queueReload();
   void removeAllVisitedLinks();
-  void sendWebIntentResponse(JSStringRef response);
   void setAcceptsEditing(bool);
   void setAllowUniversalAccessFromFileURLs(bool);
   void setAllowFileAccessFromFileURLs(bool);

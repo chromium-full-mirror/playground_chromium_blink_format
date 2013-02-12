@@ -225,8 +225,4 @@ bool RuntimeEnabledFeatures::
 bool RuntimeEnabledFeatures::areSeamlessIFramesEnabled = false;
 #endif
 
-#if ENABLE(WEB_INTENTS)
-bool RuntimeEnabledFeatures::isWebIntentsEnabled = true;
-#endif
-
 }  // namespace WebCore

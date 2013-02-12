@@ -84,9 +84,6 @@ class HTMLMediaElement;
 #endif
 class HTMLPlugInElement;
 class IntSize;
-#if ENABLE(WEB_INTENTS)
-class IntentRequest;
-#endif
 class KURL;
 class MainResourceLoader;
 class MessageEvent;
@@ -465,17 +462,6 @@ class FrameLoaderClient {
   }
 
   virtual void didChangeName(const String&) {}
-
-#if ENABLE(WEB_INTENTS)
-  virtual void dispatchIntent(PassRefPtr<IntentRequest>) = 0;
-#endif
-#if ENABLE(WEB_INTENTS_TAG)
-  virtual void registerIntentService(const String&,
-                                     const String&,
-                                     const KURL&,
-                                     const String&,
-                                     const String&) {}
-#endif
 
   virtual void dispatchWillOpenSocketStream(SocketStreamHandle*) {}
 

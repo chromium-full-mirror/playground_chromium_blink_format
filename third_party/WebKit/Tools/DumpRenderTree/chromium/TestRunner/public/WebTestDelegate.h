@@ -39,7 +39,6 @@
 namespace WebKit {
 class WebDeviceOrientation;
 class WebGamepads;
-class WebIntentRequest;
 struct WebRect;
 struct WebURLError;
 }
@@ -79,8 +78,6 @@ class WebTestDelegate {
   }
   virtual WebPreferences* preferences() { return 0; }
   virtual void applyPreferences(){};
-  virtual void setCurrentWebIntentRequest(const WebKit::WebIntentRequest&){};
-  virtual WebKit::WebIntentRequest* currentWebIntentRequest() { return 0; }
   virtual std::string makeURLErrorDescription(const WebKit::WebURLError&) {
     return std::string();
   }

@@ -284,17 +284,6 @@ class FrameLoaderClientImpl : public WebCore::FrameLoaderClient {
                                                 WebCore::MessageEvent*) const;
   virtual void didChangeName(const String&);
 
-#if ENABLE(WEB_INTENTS_TAG)
-  virtual void registerIntentService(const String& action,
-                                     const String& type,
-                                     const WebCore::KURL& href,
-                                     const String& title,
-                                     const String& disposition);
-#endif
-#if ENABLE(WEB_INTENTS)
-  virtual void dispatchIntent(PassRefPtr<WebCore::IntentRequest>) OVERRIDE;
-#endif
-
   virtual void dispatchWillOpenSocketStream(
       WebCore::SocketStreamHandle*) OVERRIDE;
 

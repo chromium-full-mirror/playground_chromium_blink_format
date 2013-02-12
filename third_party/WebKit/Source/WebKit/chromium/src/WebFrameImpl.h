@@ -57,9 +57,7 @@ struct WindowFeatures;
 namespace WebKit {
 class ChromePrintContext;
 class WebDataSourceImpl;
-class WebDeliveredIntentClient;
 class WebInputElement;
-class WebIntent;
 class WebFrameClient;
 class WebPerformance;
 class WebPluginContainerImpl;
@@ -256,10 +254,6 @@ class WebFrameImpl : public WebFrame,
   virtual void dispatchMessageEventWithOriginCheck(
       const WebSecurityOrigin& intendedTargetOrigin,
       const WebDOMEvent&);
-
-  virtual void deliverIntent(const WebIntent&,
-                             WebMessagePortChannelArray*,
-                             WebDeliveredIntentClient*);
 
   virtual WebString contentAsText(size_t maxChars) const;
   virtual WebString contentAsMarkup() const;

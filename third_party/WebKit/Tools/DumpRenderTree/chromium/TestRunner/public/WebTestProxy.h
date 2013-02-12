@@ -54,8 +54,6 @@ class WebDataSource;
 class WebDragData;
 class WebFrame;
 class WebImage;
-class WebIntentRequest;
-class WebIntentServiceInfo;
 class WebNode;
 class WebPlugin;
 class WebRange;
@@ -133,10 +131,6 @@ class WEBTESTRUNNER_EXPORT WebTestProxyBase {
   void didChangeSelection(bool isEmptySelection);
   void didChangeContents();
   void didEndEditing();
-  void registerIntentService(WebKit::WebFrame*,
-                             const WebKit::WebIntentServiceInfo&);
-  void dispatchIntent(WebKit::WebFrame* source,
-                      const WebKit::WebIntentRequest&);
   bool createView(WebKit::WebFrame* creator,
                   const WebKit::WebURLRequest&,
                   const WebKit::WebWindowFeatures&,
@@ -338,17 +332,6 @@ class WebTestProxy : public Base, public WebTestProxyBase {
   virtual void didEndEditing() {
     WebTestProxyBase::didEndEditing();
     Base::didEndEditing();
-  }
-  virtual void registerIntentService(
-      WebKit::WebFrame* frame,
-      const WebKit::WebIntentServiceInfo& service) {
-    WebTestProxyBase::registerIntentService(frame, service);
-    Base::registerIntentService(frame, service);
-  }
-  virtual void dispatchIntent(WebKit::WebFrame* source,
-                              const WebKit::WebIntentRequest& request) {
-    WebTestProxyBase::dispatchIntent(source, request);
-    Base::dispatchIntent(source, request);
   }
   virtual WebKit::WebView* createView(WebKit::WebFrame* creator,
                                       const WebKit::WebURLRequest& request,
