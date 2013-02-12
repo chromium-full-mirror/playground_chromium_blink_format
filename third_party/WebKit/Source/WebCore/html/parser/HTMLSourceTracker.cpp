@@ -35,7 +35,7 @@ HTMLSourceTracker::HTMLSourceTracker() {}
 void HTMLSourceTracker::start(SegmentedString& currentInput,
                               HTMLTokenizer* tokenizer,
                               HTMLToken& token) {
-  if (token.type() == HTMLTokenTypes::Uninitialized) {
+  if (token.type() == HTMLToken::Uninitialized) {
     m_previousSource.clear();
     if (tokenizer->numberOfBufferedCharacters())
       m_previousSource = tokenizer->bufferedCharacters();
@@ -58,7 +58,7 @@ void HTMLSourceTracker::end(SegmentedString& currentInput,
 }
 
 String HTMLSourceTracker::sourceForToken(const HTMLToken& token) {
-  if (token.type() == HTMLTokenTypes::EndOfFile)
+  if (token.type() == HTMLToken::EndOfFile)
     return String();  // Hides the null character we use to mark the end of
                       // file.
 
