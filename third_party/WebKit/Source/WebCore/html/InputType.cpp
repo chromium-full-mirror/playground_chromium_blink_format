@@ -431,10 +431,6 @@ void InputType::blur() {
   element()->defaultBlur();
 }
 
-bool InputType::willCancelFocus(bool, FocusDirection) {
-  return false;
-}
-
 void InputType::createShadowSubtree() {}
 
 void InputType::destroyShadowSubtree() {
@@ -510,7 +506,7 @@ bool InputType::shouldUseInputMethod() const {
   return false;
 }
 
-void InputType::handleFocusEvent(FocusDirection) {}
+void InputType::handleFocusEvent(Node*, FocusDirection) {}
 
 void InputType::handleBlurEvent() {}
 

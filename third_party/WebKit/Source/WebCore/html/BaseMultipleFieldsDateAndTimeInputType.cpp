@@ -235,14 +235,8 @@ void BaseMultipleFieldsDateAndTimeInputType::destroyShadowSubtree() {
   BaseDateAndTimeInputType::destroyShadowSubtree();
 }
 
-bool BaseMultipleFieldsDateAndTimeInputType::willCancelFocus(
-    bool restorePreviousSelection,
-    FocusDirection direction) {
-  return direction == FocusDirectionNone && m_dateTimeEditElement &&
-         m_dateTimeEditElement->hasFocusedField();
-}
-
 void BaseMultipleFieldsDateAndTimeInputType::handleFocusEvent(
+    Node* oldFocusedNode,
     FocusDirection direction) {
   if (!m_dateTimeEditElement)
     return;
@@ -250,6 +244,8 @@ void BaseMultipleFieldsDateAndTimeInputType::handleFocusEvent(
     if (element()->document()->page())
       element()->document()->page()->focusController()->advanceFocus(direction,
                                                                      0);
+  } else if (direction == FocusDirectionNone) {
+    m_dateTimeEditElement->focusByOwner(oldFocusedNode);
   } else
     m_dateTimeEditElement->focusByOwner();
 }

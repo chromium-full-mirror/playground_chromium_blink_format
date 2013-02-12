@@ -92,7 +92,7 @@ void HTMLTextFormControlElement::dispatchFocusEvent(
     FocusDirection direction) {
   if (supportsPlaceholder())
     updatePlaceholderVisibility(false);
-  handleFocusEvent(direction);
+  handleFocusEvent(oldFocusedNode.get(), direction);
   HTMLFormControlElementWithState::dispatchFocusEvent(oldFocusedNode,
                                                       direction);
 }
