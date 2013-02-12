@@ -906,11 +906,32 @@ void HTMLTreeBuilder::processTemplateEndTag(AtomicHTMLToken* token) {
   m_templateInsertionModes.removeLast();
   resetInsertionModeAppropriately();
 }
+
+bool HTMLTreeBuilder::popAllTemplatesForEndOfFile() {
+  if (m_templateInsertionModes.isEmpty())
+    return false;
+
+  while (!m_templateInsertionModes.isEmpty()) {
+    if (m_tree.currentIsRootNode())
+      return false;
+    if (m_tree.currentNode()->hasTagName(templateTag))
+      m_templateInsertionModes.removeLast();
+    m_tree.openElements()->pop();
+  }
+
+  resetInsertionModeAppropriately();
+  return true;
+}
 #endif
 
 bool HTMLTreeBuilder::processColgroupEndTagForInColumnGroup() {
-  if (m_tree.currentIsRootNode() ||
-      m_tree.currentNode()->hasTagName(templateTag)) {
+  bool ignoreFakeEndTag = m_tree.currentIsRootNode();
+#if ENABLE(TEMPLATE_ELEMENT)
+  ignoreFakeEndTag =
+      ignoreFakeEndTag || m_tree.currentNode()->hasTagName(templateTag);
+#endif
+
+  if (ignoreFakeEndTag) {
     ASSERT(isParsingFragmentOrTemplateContents());
     // FIXME: parse error
     return false;
@@ -2447,9 +2468,6 @@ void HTMLTreeBuilder::processCharacterBufferForInBody(
 
 void HTMLTreeBuilder::processEndOfFile(AtomicHTMLToken* token) {
   ASSERT(token->type() == HTMLTokenTypes::EndOfFile);
-#if ENABLE(TEMPLATE_ELEMENT)
-  m_templateInsertionModes.clear();
-#endif
   switch (insertionMode()) {
     case InitialMode:
       ASSERT(insertionMode() == InitialMode);
@@ -2486,6 +2504,12 @@ void HTMLTreeBuilder::processEndOfFile(AtomicHTMLToken* token) {
 #endif
       notImplemented();  // Emit parse error based on what elements are still
                          // open.
+#if ENABLE(TEMPLATE_ELEMENT)
+      if (popAllTemplatesForEndOfFile()) {
+        processEndOfFile(token);
+        return;
+      }
+#endif
       break;
     case AfterBodyMode:
     case AfterAfterBodyMode:
@@ -2502,6 +2526,19 @@ void HTMLTreeBuilder::processEndOfFile(AtomicHTMLToken* token) {
       ASSERT(insertionMode() == AfterFramesetMode ||
              insertionMode() == AfterAfterFramesetMode);
       break;
+    case InColumnGroupMode:
+      if (m_tree.currentIsRootNode()) {
+        ASSERT(isParsingFragment());
+        return;  // FIXME: Should we break here instead of returning?
+      }
+#if ENABLE(TEMPLATE_ELEMENT)
+      ASSERT(m_tree.currentNode()->hasTagName(colgroupTag) ||
+             m_tree.currentNode()->hasTagName(templateTag));
+#else
+      ASSERT(m_tree.currentNode()->hasTagName(colgroupTag));
+#endif
+      processColgroupEndTagForInColumnGroup();
+    // Fall through
     case InFramesetMode:
     case InTableMode:
     case InTableBodyMode:
@@ -2511,21 +2548,18 @@ void HTMLTreeBuilder::processEndOfFile(AtomicHTMLToken* token) {
              insertionMode() == InSelectInTableMode ||
              insertionMode() == InTableMode ||
              insertionMode() == InFramesetMode ||
-             insertionMode() == InTableBodyMode);
+             insertionMode() == InTableBodyMode ||
+             insertionMode() == InColumnGroupMode);
       if (m_tree.currentNode() != m_tree.openElements()->rootNode())
         parseError(token);
+
+#if ENABLE(TEMPLATE_ELEMENT)
+      if (popAllTemplatesForEndOfFile()) {
+        processEndOfFile(token);
+        return;
+      }
+#endif
       break;
-    case InColumnGroupMode:
-      if (m_tree.currentIsRootNode()) {
-        ASSERT(isParsingFragment());
-        return;  // FIXME: Should we break here instead of returning?
-      }
-      if (!processColgroupEndTagForInColumnGroup()) {
-        ASSERT(isParsingFragmentOrTemplateContents());
-        return;  // FIXME: Should we break here instead of returning?
-      }
-      processEndOfFile(token);
-      return;
     case InTableTextMode:
       defaultForInTableText();
       processEndOfFile(token);
@@ -2540,15 +2574,16 @@ void HTMLTreeBuilder::processEndOfFile(AtomicHTMLToken* token) {
       processEndOfFile(token);
       return;
     case TemplateContentsMode:
-      if (m_tree.currentIsRootNode()) {
-        ASSERT(isParsingFragment());
-        break;
-      }
+#if ENABLE(TEMPLATE_ELEMENT)
       parseError(token);
-      m_tree.openElements()->pop();
-      resetInsertionModeAppropriately();
-      processEndOfFile(token);
-      return;
+      if (popAllTemplatesForEndOfFile()) {
+        processEndOfFile(token);
+        return;
+      }
+      break;
+#else
+      ASSERT_NOT_REACHED();
+#endif
   }
   ASSERT(m_tree.currentNode());
   m_tree.openElements()->popAll();
