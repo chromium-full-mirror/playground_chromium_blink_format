@@ -819,7 +819,7 @@ class JIT : private JSInterfaceJIT {
   static const int sequenceGetByIdHotPathInstructionSpace = 36;
   static const int sequenceGetByIdHotPathConstantSpace = 4;
   // sequenceGetByIdSlowCase
-  static const int sequenceGetByIdSlowCaseInstructionSpace = 64;
+  static const int sequenceGetByIdSlowCaseInstructionSpace = 80;
   static const int sequenceGetByIdSlowCaseConstantSpace = 4;
   // sequencePutById
   static const int sequencePutByIdInstructionSpace = 36;
