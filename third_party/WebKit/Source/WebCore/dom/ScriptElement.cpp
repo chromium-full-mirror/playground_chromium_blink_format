@@ -322,6 +322,18 @@ void ScriptElement::executeScript(const ScriptSourceCode& sourceCode) {
           m_element->document()->url(), m_startLineNumber))
     return;
 
+#if ENABLE(NOSNIFF)
+  if (m_isExternalScript && m_cachedScript &&
+      !m_cachedScript->mimeTypeAllowedByNosniff()) {
+    m_element->document()->addConsoleMessage(
+        JSMessageSource, ErrorMessageLevel,
+        "Refused to execute script from '" + m_cachedScript->url().string() +
+            "' because its MIME type ('" + m_cachedScript->mimeType() +
+            "') is not executable, and strict MIME type checking is enabled.");
+    return;
+  }
+#endif
+
   RefPtr<Document> document = m_element->document();
   ASSERT(document);
   if (Frame* frame = document->frame()) {

@@ -53,6 +53,13 @@ typedef enum {
   ContentDispositionOther
 } ContentDispositionType;
 
+#if ENABLE(NOSNIFF)
+enum ContentTypeOptionsDisposition {
+  ContentTypeOptionsNone,
+  ContentTypeOptionsNosniff
+};
+#endif
+
 ContentDispositionType contentDispositionType(const String&);
 bool isRFC2616Token(const String&);
 bool parseHTTPRefresh(const String& refresh,
@@ -79,6 +86,11 @@ bool parseRange(const String&,
                 long long& rangeOffset,
                 long long& rangeEnd,
                 long long& rangeSuffixLength);
+
+#if ENABLE(NOSNIFF)
+ContentTypeOptionsDisposition parseContentTypeOptionsHeader(
+    const String& header);
+#endif
 
 // Parsing Complete HTTP Messages.
 enum HTTPVersion { Unknown, HTTP_1_0, HTTP_1_1 };
