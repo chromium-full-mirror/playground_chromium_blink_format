@@ -150,11 +150,11 @@ inline bool checkTagValue(const Element* element, const CSSSelector* selector) {
 }
 }
 
-inline bool SelectorChecker::fastCheckRightmostSelector(
+bool SelectorChecker::fastCheckRightmostSelector(
     const CSSSelector* selector,
     const Element* element,
-    VisitedMatchType visitedMatchType) const {
-  ASSERT(isFastCheckableSelector(selector));
+    SelectorChecker::VisitedMatchType visitedMatchType) {
+  ASSERT(SelectorChecker::isFastCheckableSelector(selector));
 
   switch (selector->m_match) {
     case CSSSelector::Tag:
@@ -176,7 +176,7 @@ inline bool SelectorChecker::fastCheckRightmostSelector(
 }
 
 bool SelectorChecker::fastCheck(const CSSSelector* selector,
-                                const Element* element) const {
+                                const Element* element) {
   ASSERT(fastCheckRightmostSelector(selector, element, VisitedMatchEnabled));
 
   const CSSSelector* topChildOrSubselector = 0;
@@ -1148,7 +1148,7 @@ bool SelectorChecker::checkScrollbarPseudoClass(
 bool SelectorChecker::commonPseudoClassSelectorMatches(
     const Element* element,
     const CSSSelector* selector,
-    VisitedMatchType visitedMatchType) const {
+    VisitedMatchType visitedMatchType) {
   ASSERT(isCommonPseudoClassSelector(selector));
   switch (selector->pseudoType()) {
     case CSSSelector::PseudoLink:
@@ -1212,6 +1212,13 @@ unsigned SelectorChecker::determineLinkMatchType(const CSSSelector* selector) {
 bool SelectorChecker::isFrameFocused(const Element* element) {
   return element->document()->frame() &&
          element->document()->frame()->selection()->isFocusedAndActive();
+}
+
+bool SelectorChecker::matchesFocusPseudoClass(const Element* element) {
+  if (InspectorInstrumentation::forcePseudoState(const_cast<Element*>(element),
+                                                 CSSSelector::PseudoFocus))
+    return true;
+  return element->focused() && isFrameFocused(element);
 }
 
 template SelectorChecker::Match SelectorChecker::match(
