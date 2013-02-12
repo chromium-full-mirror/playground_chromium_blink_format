@@ -131,6 +131,11 @@ void PluginProcessConnectionManager::didReceiveMessageOnConnectionWorkQueue(
 void PluginProcessConnectionManager::didCloseOnConnectionWorkQueue(
     CoreIPC::Connection*) {}
 
+void PluginProcessConnectionManager::
+    didReceivePluginProcessConnectionManagerMessageOnConnectionWorkQueue(
+        CoreIPC::Connection*,
+        OwnPtr<CoreIPC::MessageDecoder>&) {}
+
 void PluginProcessConnectionManager::pluginProcessCrashed(
     CoreIPC::Connection*,
     const String& pluginPath,
