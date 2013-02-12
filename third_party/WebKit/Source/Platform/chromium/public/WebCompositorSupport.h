@@ -69,14 +69,6 @@ class WebCompositorSupport {
   // after shutdown.
   virtual void shutdown() {}
 
-  // May return 0 if initialization fails.
-  virtual WebLayerTreeView* createLayerTreeView(
-      WebLayerTreeViewClient*,
-      const WebLayer& root,
-      const WebLayerTreeView::Settings&) {
-    return 0;
-  }
-
   // Creates an output surface for the compositor backed by a 3d context.
   virtual WebCompositorOutputSurface* createOutputSurfaceFor3D(
       WebKit::WebGraphicsContext3D*) {
@@ -130,6 +122,17 @@ class WebCompositorSupport {
   }
 
   virtual WebTransformOperations* createTransformOperations() { return 0; }
+
+  // Testing ------------------------------------------------------
+
+  // DEPRECATED
+  // May return 0 if initialization fails.
+  virtual WebLayerTreeView* createLayerTreeView(
+      WebLayerTreeViewClient*,
+      const WebLayer& root,
+      const WebLayerTreeView::Settings&) {
+    return 0;
+  }
 
  protected:
   virtual ~WebCompositorSupport() {}
