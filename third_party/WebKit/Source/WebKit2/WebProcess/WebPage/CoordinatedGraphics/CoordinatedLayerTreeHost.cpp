@@ -87,7 +87,6 @@ CoordinatedLayerTreeHost::CoordinatedLayerTreeHost(WebPage* webPage)
       m_isFlushingLayerChanges(false),
       m_waitingForUIProcess(true),
       m_isSuspended(false),
-      m_shouldSendScrollPositionUpdate(true),
       m_shouldSyncFrame(false),
       m_didInitializeRootCompositingLayer(false),
       m_layerFlushTimer(this, &CoordinatedLayerTreeHost::layerFlushTimerFired),
@@ -307,7 +306,7 @@ bool CoordinatedLayerTreeHost::flushPendingLayerChanges() {
         toCoordinatedGraphicsLayer(m_nonCompositedContentLayer.get())
             ->coverRect();
     m_webPage->send(Messages::CoordinatedLayerTreeHostProxy::DidRenderFrame(
-        contentsSize, coveredRect));
+        m_visibleContentsRect.location(), contentsSize, coveredRect));
     m_waitingForUIProcess = true;
     m_shouldSyncFrame = false;
   } else
@@ -373,13 +372,6 @@ void CoordinatedLayerTreeHost::initializeRootCompositingLayerIfNeeded() {
 void CoordinatedLayerTreeHost::syncLayerState(
     CoordinatedLayerID id,
     const CoordinatedLayerInfo& info) {
-  if (m_shouldSendScrollPositionUpdate) {
-    m_webPage->send(
-        Messages::CoordinatedLayerTreeHostProxy::DidChangeScrollPosition(
-            m_visibleContentsRect.location()));
-    m_shouldSendScrollPositionUpdate = false;
-  }
-
   m_shouldSyncFrame = true;
   m_webPage->send(
       Messages::CoordinatedLayerTreeHostProxy::SetCompositingLayerState(id,
@@ -826,9 +818,6 @@ void CoordinatedLayerTreeHost::setVisibleContentsRect(
     // the same while panning. This can have nasty effects on layout.
     m_webPage->setFixedVisibleContentRect(roundedIntRect(rect));
   }
-
-  if (contentsRectDidChange)
-    m_shouldSendScrollPositionUpdate = true;
 }
 
 void CoordinatedLayerTreeHost::deviceOrPageScaleFactorChanged() {

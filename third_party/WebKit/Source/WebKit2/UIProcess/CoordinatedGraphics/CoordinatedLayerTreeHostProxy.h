@@ -75,7 +75,8 @@ class CoordinatedLayerTreeHostProxy
   void setContentsSize(const WebCore::FloatSize&);
   void setVisibleContentsRect(const WebCore::FloatRect&,
                               const WebCore::FloatPoint& trajectoryVector);
-  void didRenderFrame(const WebCore::IntSize& contentsSize,
+  void didRenderFrame(const WebCore::FloatPoint& scrollPosition,
+                      const WebCore::IntSize& contentsSize,
                       const WebCore::IntRect& coveredRect);
   void createTileForLayer(WebCore::CoordinatedLayerID,
                           uint32_t tileID,
@@ -94,7 +95,6 @@ class CoordinatedLayerTreeHostProxy
                           const WebCoordinatedSurface::Handle&);
   void clearImageBackingContents(WebCore::CoordinatedImageBackingID);
   void removeImageBacking(WebCore::CoordinatedImageBackingID);
-  void didChangeScrollPosition(const WebCore::FloatPoint& position);
 #if USE(GRAPHICS_SURFACE)
   void createCanvas(WebCore::CoordinatedLayerID,
                     const WebCore::IntSize&,
