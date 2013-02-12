@@ -1224,7 +1224,7 @@ IntSize RenderBoxModelObject::calculateFillTileSize(
 
       if (layerWidth.isFixed())
         tileSize.setWidth(layerWidth.value());
-      else if (layerWidth.isPercent() || layerHeight.isViewportPercentage())
+      else if (layerWidth.isPercent() || layerWidth.isViewportPercentage())
         tileSize.setWidth(valueForLength(
             layerWidth, positioningAreaSize.width(), renderView));
 
