@@ -1597,31 +1597,37 @@ void SpeculativeJIT::compilePeepHoleObjectEquality(Node* node,
         .globalObjectFor(node->codeOrigin)
         ->masqueradesAsUndefinedWatchpoint()
         ->add(speculationWatchpoint());
-    speculationCheck(
-        BadType, JSValueSource::unboxedCell(op1GPR), node->child1(),
-        m_jit.branchPtr(
-            MacroAssembler::Equal,
-            MacroAssembler::Address(op1GPR, JSCell::structureOffset()),
-            MacroAssembler::TrustedImmPtr(
-                m_jit.globalData()->stringStructure.get())));
-    speculationCheck(
-        BadType, JSValueSource::unboxedCell(op2GPR), node->child2(),
-        m_jit.branchPtr(
-            MacroAssembler::Equal,
-            MacroAssembler::Address(op2GPR, JSCell::structureOffset()),
-            MacroAssembler::TrustedImmPtr(
-                m_jit.globalData()->stringStructure.get())));
+    if (m_state.forNode(node->child1()).m_type & ~SpecObjectMask) {
+      speculationCheck(
+          BadType, JSValueSource::unboxedCell(op1GPR), node->child1(),
+          m_jit.branchPtr(
+              MacroAssembler::Equal,
+              MacroAssembler::Address(op1GPR, JSCell::structureOffset()),
+              MacroAssembler::TrustedImmPtr(
+                  m_jit.globalData()->stringStructure.get())));
+    }
+    if (m_state.forNode(node->child2()).m_type & ~SpecObjectMask) {
+      speculationCheck(
+          BadType, JSValueSource::unboxedCell(op2GPR), node->child2(),
+          m_jit.branchPtr(
+              MacroAssembler::Equal,
+              MacroAssembler::Address(op2GPR, JSCell::structureOffset()),
+              MacroAssembler::TrustedImmPtr(
+                  m_jit.globalData()->stringStructure.get())));
+    }
   } else {
     GPRTemporary structure(this);
     GPRReg structureGPR = structure.gpr();
 
     m_jit.loadPtr(MacroAssembler::Address(op1GPR, JSCell::structureOffset()),
                   structureGPR);
-    speculationCheck(
-        BadType, JSValueSource::unboxedCell(op1GPR), node->child1(),
-        m_jit.branchPtr(MacroAssembler::Equal, structureGPR,
-                        MacroAssembler::TrustedImmPtr(
-                            m_jit.globalData()->stringStructure.get())));
+    if (m_state.forNode(node->child1()).m_type & ~SpecObjectMask) {
+      speculationCheck(
+          BadType, JSValueSource::unboxedCell(op1GPR), node->child1(),
+          m_jit.branchPtr(MacroAssembler::Equal, structureGPR,
+                          MacroAssembler::TrustedImmPtr(
+                              m_jit.globalData()->stringStructure.get())));
+    }
     speculationCheck(BadType, JSValueSource::unboxedCell(op1GPR),
                      node->child1(),
                      m_jit.branchTest8(
@@ -1632,11 +1638,13 @@ void SpeculativeJIT::compilePeepHoleObjectEquality(Node* node,
 
     m_jit.loadPtr(MacroAssembler::Address(op2GPR, JSCell::structureOffset()),
                   structureGPR);
-    speculationCheck(
-        BadType, JSValueSource::unboxedCell(op2GPR), node->child2(),
-        m_jit.branchPtr(MacroAssembler::Equal, structureGPR,
-                        MacroAssembler::TrustedImmPtr(
-                            m_jit.globalData()->stringStructure.get())));
+    if (m_state.forNode(node->child2()).m_type & ~SpecObjectMask) {
+      speculationCheck(
+          BadType, JSValueSource::unboxedCell(op2GPR), node->child2(),
+          m_jit.branchPtr(MacroAssembler::Equal, structureGPR,
+                          MacroAssembler::TrustedImmPtr(
+                              m_jit.globalData()->stringStructure.get())));
+    }
     speculationCheck(BadType, JSValueSource::unboxedCell(op2GPR),
                      node->child2(),
                      m_jit.branchTest8(
@@ -1713,16 +1721,16 @@ bool SpeculativeJIT::compilePeepHoleBranch(
         return true;
       }
       if (node->child1()->shouldSpeculateObject() &&
-          node->child2()->shouldSpeculateObjectOrOther())
+          node->child2()->shouldSpeculateObject())
+        compilePeepHoleObjectEquality(node, branchNode);
+      else if (node->child1()->shouldSpeculateObject() &&
+               node->child2()->shouldSpeculateObjectOrOther())
         compilePeepHoleObjectToObjectOrOtherEquality(
             node->child1(), node->child2(), branchNode);
       else if (node->child1()->shouldSpeculateObjectOrOther() &&
                node->child2()->shouldSpeculateObject())
         compilePeepHoleObjectToObjectOrOtherEquality(
             node->child2(), node->child1(), branchNode);
-      else if (node->child1()->shouldSpeculateObject() &&
-               node->child2()->shouldSpeculateObject())
-        compilePeepHoleObjectEquality(node, branchNode);
       else {
         nonSpeculativePeepholeBranch(node, branchNode, condition, operation);
         return true;
@@ -3758,6 +3766,12 @@ bool SpeculativeJIT::compare(Node* node,
     }
 
     if (node->child1()->shouldSpeculateObject() &&
+        node->child2()->shouldSpeculateObject()) {
+      compileObjectEquality(node);
+      return false;
+    }
+
+    if (node->child1()->shouldSpeculateObject() &&
         node->child2()->shouldSpeculateObjectOrOther()) {
       compileObjectToObjectOrOtherEquality(node->child1(), node->child2());
       return false;
@@ -3766,12 +3780,6 @@ bool SpeculativeJIT::compare(Node* node,
     if (node->child1()->shouldSpeculateObjectOrOther() &&
         node->child2()->shouldSpeculateObject()) {
       compileObjectToObjectOrOtherEquality(node->child2(), node->child1());
-      return false;
-    }
-
-    if (node->child1()->shouldSpeculateObject() &&
-        node->child2()->shouldSpeculateObject()) {
-      compileObjectEquality(node);
       return false;
     }
   }
