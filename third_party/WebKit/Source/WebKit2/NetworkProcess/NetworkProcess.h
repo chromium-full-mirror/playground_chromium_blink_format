@@ -120,6 +120,8 @@ class NetworkProcess : public ChildProcess, private DownloadManager::Client {
   void allowSpecificHTTPSCertificateForHost(const PlatformCertificateInfo&,
                                             const String& host);
 
+  void getNetworkProcessStatistics(uint64_t callbackID);
+
   // Platform Helpers
   void platformSetCacheModel(CacheModel);
 

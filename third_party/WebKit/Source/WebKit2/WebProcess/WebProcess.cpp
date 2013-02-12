@@ -967,7 +967,7 @@ void WebProcess::getWebCoreStatistics(uint64_t callbackID) {
   getWebCoreMemoryCacheStatistics(data.webCoreCacheStatistics);
 
   parentProcessConnection()->send(
-      Messages::WebContext::DidGetWebCoreStatistics(data, callbackID), 0);
+      Messages::WebContext::DidGetStatistics(data, callbackID), 0);
 }
 
 void WebProcess::garbageCollectJavaScriptObjects() {

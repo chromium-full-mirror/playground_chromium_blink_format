@@ -75,6 +75,10 @@ class AuthenticationManager : public WebProcessSupplement,
   void continueWithoutCredentialForChallenge(uint64_t challengeID);
   void cancelChallenge(uint64_t challengeID);
 
+  uint64_t outstandingAuthenticationChallengeCount() const {
+    return m_challenges.size();
+  }
+
  private:
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
