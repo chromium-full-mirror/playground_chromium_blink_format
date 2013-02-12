@@ -278,8 +278,8 @@ class FrameView : public ScrollView {
     m_safeToPropagateScrollToParent = isSafe;
   }
 
-  void addWidgetToUpdate(RenderEmbeddedObject*);
-  void removeWidgetToUpdate(RenderEmbeddedObject*);
+  void addWidgetToUpdate(RenderObject*);
+  void removeWidgetToUpdate(RenderObject*);
 
   virtual void paintContents(GraphicsContext*, const IntRect& damageRect);
   void setPaintBehavior(PaintBehavior);
@@ -557,7 +557,7 @@ class FrameView : public ScrollView {
   double adjustedDeferredRepaintDelay() const;
 
   bool updateWidgets();
-  void updateWidget(RenderEmbeddedObject*);
+  void updateWidget(RenderObject*);
   void scrollToAnchor();
   void scrollPositionChanged();
 
@@ -581,8 +581,8 @@ class FrameView : public ScrollView {
   LayoutSize m_size;
   LayoutSize m_margins;
 
-  typedef HashSet<RenderEmbeddedObject*> RenderEmbeddedObjectSet;
-  OwnPtr<RenderEmbeddedObjectSet> m_widgetUpdateSet;
+  typedef HashSet<RenderObject*> RenderObjectSet;
+  OwnPtr<RenderObjectSet> m_widgetUpdateSet;
   RefPtr<Frame> m_frame;
 
   bool m_doFullRepaint;

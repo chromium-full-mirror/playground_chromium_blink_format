@@ -59,6 +59,8 @@ class RenderSnapshottedPlugIn : public RenderBlock {
   void paintSnapshotImage(Image*, PaintInfo&, const LayoutPoint&);
   void repaintLabel();
 
+  virtual void layout() OVERRIDE;
+
   enum ShowReason { UserMousedOver, ShouldShowAutomatically };
 
   void resetDelayTimer(ShowReason);
