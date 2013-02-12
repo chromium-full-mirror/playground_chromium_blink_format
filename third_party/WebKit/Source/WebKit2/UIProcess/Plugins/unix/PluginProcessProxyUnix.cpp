@@ -43,7 +43,7 @@ using namespace WebCore;
 
 namespace WebKit {
 
-void PluginProcessProxy::platformInitializeLaunchOptions(
+void PluginProcessProxy::platformGetLaunchOptions(
     ProcessLauncher::LaunchOptions& launchOptions,
     const PluginModuleInfo& pluginInfo) {
 #if PLATFORM(EFL) && !defined(NDEBUG)

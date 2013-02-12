@@ -219,7 +219,7 @@ void PluginProcessProxy::didFinishLaunching(
   m_connection->setShouldCloseConnectionOnMachExceptions();
 #elif PLATFORM(QT)
   m_connection->setShouldCloseConnectionOnProcessTermination(
-      m_processLauncher->processIdentifier());
+      processIdentifier());
 #endif
 
   m_connection->open();
