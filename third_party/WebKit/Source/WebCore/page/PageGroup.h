@@ -121,13 +121,6 @@ class PageGroup : public Supplementable<PageGroup> {
   GroupSettings* groupSettings() const { return m_groupSettings.get(); }
 
 #if ENABLE(VIDEO_TRACK)
-  bool userPrefersCaptions();
-  bool userHasCaptionPreferences();
-  float captionFontSizeScale(bool&);
-  void registerForCaptionPreferencesChangedCallbacks(
-      CaptionPreferencesChangedListener*);
-  void unregisterForCaptionPreferencesChangedCallbacks(
-      CaptionPreferencesChangedListener*);
   CaptionUserPreferences* captionPreferences();
 #endif
 

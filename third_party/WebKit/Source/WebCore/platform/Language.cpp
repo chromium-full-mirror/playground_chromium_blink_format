@@ -138,9 +138,8 @@ static String bestMatchingLanguage(const String& language,
   return emptyString();
 }
 
-String preferredLanguageFromList(const Vector<String>& languageList) {
-  Vector<String> preferredLanguages = userPreferredLanguages();
-
+String preferredLanguageFromList(const Vector<String>& languageList,
+                                 const Vector<String> preferredLanguages) {
   for (size_t i = 0; i < preferredLanguages.size(); ++i) {
     String bestMatch = bestMatchingLanguage(
         canonicalLanguageIdentifier(preferredLanguages[i]), languageList);
