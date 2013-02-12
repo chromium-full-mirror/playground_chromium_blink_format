@@ -530,6 +530,13 @@ void InspectorInstrumentation::didEvaluateScriptImpl(
     timelineAgent->didEvaluateScript();
 }
 
+void InspectorInstrumentation::scriptsEnabledImpl(
+    InstrumentingAgents* instrumentingAgents,
+    bool isEnabled) {
+  if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
+    pageAgent->scriptsEnabled(isEnabled);
+}
+
 void InspectorInstrumentation::didCreateIsolatedContextImpl(
     InstrumentingAgents* instrumentingAgents,
     Frame* frame,

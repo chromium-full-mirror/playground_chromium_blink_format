@@ -185,6 +185,7 @@ class InspectorInstrumentation {
                                                            const String& url,
                                                            int lineNumber);
   static void didEvaluateScript(const InspectorInstrumentationCookie&);
+  static void scriptsEnabled(Page*, bool isEnabled);
   static void didCreateIsolatedContext(Frame*, ScriptState*, SecurityOrigin*);
   static InspectorInstrumentationCookie willFireTimer(ScriptExecutionContext*,
                                                       int timerId);
@@ -599,6 +600,7 @@ class InspectorInstrumentation {
       int lineNumber,
       Frame*);
   static void didEvaluateScriptImpl(const InspectorInstrumentationCookie&);
+  static void scriptsEnabledImpl(InstrumentingAgents*, bool isEnabled);
   static void didCreateIsolatedContextImpl(InstrumentingAgents*,
                                            Frame*,
                                            ScriptState*,
@@ -1459,6 +1461,14 @@ inline void InspectorInstrumentation::didEvaluateScript(
 #else
   UNUSED_PARAM(cookie);
 #endif
+}
+
+inline void InspectorInstrumentation::scriptsEnabled(Page* page,
+                                                     bool isEnabled) {
+  FAST_RETURN_IF_NO_FRONTENDS(void());
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForPage(page))
+    return scriptsEnabledImpl(instrumentingAgents, isEnabled);
 }
 
 inline void InspectorInstrumentation::didCreateIsolatedContext(

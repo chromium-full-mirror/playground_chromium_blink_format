@@ -391,7 +391,8 @@ InspectorPageAgent::InspectorPageAgent(
       m_lastScriptIdentifier(0),
       m_enabled(false),
       m_isFirstLayoutAfterOnLoad(false),
-      m_geolocationOverridden(false) {}
+      m_geolocationOverridden(false),
+      m_ignoreScriptsEnabledNotification(false) {}
 
 void InspectorPageAgent::setFrontend(InspectorFrontend* frontend) {
   m_frontend = frontend->page();
@@ -936,8 +937,11 @@ void InspectorPageAgent::setScriptExecutionDisabled(ErrorString*, bool value) {
     return;
 
   Settings* settings = mainFrame()->settings();
-  if (settings)
+  if (settings) {
+    m_ignoreScriptsEnabledNotification = true;
     settings->setScriptEnabled(!value);
+    m_ignoreScriptsEnabledNotification = false;
+  }
 }
 
 void InspectorPageAgent::didClearWindowObjectInWorld(Frame* frame,
@@ -1142,6 +1146,13 @@ void InspectorPageAgent::didScroll() {
 void InspectorPageAgent::didRecalculateStyle() {
   if (m_enabled)
     m_overlay->update();
+}
+
+void InspectorPageAgent::scriptsEnabled(bool isEnabled) {
+  if (m_ignoreScriptsEnabledNotification)
+    return;
+
+  m_frontend->scriptsEnabled(isEnabled);
 }
 
 PassRefPtr<TypeBuilder::Page::Frame> InspectorPageAgent::buildObjectForFrame(
