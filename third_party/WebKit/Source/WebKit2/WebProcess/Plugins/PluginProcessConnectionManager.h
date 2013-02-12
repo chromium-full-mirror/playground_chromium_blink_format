@@ -46,7 +46,7 @@ namespace WebKit {
 
 class PluginProcessConnection;
 
-class PluginProcessConnectionManager {
+class PluginProcessConnectionManager : public CoreIPC::Connection::QueueClient {
   WTF_MAKE_NONCOPYABLE(PluginProcessConnectionManager);
 
  public:
@@ -62,6 +62,12 @@ class PluginProcessConnectionManager {
       OwnPtr<CoreIPC::MessageDecoder>&);
 
  private:
+  // CoreIPC::Connection::QueueClient
+  virtual void didReceiveMessageOnConnectionWorkQueue(
+      CoreIPC::Connection*,
+      OwnPtr<CoreIPC::MessageDecoder>&) OVERRIDE;
+  virtual void didCloseOnConnectionWorkQueue(CoreIPC::Connection*) OVERRIDE;
+
   // Called on the web process connection work queue.
   void pluginProcessCrashed(CoreIPC::Connection*,
                             const String& pluginPath,

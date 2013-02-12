@@ -93,9 +93,7 @@ class NetworkProcessConnection;
 class WebResourceLoadScheduler;
 #endif
 
-class WebProcess : public ChildProcess,
-                   private CoreIPC::Connection::QueueClient,
-                   private DownloadManager::Client {
+class WebProcess : public ChildProcess, private DownloadManager::Client {
  public:
   static WebProcess& shared();
 
@@ -296,12 +294,6 @@ class WebProcess : public ChildProcess,
       CoreIPC::Connection*,
       CoreIPC::StringReference messageReceiverName,
       CoreIPC::StringReference messageName) OVERRIDE;
-
-  // CoreIPC::Connection::QueueClient
-  virtual void didReceiveMessageOnConnectionWorkQueue(
-      CoreIPC::Connection*,
-      OwnPtr<CoreIPC::MessageDecoder>&) OVERRIDE;
-  virtual void didCloseOnConnectionWorkQueue(CoreIPC::Connection*) OVERRIDE;
 
   // Implemented in generated WebProcessMessageReceiver.cpp
   void didReceiveWebProcessMessage(CoreIPC::Connection*,
