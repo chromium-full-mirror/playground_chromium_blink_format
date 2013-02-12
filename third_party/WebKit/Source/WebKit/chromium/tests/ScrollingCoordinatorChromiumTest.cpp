@@ -66,10 +66,11 @@ class FakeWebViewClient : public WebViewClient {
       WebLayerTreeViewClient* client,
       const WebLayer& rootLayer,
       const WebLayerTreeView::Settings& settings) {
-    m_layerTreeView =
-        adoptPtr(Platform::current()->compositorSupport()->createLayerTreeView(
-            client, rootLayer, settings));
+    m_layerTreeView = adoptPtr(
+        Platform::current()->unitTestSupport()->createLayerTreeViewForTesting(
+            WebUnitTestSupport::TestViewTypeUnitTest));
     ASSERT(m_layerTreeView);
+    m_layerTreeView->setRootLayer(rootLayer);
   }
 
   virtual WebLayerTreeView* layerTreeView() { return m_layerTreeView.get(); }
