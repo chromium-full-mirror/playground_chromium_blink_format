@@ -213,8 +213,9 @@ void InspectorConsoleAgent::addMessageToConsole(
     clearMessages(&error);
   }
 
+  bool canGenerateCallStack = !isWorkerAgent() && m_frontend;
   addConsoleMessage(adoptPtr(
-      new ConsoleMessage(!isWorkerAgent(), source, type, level, message,
+      new ConsoleMessage(canGenerateCallStack, source, type, level, message,
                          scriptId, lineNumber, state, requestIdentifier)));
 }
 
