@@ -123,7 +123,7 @@ void PluginProcessConnectionManager::didReceiveMessageOnConnectionWorkQueue(
   if (decoder->messageReceiverName() ==
       Messages::PluginProcessConnectionManager::messageReceiverName()) {
     didReceivePluginProcessConnectionManagerMessageOnConnectionWorkQueue(
-        ChildProcess::connection(), decoder);
+        connection, decoder);
     return;
   }
 }
