@@ -326,14 +326,15 @@ void TextureMapperGL::drawBorder(const Color& color,
        color.hasAlpha() ? ShouldBlend : 0);
 }
 
-void TextureMapperGL::drawRepaintCounter(
-    int repaintCount,
-    const Color& color,
-    const FloatPoint& targetPoint,
-    const TransformationMatrix& modelViewMatrix) {
+// FIXME: drawNumber() should save a number texture-atlas and re-use whenever
+// possible.
+void TextureMapperGL::drawNumber(int number,
+                                 const Color& color,
+                                 const FloatPoint& targetPoint,
+                                 const TransformationMatrix& modelViewMatrix) {
   int pointSize = 8;
 #if PLATFORM(QT)
-  QString counterString = QString::number(repaintCount);
+  QString counterString = QString::number(number);
 
   QFont font(QString::fromLatin1("Monospace"), pointSize, QFont::Bold);
   font.setStyleHint(QFont::TypeWriter);
@@ -367,7 +368,7 @@ void TextureMapperGL::drawRepaintCounter(
   drawTexture(*texture, targetRect, modelViewMatrix, 1.0f, 0, AllEdges);
 
 #elif USE(CAIRO)
-  CString counterString = String::number(repaintCount).ascii();
+  CString counterString = String::number(number).ascii();
   // cairo_text_extents() requires a cairo_t, so dimensions need to be
   // guesstimated.
   int width = counterString.length() * pointSize * 1.2;
@@ -407,7 +408,7 @@ void TextureMapperGL::drawRepaintCounter(
   cairo_destroy(cr);
 
 #else
-  UNUSED_PARAM(repaintCount);
+  UNUSED_PARAM(number);
   UNUSED_PARAM(pointSize);
   UNUSED_PARAM(targetPoint);
   UNUSED_PARAM(modelViewMatrix);

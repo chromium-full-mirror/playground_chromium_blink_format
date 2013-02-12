@@ -58,10 +58,10 @@ class TextureMapperGL : public TextureMapper {
                           float borderWidth,
                           const FloatRect&,
                           const TransformationMatrix&) OVERRIDE;
-  virtual void drawRepaintCounter(int repaintCount,
-                                  const Color&,
-                                  const FloatPoint&,
-                                  const TransformationMatrix&) OVERRIDE;
+  virtual void drawNumber(int number,
+                          const Color&,
+                          const FloatPoint&,
+                          const TransformationMatrix&) OVERRIDE;
   virtual void drawTexture(const BitmapTexture&,
                            const FloatRect&,
                            const TransformationMatrix&,

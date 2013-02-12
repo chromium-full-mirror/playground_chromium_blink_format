@@ -204,9 +204,8 @@ void CoordinatedBackingStore::drawRepaintCounter(
   CoordinatedBackingStoreTileMap::iterator end = m_tiles.end();
   for (CoordinatedBackingStoreTileMap::iterator it = m_tiles.begin(); it != end;
        ++it)
-    textureMapper->drawRepaintCounter(repaintCount, borderColor,
-                                      it->value.rect().location(),
-                                      adjustedTransform);
+    textureMapper->drawNumber(repaintCount, borderColor,
+                              it->value.rect().location(), adjustedTransform);
 }
 
 void CoordinatedBackingStore::commitTileOperations(

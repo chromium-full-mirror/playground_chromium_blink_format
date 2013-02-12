@@ -153,10 +153,10 @@ class TextureMapper {
                           float borderWidth,
                           const FloatRect&,
                           const TransformationMatrix&) = 0;
-  virtual void drawRepaintCounter(int repaintCount,
-                                  const Color&,
-                                  const FloatPoint&,
-                                  const TransformationMatrix&) = 0;
+  virtual void drawNumber(int number,
+                          const Color&,
+                          const FloatPoint&,
+                          const TransformationMatrix&) = 0;
 
   virtual void drawTexture(
       const BitmapTexture&,

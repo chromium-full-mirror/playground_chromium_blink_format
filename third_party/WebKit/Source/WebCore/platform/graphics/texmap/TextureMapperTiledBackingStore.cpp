@@ -82,9 +82,8 @@ void TextureMapperTiledBackingStore::drawRepaintCounter(
   TransformationMatrix adjustedTransform =
       transform * adjustedTransformForRect(targetRect);
   for (size_t i = 0; i < m_tiles.size(); ++i)
-    textureMapper->drawRepaintCounter(repaintCount, borderColor,
-                                      m_tiles[i].rect().location(),
-                                      adjustedTransform);
+    textureMapper->drawNumber(repaintCount, borderColor,
+                              m_tiles[i].rect().location(), adjustedTransform);
 }
 
 void TextureMapperTiledBackingStore::createOrDestroyTilesIfNeeded(
