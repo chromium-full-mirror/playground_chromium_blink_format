@@ -28,6 +28,7 @@
 
 #include <wtf/Noncopyable.h>
 #include <wtf/Threading.h>
+#include <wtf/Vector.h>
 
 namespace WebCore {
 
@@ -89,6 +90,15 @@ class TimerBase {
   void heapPop();
   void heapPopMin();
 
+  const Vector<TimerBase*>& timerHeap() const {
+    ASSERT(m_cachedThreadGlobalTimerHeap);
+    return *m_cachedThreadGlobalTimerHeap;
+  }
+  Vector<TimerBase*>& timerHeap() {
+    ASSERT(m_cachedThreadGlobalTimerHeap);
+    return *m_cachedThreadGlobalTimerHeap;
+  }
+
   double m_nextFireTime;           // 0 if inactive
   double m_unalignedNextFireTime;  // m_nextFireTime not considering alignment
                                    // interval
@@ -96,6 +106,7 @@ class TimerBase {
   int m_heapIndex;                 // -1 if not in heap
   unsigned
       m_heapInsertionOrder;  // Used to keep order among equal-fire-time timers
+  Vector<TimerBase*>* m_cachedThreadGlobalTimerHeap;
 
 #ifndef NDEBUG
   ThreadIdentifier m_thread;
