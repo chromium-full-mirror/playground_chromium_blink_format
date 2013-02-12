@@ -31,6 +31,7 @@
 #ifndef ScriptEventListener_h
 #define ScriptEventListener_h
 
+#include "ScriptValue.h"
 #include "V8LazyEventListener.h"
 
 #include <wtf/PassRefPtr.h>
@@ -52,6 +53,8 @@ PassRefPtr<V8LazyEventListener> createAttributeEventListener(
     const QualifiedName&,
     const AtomicString& value);
 String eventListenerHandlerBody(Document*, EventListener*);
+ScriptValue eventListenerHandler(Document*, EventListener*);
+ScriptState* eventListenerHandlerScriptState(Frame*, EventListener*);
 bool eventListenerHandlerLocation(Document*,
                                   EventListener*,
                                   String& sourceName,

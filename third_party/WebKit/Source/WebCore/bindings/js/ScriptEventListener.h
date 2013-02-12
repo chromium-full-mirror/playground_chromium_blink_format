@@ -33,6 +33,7 @@
 
 #include "JSLazyEventListener.h"
 #include "ScriptState.h"
+#include "ScriptValue.h"
 
 #include <wtf/PassRefPtr.h>
 
@@ -52,6 +53,8 @@ PassRefPtr<JSLazyEventListener> createAttributeEventListener(
     const QualifiedName&,
     const AtomicString& value);
 String eventListenerHandlerBody(Document*, EventListener*);
+ScriptValue eventListenerHandler(Document*, EventListener*);
+ScriptState* eventListenerHandlerScriptState(Frame*, EventListener*);
 bool eventListenerHandlerLocation(Document*,
                                   EventListener*,
                                   String& sourceName,

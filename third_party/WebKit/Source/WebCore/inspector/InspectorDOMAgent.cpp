@@ -783,6 +783,7 @@ void InspectorDOMAgent::setNodeValue(ErrorString* errorString,
 void InspectorDOMAgent::getEventListenersForNode(
     ErrorString* errorString,
     int nodeId,
+    const String* objectGroup,
     RefPtr<TypeBuilder::Array<TypeBuilder::DOM::EventListener>>&
         listenersArray) {
   listenersArray =
@@ -801,8 +802,8 @@ void InspectorDOMAgent::getEventListenersForNode(
     for (size_t j = 0; j < vector.size(); ++j) {
       const RegisteredEventListener& listener = vector[j];
       if (listener.useCapture)
-        listenersArray->addItem(
-            buildObjectForEventListener(listener, info.eventType, info.node));
+        listenersArray->addItem(buildObjectForEventListener(
+            listener, info.eventType, info.node, objectGroup));
     }
   }
 
@@ -813,8 +814,8 @@ void InspectorDOMAgent::getEventListenersForNode(
     for (size_t j = 0; j < vector.size(); ++j) {
       const RegisteredEventListener& listener = vector[j];
       if (!listener.useCapture)
-        listenersArray->addItem(
-            buildObjectForEventListener(listener, info.eventType, info.node));
+        listenersArray->addItem(buildObjectForEventListener(
+            listener, info.eventType, info.node, objectGroup));
     }
   }
 }
@@ -1473,8 +1474,10 @@ PassRefPtr<TypeBuilder::DOM::EventListener>
 InspectorDOMAgent::buildObjectForEventListener(
     const RegisteredEventListener& registeredEventListener,
     const AtomicString& eventType,
-    Node* node) {
+    Node* node,
+    const String* objectGroupId) {
   RefPtr<EventListener> eventListener = registeredEventListener.listener;
+  Document* document = node->document();
   RefPtr<TypeBuilder::DOM::EventListener> value =
       TypeBuilder::DOM::EventListener::create()
           .setType(eventType)
@@ -1482,7 +1485,27 @@ InspectorDOMAgent::buildObjectForEventListener(
           .setIsAttribute(eventListener->isAttribute())
           .setNodeId(pushNodePathToFrontend(node))
           .setHandlerBody(
-              eventListenerHandlerBody(node->document(), eventListener.get()));
+              eventListenerHandlerBody(document, eventListener.get()));
+  if (objectGroupId) {
+    ScriptValue functionValue =
+        eventListenerHandler(document, eventListener.get());
+    if (!functionValue.hasNoValue()) {
+      Frame* frame = document->frame();
+      if (frame) {
+        ScriptState* scriptState =
+            eventListenerHandlerScriptState(frame, eventListener.get());
+        if (scriptState) {
+          InjectedScript injectedScript =
+              m_injectedScriptManager->injectedScriptFor(scriptState);
+          if (!injectedScript.hasNoValue()) {
+            RefPtr<TypeBuilder::Runtime::RemoteObject> valueJson =
+                injectedScript.wrapObject(functionValue, *objectGroupId, true);
+            value->setHandler(valueJson);
+          }
+        }
+      }
+    }
+  }
   String sourceName;
   String scriptId;
   int lineNumber;

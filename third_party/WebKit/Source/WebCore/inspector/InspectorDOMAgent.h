@@ -155,6 +155,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   virtual void getEventListenersForNode(
       ErrorString*,
       int nodeId,
+      const WTF::String* objectGroup,
       RefPtr<TypeBuilder::Array<TypeBuilder::DOM::EventListener>>&
           listenersArray);
   virtual void performSearch(ErrorString*,
@@ -315,7 +316,8 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   PassRefPtr<TypeBuilder::DOM::EventListener> buildObjectForEventListener(
       const RegisteredEventListener&,
       const AtomicString& eventType,
-      Node*);
+      Node*,
+      const String* objectGroupId);
 
   Node* nodeForPath(const String& path);
 
