@@ -363,7 +363,7 @@ void CoordinatedGraphicsScene::setLayerState(
   else
     m_fixedLayers.remove(id);
 
-  assignImageBackingToLayer(layer, layerInfo.imageID);
+  assignImageBackingToLayer(id, layer, layerInfo.imageID);
   prepareContentBackingStore(layer);
 
   // Never make the root layer clip.
@@ -553,8 +553,14 @@ void CoordinatedGraphicsScene::removeImageBacking(
 }
 
 void CoordinatedGraphicsScene::assignImageBackingToLayer(
+    CoordinatedLayerID id,
     GraphicsLayer* layer,
     CoordinatedImageBackingID imageID) {
+#if USE(GRAPHICS_SURFACE)
+  if (m_surfaceBackingStores.contains(id))
+    return;
+#endif
+
   if (imageID == InvalidCoordinatedImageBackingID) {
     layer->setContentsToMedia(0);
     return;
