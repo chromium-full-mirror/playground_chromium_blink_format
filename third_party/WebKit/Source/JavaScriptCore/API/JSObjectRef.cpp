@@ -475,6 +475,8 @@ bool JSObjectDeletePrivateProperty(JSContextRef ctx,
 }
 
 bool JSObjectIsFunction(JSContextRef, JSObjectRef object) {
+  if (!object)
+    return false;
   CallData callData;
   JSCell* cell = toJS(object);
   return cell->methodTable()->getCallData(cell, callData) != CallTypeNone;
@@ -488,6 +490,9 @@ JSValueRef JSObjectCallAsFunction(JSContextRef ctx,
                                   JSValueRef* exception) {
   ExecState* exec = toJS(ctx);
   APIEntryShim entryShim(exec);
+
+  if (!object)
+    return 0;
 
   JSObject* jsObject = toJS(object);
   JSObject* jsThisObject = toJS(thisObject);
@@ -518,6 +523,8 @@ JSValueRef JSObjectCallAsFunction(JSContextRef ctx,
 }
 
 bool JSObjectIsConstructor(JSContextRef, JSObjectRef object) {
+  if (!object)
+    return false;
   JSObject* jsObject = toJS(object);
   ConstructData constructData;
   return jsObject->methodTable()->getConstructData(jsObject, constructData) !=
@@ -531,6 +538,9 @@ JSObjectRef JSObjectCallAsConstructor(JSContextRef ctx,
                                       JSValueRef* exception) {
   ExecState* exec = toJS(ctx);
   APIEntryShim entryShim(exec);
+
+  if (!object)
+    return 0;
 
   JSObject* jsObject = toJS(object);
 
