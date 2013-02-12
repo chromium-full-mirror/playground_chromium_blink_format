@@ -373,23 +373,23 @@ class WebGestureEvent : public WebInputEvent {
   union {
     struct {
       int tapCount;
-      int width;
-      int height;
+      float width;
+      float height;
     } tap;
 
     struct {
-      int width;
-      int height;
+      float width;
+      float height;
     } tapDown;
 
     struct {
-      int width;
-      int height;
+      float width;
+      float height;
     } longPress;
 
     struct {
-      int firstFingerWidth;
-      int firstFingerHeight;
+      float firstFingerWidth;
+      float firstFingerHeight;
     } twoFingerTap;
 
     struct {
