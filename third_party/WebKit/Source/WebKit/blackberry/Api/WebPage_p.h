@@ -523,7 +523,6 @@ class WebPagePrivate : public PageClientBlackBerry,
   void releaseLayerResourcesCompositingThread();
   void suspendRootLayerCommit();
   void resumeRootLayerCommit();
-  void blitVisibleContents();
 
   void scheduleCompositingRun();
 #endif

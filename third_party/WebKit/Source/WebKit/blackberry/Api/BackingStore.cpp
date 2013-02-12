@@ -234,13 +234,7 @@ BackingStorePrivate::BackingStorePrivate()
       m_renderQueue(adoptPtr(new RenderQueue(this))),
       m_hasBlitJobs(false),
       m_webPageBackgroundColor(WebCore::Color::white),
-      m_currentWindowBackBuffer(0),
-      m_preferredTileMatrixDimension(Vertical)
-#if USE(ACCELERATED_COMPOSITING)
-      ,
-      m_isDirectRenderingAnimationMessageScheduled(false)
-#endif
-{
+      m_preferredTileMatrixDimension(Vertical) {
   m_frontState = reinterpret_cast<unsigned>(new BackingStoreGeometry);
 
   // Need a recursive mutex to achieve a global lock.
@@ -268,30 +262,6 @@ void BackingStorePrivate::instrumentBeginFrame() {
 void BackingStorePrivate::instrumentCancelFrame() {
   WebCore::InspectorInstrumentation::didCancelFrame(
       WebPagePrivate::core(m_webPage));
-}
-
-bool BackingStorePrivate::shouldDirectRenderingToWindow() const {
-  // Direct rendering doesn't work with OpenGL compositing code paths due to
-  // a race condition on which thread's EGL context gets to make the surface
-  // current, see PR 105750.
-  // As a workaround, we will be using compositor to draw the root layer.
-  if (isOpenGLCompositing())
-    return false;
-
-  if (m_webPage->settings()->isDirectRenderingToWindowEnabled())
-    return true;
-
-  // If the BackingStore is inactive, see if there's a compositor to do the
-  // work of rendering the root layer.
-  if (!isActive())
-    return !m_webPage->d->compositorDrawsRootLayer();
-
-  const BackingStoreGeometry* geometry = frontState();
-  const unsigned tilesNecessary =
-      minimumNumberOfTilesWide() * minimumNumberOfTilesHigh();
-  const unsigned tilesAvailable =
-      geometry->numberOfTilesWide() * geometry->numberOfTilesHigh();
-  return tilesAvailable < tilesNecessary;
 }
 
 bool BackingStorePrivate::isOpenGLCompositing() const {
@@ -431,28 +401,19 @@ void BackingStorePrivate::resumeScreenUpdates(
   }
 #endif
 
-  // For the direct rendering case, there is no such operation as blit,
-  // we have to render to get anything to the screen.
-  if (shouldDirectRenderingToWindow() && op == BackingStore::Blit)
-    op = BackingStore::RenderAndBlit;
-
   // Render visible contents if necessary.
   if (op == BackingStore::RenderAndBlit) {
-    if (shouldDirectRenderingToWindow())
-      renderDirectToWindow(visibleContentsRect());
-    else {
-      updateTileMatrixIfNeeded();
-      TileIndexList visibleTiles = visibleTileIndexes(frontState());
-      TileIndexList renderedTiles = render(visibleTiles);
+    updateTileMatrixIfNeeded();
+    TileIndexList visibleTiles = visibleTileIndexes(frontState());
+    TileIndexList renderedTiles = render(visibleTiles);
 
-      if (renderedTiles.size() != visibleTiles.size()) {
-        // Add unrendered leftover tiles to the render queue.
-        for (unsigned i = 0; i < visibleTiles.size(); ++i) {
-          if (!renderedTiles.contains(visibleTiles[i])) {
-            Platform::IntRect tileRect(
-                frontState()->originOfTile(visibleTiles[i]), tileSize());
-            m_renderQueue->addToQueue(RenderQueue::VisibleZoom, tileRect);
-          }
+    if (renderedTiles.size() != visibleTiles.size()) {
+      // Add unrendered leftover tiles to the render queue.
+      for (unsigned i = 0; i < visibleTiles.size(); ++i) {
+        if (!renderedTiles.contains(visibleTiles[i])) {
+          Platform::IntRect tileRect(
+              frontState()->originOfTile(visibleTiles[i]), tileSize());
+          m_renderQueue->addToQueue(RenderQueue::VisibleZoom, tileRect);
         }
       }
     }
@@ -475,8 +436,7 @@ void BackingStorePrivate::resumeScreenUpdates(
   m_webPage->d->commitRootLayerIfNeeded();
 #else
   // Do some blitting if necessary.
-  if ((op == BackingStore::Blit || op == BackingStore::RenderAndBlit) &&
-      !shouldDirectRenderingToWindow())
+  if (op == BackingStore::Blit || op == BackingStore::RenderAndBlit)
     blitVisibleContents();
 #endif
 }
@@ -495,8 +455,7 @@ void BackingStorePrivate::updateSuspendScreenUpdateState() {
 
   bool shouldSuspend =
       m_suspendScreenUpdateCounterWebKitThread || !m_webPage->isVisible() ||
-      (!isBackingStoreUsable && !m_webPage->d->compositorDrawsRootLayer() &&
-       !shouldDirectRenderingToWindow());
+      (!isBackingStoreUsable && !m_webPage->d->compositorDrawsRootLayer());
 
   if (m_suspendScreenUpdatesWebKitThread == shouldSuspend)
     return;
@@ -577,10 +536,9 @@ void BackingStorePrivate::slowScroll(const Platform::IntSize& delta,
     renderAndBlitImmediately(rect);
   else {
     m_renderQueue->addToQueue(RenderQueue::VisibleScroll, rect);
-    // We only blit here if the client did not generate the scroll as the client
-    // now supports blitting asynchronously during scroll operations.
-    if (!m_client->isClientGeneratedScroll() &&
-        !shouldDirectRenderingToWindow())
+    // We only blit here if the client did not generate the scroll as the
+    // client supports blitting asynchronously during scroll operations.
+    if (!m_client->isClientGeneratedScroll())
       blitVisibleContents();
   }
 
@@ -596,16 +554,6 @@ void BackingStorePrivate::scroll(const Platform::IntSize& delta,
                                  const Platform::IntRect& scrollViewRect,
                                  const Platform::IntRect& clipRect) {
   ASSERT(BlackBerry::Platform::webKitThreadMessageClient()->isCurrentThread());
-
-  // If we are direct rendering then we are forced to go down the slow path
-  // to scrolling.
-  if (shouldDirectRenderingToWindow()) {
-    Platform::IntRect viewportRect(Platform::IntPoint(0, 0),
-                                   m_webPage->d->transformedViewportSize());
-    slowScroll(delta, m_webPage->d->mapFromTransformed(viewportRect),
-               true /*immediate*/);
-    return;
-  }
 
 #if DEBUG_BACKINGSTORE
   // Start the time measurement...
@@ -654,8 +602,7 @@ bool BackingStorePrivate::shouldSuppressNonVisibleRegularRenderJobs() const {
 }
 
 bool BackingStorePrivate::shouldPerformRenderJobs() const {
-  return (isActive() || shouldDirectRenderingToWindow()) &&
-         !m_suspendRenderJobs && !m_suspendBackingStoreUpdates &&
+  return isActive() && !m_suspendRenderJobs && !m_suspendBackingStoreUpdates &&
          !m_renderQueue->isEmpty(!m_suspendRegularRenderJobs);
 }
 
@@ -1129,62 +1076,14 @@ void BackingStorePrivate::scrollBackingStore(int deltaX, int deltaY) {
   setBackingStoreRect(backingStoreRect, m_webPage->d->currentScale());
 }
 
-Platform::IntRect BackingStorePrivate::renderDirectToWindow(
-    const Platform::IntRect& rect) {
-  requestLayoutIfNeeded();
-
-  Platform::IntRect dirtyRect = rect;
-  dirtyRect.intersect(unclippedVisibleContentsRect());
-
-  if (dirtyRect.isEmpty())
-    return Platform::IntRect();
-
-  Platform::ViewportAccessor* viewportAccessor =
-      m_webPage->webkitThreadViewportAccessor();
-  Platform::IntRect screenRect =
-      viewportAccessor->pixelViewportFromContents(dirtyRect);
-  windowFrontBufferState()->clearBlittedRegion(screenRect);
-
-  paintDefaultBackground(dirtyRect, viewportAccessor, true /*flush*/);
-
-  if (!renderContents(
-          buffer(), screenRect, viewportAccessor->scale(),
-          viewportAccessor->documentFromPixelContents(dirtyRect.location())))
-    return Platform::IntRect();
-
-  windowBackBufferState()->addBlittedRegion(screenRect);
-
-#if USE(ACCELERATED_COMPOSITING)
-  m_isDirectRenderingAnimationMessageScheduled = false;
-
-  if (m_webPage->d->isAcceleratedCompositingActive()) {
-    BlackBerry::Platform::userInterfaceThreadMessageClient()
-        ->dispatchSyncMessage(BlackBerry::Platform::createMethodCallMessage(
-            &BackingStorePrivate::drawAndBlendLayersForDirectRendering, this,
-            dirtyRect));
-  }
-#endif
-
-  invalidateWindow(screenRect);
-  m_renderQueue->clear(rect, RenderQueue::DontClearCompletedJobs);
-  return dirtyRect;
-}
-
 TileIndexList BackingStorePrivate::render(const TileIndexList& tileIndexList) {
   if (!m_webPage->isVisible())
     return TileIndexList();
 
   requestLayoutIfNeeded();
 
-  if (shouldDirectRenderingToWindow()) {
-    // We cannot handle tiles in direct rendering mode. Bad function call.
-    ASSERT(false);
-    return TileIndexList();
-  }
-
-  // If direct rendering is off, even though we're not active, someone else
-  // has to render the root layer. There are no tiles available for us to
-  // draw to.
+  // If no tiles available for us to draw to, someone else has to render the
+  // root layer.
   if (!isActive())
     return TileIndexList();
 
@@ -1328,28 +1227,9 @@ void BackingStorePrivate::renderAndBlitVisibleContentsImmediately() {
 
 void BackingStorePrivate::renderAndBlitImmediately(
     const Platform::IntRect& rect) {
-  if (shouldDirectRenderingToWindow()) {
-    renderDirectToWindow(rect);
-    return;
-  }
-
   updateTileMatrixIfNeeded();
   m_renderQueue->addToQueue(RenderQueue::VisibleZoom, rect);
   renderJob();
-}
-
-void BackingStorePrivate::copyPreviousContentsToBackSurfaceOfWindow() {
-  Platform::IntRectRegion previousContentsRegion =
-      Platform::IntRectRegion::subtractRegions(
-          windowFrontBufferState()->blittedRegion(),
-          windowBackBufferState()->blittedRegion());
-
-  if (previousContentsRegion.isEmpty())
-    return;
-
-  if (Window* window = m_webPage->client()->window())
-    window->copyFromFrontToBack(previousContentsRegion);
-  windowBackBufferState()->addBlittedRegion(previousContentsRegion);
 }
 
 void BackingStorePrivate::paintDefaultBackground(
@@ -1394,16 +1274,6 @@ void BackingStorePrivate::paintDefaultBackground(
 }
 
 void BackingStorePrivate::blitVisibleContents(bool force) {
-  // Blitting must never happen for direct rendering case.
-  // Use invalidateWindow() instead.
-  ASSERT(!shouldDirectRenderingToWindow());
-  if (shouldDirectRenderingToWindow()) {
-    Platform::logAlways(Platform::LogLevelCritical,
-                        "BackingStore::blitVisibleContents operation not "
-                        "supported in direct rendering mode");
-    return;
-  }
-
   if (!BlackBerry::Platform::userInterfaceThreadMessageClient()
            ->isCurrentThread()) {
     BlackBerry::Platform::userInterfaceThreadMessageClient()->dispatchMessage(
@@ -2325,9 +2195,6 @@ void BackingStorePrivate::blitToWindow(
   ASSERT(BlackBerry::Platform::userInterfaceThreadMessageClient()
              ->isCurrentThread());
 
-  windowFrontBufferState()->clearBlittedRegion(dstRect);
-  windowBackBufferState()->addBlittedRegion(dstRect);
-
   BlackBerry::Platform::Graphics::Buffer* dstBuffer = buffer();
   ASSERT(dstBuffer);
   ASSERT(srcBuffer);
@@ -2358,9 +2225,6 @@ void BackingStorePrivate::fillWindow(Platform::Graphics::FillPattern pattern,
                                      double contentsScale) {
   ASSERT(BlackBerry::Platform::userInterfaceThreadMessageClient()
              ->isCurrentThread());
-
-  windowFrontBufferState()->clearBlittedRegion(dstRect);
-  windowBackBufferState()->addBlittedRegion(dstRect);
 
   BlackBerry::Platform::Graphics::Buffer* dstBuffer = buffer();
   ASSERT(dstBuffer);
@@ -2407,37 +2271,12 @@ void BackingStorePrivate::setWebPageBackgroundColor(
   m_webPageBackgroundColor = color;
 }
 
-void BackingStorePrivate::invalidateWindow() {
-  // Grab a rect appropriate for the current thread.
-  if (BlackBerry::Platform::userInterfaceThreadMessageClient()
-          ->isCurrentThread()) {
-    if (m_webPage->client()->userInterfaceViewportAccessor())
-      invalidateWindow(m_webPage->client()
-                           ->userInterfaceViewportAccessor()
-                           ->destinationSurfaceRect());
-  } else
-    invalidateWindow(Platform::IntRect(Platform::IntPoint(0, 0),
-                                       m_client->transformedViewportSize()));
-}
-
 void BackingStorePrivate::invalidateWindow(const Platform::IntRect& dst) {
+  ASSERT(BlackBerry::Platform::userInterfaceThreadMessageClient()
+             ->isCurrentThread());
+
   if (dst.isEmpty())
     return;
-
-  if (!BlackBerry::Platform::userInterfaceThreadMessageClient()
-           ->isCurrentThread() &&
-      !shouldDirectRenderingToWindow()) {
-    // This needs to be sync in order to swap the recently drawn thing...
-    // This will only be called from WebKit thread during direct rendering.
-    typedef void (BlackBerry::WebKit::BackingStorePrivate::*FunctionType)(
-        const Platform::IntRect&);
-    BlackBerry::Platform::userInterfaceThreadMessageClient()
-        ->dispatchSyncMessage(
-            BlackBerry::Platform::createMethodCallMessage<
-                FunctionType, BackingStorePrivate, Platform::IntRect>(
-                &BackingStorePrivate::invalidateWindow, this, dst));
-    return;
-  }
 
 #if DEBUG_BACKINGSTORE
   Platform::logAlways(Platform::LogLevelCritical,
@@ -2445,19 +2284,10 @@ void BackingStorePrivate::invalidateWindow(const Platform::IntRect& dst) {
                       dst.toString().c_str());
 #endif
 
-  // Since our window may also be double buffered, we need to also copy the
-  // front buffer's contents to the back buffer before we swap them. It is
-  // analogous to what we do with our double buffered tiles by calling
-  // copyPreviousContentsToBackingSurfaceOfTile(). It only affects partial
-  // screen updates since when we are scrolling or zooming, the whole window
-  // is invalidated anyways and no copying is needed.
-  copyPreviousContentsToBackSurfaceOfWindow();
-
   Platform::IntRect dstRect = dst;
 
-  Platform::IntRect viewportRect(Platform::IntPoint(0, 0),
-                                 m_client->transformedViewportSize());
-  dstRect.intersect(viewportRect);
+  Platform::IntRect surfaceRect(Platform::IntPoint(0, 0), surfaceSize());
+  dstRect.intersect(surfaceRect);
 
   if (dstRect.width() <= 0 || dstRect.height() <= 0)
     return;
@@ -2468,7 +2298,6 @@ void BackingStorePrivate::invalidateWindow(const Platform::IntRect& dst) {
                       dstRect.toString().c_str());
 #endif
 
-  m_currentWindowBackBuffer = (m_currentWindowBackBuffer + 1) % 2;
   if (Window* window = m_webPage->client()->window())
     window->post(dstRect);
 }
@@ -2479,8 +2308,7 @@ void BackingStorePrivate::clearWindow(const Platform::IntRect& rect,
                                       unsigned char blue,
                                       unsigned char alpha) {
   if (!BlackBerry::Platform::userInterfaceThreadMessageClient()
-           ->isCurrentThread() &&
-      !shouldDirectRenderingToWindow()) {
+           ->isCurrentThread()) {
     typedef void (BlackBerry::WebKit::BackingStorePrivate::*FunctionType)(
         const Platform::IntRect&, unsigned char, unsigned char, unsigned char,
         unsigned char);
@@ -2498,9 +2326,6 @@ void BackingStorePrivate::clearWindow(const Platform::IntRect& rect,
   if (!dstBuffer)
     Platform::logAlways(Platform::LogLevelWarn,
                         "Empty window buffer, couldn't clearWindow");
-
-  windowFrontBufferState()->clearBlittedRegion(rect);
-  windowBackBufferState()->addBlittedRegion(rect);
 
   BlackBerry::Platform::Graphics::clearBuffer(dstBuffer, rect, red, green, blue,
                                               alpha);
@@ -2536,7 +2361,7 @@ void BackingStorePrivate::setScrollingOrZooming(bool scrollingOrZooming,
   if (scrollingOrZooming)
     m_renderQueue->setCurrentRegularRenderJobBatchUnderPressure(false);
 #if ENABLE_SCROLLBARS
-  else if (shouldBlit && !shouldDirectRenderingToWindow())
+  else if (shouldBlit)
     blitVisibleContents();
 #endif
   if (!scrollingOrZooming && shouldPerformRegularRenderJobs())
@@ -2604,44 +2429,6 @@ void BackingStorePrivate::adoptAsFrontState(
   delete oldFrontState;
 }
 
-BackingStoreWindowBufferState* BackingStorePrivate::windowFrontBufferState()
-    const {
-  return &m_windowBufferState[(m_currentWindowBackBuffer + 1) % 2];
-}
-
-BackingStoreWindowBufferState* BackingStorePrivate::windowBackBufferState()
-    const {
-  return &m_windowBufferState[m_currentWindowBackBuffer];
-}
-
-#if USE(ACCELERATED_COMPOSITING)
-void BackingStorePrivate::drawAndBlendLayersForDirectRendering(
-    const Platform::IntRect& dirtyRect) {
-  ASSERT(BlackBerry::Platform::userInterfaceThreadMessageClient()
-             ->isCurrentThread());
-  if (!BlackBerry::Platform::userInterfaceThreadMessageClient()
-           ->isCurrentThread())
-    return;
-
-  // Because we're being called sync from the WebKit thread, we can use
-  // regular WebPage size and transformation functions without concerns.
-  WebCore::IntRect contentsRect = visibleContentsRect();
-  WebCore::FloatRect untransformedContentsRect =
-      m_webPage->d->mapFromTransformedFloatRect(
-          WebCore::FloatRect(contentsRect));
-  WebCore::IntRect contentsScreenRect =
-      m_client->mapFromTransformedContentsToTransformedViewport(contentsRect);
-  WebCore::IntRect dstRect =
-      intersection(contentsScreenRect,
-                   WebCore::IntRect(WebCore::IntPoint(0, 0),
-                                    m_webPage->d->transformedViewportSize()));
-
-  // Check if rendering caused a commit and we need to redraw the layers.
-  if (WebPageCompositorPrivate* compositor = m_webPage->d->compositor())
-    compositor->drawLayers(dstRect, untransformedContentsRect);
-}
-#endif
-
 // static
 void BackingStorePrivate::setCurrentBackingStoreOwner(WebPage* webPage) {
   // Let the previously active backingstore release its tile buffers so
@@ -2664,20 +2451,17 @@ bool BackingStorePrivate::isActive() const {
 
 void BackingStorePrivate::didRenderContent(
     const Platform::IntRectRegion& renderedRegion) {
-  if (!shouldDirectRenderingToWindow()) {
 #if USE(ACCELERATED_COMPOSITING)
-    if (m_webPage->d->needsOneShotDrawingSynchronization())
-      m_webPage->d->commitRootLayerIfNeeded();
-    else
+  if (m_webPage->d->needsOneShotDrawingSynchronization())
+    m_webPage->d->commitRootLayerIfNeeded();
+  else
 #endif
-    {
-      if (isScrollingOrZooming())
-        return;  // don't drag down framerates by double-blitting.
+  {
+    if (isScrollingOrZooming())
+      return;  // don't drag down framerates by double-blitting.
 
-      blitVisibleContents();
-    }
-  } else
-    invalidateWindow();
+    blitVisibleContents();
+  }
 
   // Don't issue content rendered calls when all we rendered was filler
   // background color before the page is committed.
@@ -2757,11 +2541,6 @@ void BackingStore::repaint(int x,
                            bool contentChanged,
                            bool immediate) {
   d->repaint(Platform::IntRect(x, y, width, height), contentChanged, immediate);
-}
-
-bool BackingStore::isDirectRenderingToWindow() const {
-  BackingStoreMutexLocker locker(d);
-  return d->shouldDirectRenderingToWindow();
 }
 
 void BackingStore::acquireBackingStoreMemory() {
