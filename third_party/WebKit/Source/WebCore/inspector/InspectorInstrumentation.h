@@ -35,6 +35,7 @@
 #include "ConsoleAPITypes.h"
 #include "ConsoleTypes.h"
 #include "Element.h"
+#include "EventContext.h"
 #include "Frame.h"
 #include "HitTestResult.h"
 #include "Page.h"
@@ -168,12 +169,11 @@ class InspectorInstrumentation {
       XMLHttpRequest*);
   static void didDispatchXHRReadyStateChangeEvent(
       const InspectorInstrumentationCookie&);
-  static InspectorInstrumentationCookie willDispatchEvent(
-      Document*,
-      const Event& event,
-      DOMWindow* window,
-      Node* node,
-      const Vector<EventContext>& ancestors);
+  static InspectorInstrumentationCookie willDispatchEvent(Document*,
+                                                          const Event&,
+                                                          DOMWindow*,
+                                                          Node*,
+                                                          const EventPath&);
   static void didDispatchEvent(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willHandleEvent(ScriptExecutionContext*,
                                                         Event*);
@@ -582,7 +582,7 @@ class InspectorInstrumentation {
       const Event&,
       DOMWindow*,
       Node*,
-      const Vector<EventContext>& ancestors,
+      const EventPath&,
       Document*);
   static InspectorInstrumentationCookie willHandleEventImpl(
       InstrumentingAgents*,
@@ -1347,18 +1347,17 @@ inline void InspectorInstrumentation::didDispatchXHRReadyStateChangeEvent(
 }
 
 inline InspectorInstrumentationCookie
-InspectorInstrumentation::willDispatchEvent(
-    Document* document,
-    const Event& event,
-    DOMWindow* window,
-    Node* node,
-    const Vector<EventContext>& ancestors) {
+InspectorInstrumentation::willDispatchEvent(Document* document,
+                                            const Event& event,
+                                            DOMWindow* window,
+                                            Node* node,
+                                            const EventPath& eventPath) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     return willDispatchEventImpl(instrumentingAgents, event, window, node,
-                                 ancestors, document);
+                                 eventPath, document);
 #else
   UNUSED_PARAM(document);
   UNUSED_PARAM(event);
