@@ -99,7 +99,7 @@ EditCommandComposition::EditCommandComposition(
 
 void EditCommandComposition::unapply() {
   ASSERT(m_document);
-  Frame* frame = m_document->frame();
+  RefPtr<Frame> frame = m_document->frame();
   ASSERT(frame);
 
   // Changes to the document may have been made since the last editing operation
@@ -125,7 +125,7 @@ void EditCommandComposition::unapply() {
 
 void EditCommandComposition::reapply() {
   ASSERT(m_document);
-  Frame* frame = m_document->frame();
+  RefPtr<Frame> frame = m_document->frame();
   ASSERT(frame);
 
   // Changes to the document may have been made since the last editing operation
