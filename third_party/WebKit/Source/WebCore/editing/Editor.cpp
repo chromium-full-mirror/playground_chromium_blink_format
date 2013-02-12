@@ -503,10 +503,6 @@ bool Editor::shouldInsertText(const String& text,
   return client() && client()->shouldInsertText(text, range, action);
 }
 
-bool Editor::shouldShowDeleteInterface(HTMLElement* element) const {
-  return client() && client()->shouldShowDeleteInterface(element);
-}
-
 void Editor::notifyComponentsOnChangedSelection(
     const VisibleSelection& oldSelection,
     FrameSelection::SetSelectionOptions options) {

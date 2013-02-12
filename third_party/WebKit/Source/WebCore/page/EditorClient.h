@@ -68,7 +68,6 @@ class EditorClient {
   virtual void frameWillDetachPage(Frame*) = 0;
 
   virtual bool shouldDeleteRange(Range*) = 0;
-  virtual bool shouldShowDeleteInterface(HTMLElement*) = 0;
   virtual bool smartInsertDeleteEnabled() = 0;
   virtual bool isSelectTrailingWhitespaceEnabled() = 0;
   virtual bool isContinuousSpellCheckingEnabled() = 0;
@@ -138,6 +137,7 @@ class EditorClient {
   virtual void lowercaseWord() = 0;
   virtual void capitalizeWord() = 0;
 #endif
+
 #if USE(AUTOMATIC_TEXT_REPLACEMENT)
   virtual void showSubstitutionsPanel(bool show) = 0;
   virtual bool substitutionsPanelIsShowing() = 0;
@@ -152,6 +152,10 @@ class EditorClient {
   virtual void toggleAutomaticTextReplacement() = 0;
   virtual bool isAutomaticSpellingCorrectionEnabled() = 0;
   virtual void toggleAutomaticSpellingCorrection() = 0;
+#endif
+
+#if ENABLE(DELETION_UI)
+  virtual bool shouldShowDeleteInterface(HTMLElement*) = 0;
 #endif
 
 #if PLATFORM(GTK)

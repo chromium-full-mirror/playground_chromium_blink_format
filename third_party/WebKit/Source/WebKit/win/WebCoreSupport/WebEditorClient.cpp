@@ -309,11 +309,6 @@ void WebEditorClient::webViewDidChangeSelection(
   notImplemented();
 }
 
-bool WebEditorClient::shouldShowDeleteInterface(HTMLElement* /*element*/) {
-  notImplemented();
-  return false;
-}
-
 bool WebEditorClient::smartInsertDeleteEnabled(void) {
   BOOL enabled = FALSE;
   m_webView->smartInsertDeleteEnabled(&enabled);

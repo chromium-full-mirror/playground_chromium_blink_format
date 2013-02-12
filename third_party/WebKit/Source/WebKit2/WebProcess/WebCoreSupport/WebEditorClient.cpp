@@ -70,10 +70,12 @@ bool WebEditorClient::shouldDeleteRange(Range* range) {
   return result;
 }
 
+#if ENABLE(DELETION_UI)
 bool WebEditorClient::shouldShowDeleteInterface(HTMLElement*) {
   notImplemented();
   return false;
 }
+#endif
 
 bool WebEditorClient::smartInsertDeleteEnabled() {
 // FIXME: Why isn't this Mac specific like toggleSmartInsertDeleteEnabled?

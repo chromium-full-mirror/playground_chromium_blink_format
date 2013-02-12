@@ -48,7 +48,6 @@ class EditorClientWx : public EditorClient, public TextCheckerClient {
   virtual void frameWillDetachPage(WebCore::Frame*) {}
 
   virtual bool shouldDeleteRange(Range*);
-  virtual bool shouldShowDeleteInterface(HTMLElement*);
   virtual bool smartInsertDeleteEnabled();
   virtual bool isSelectTrailingWhitespaceEnabled();
   virtual bool isContinuousSpellCheckingEnabled();

@@ -54,7 +54,6 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual bool isSelectTrailingWhitespaceEnabled() OVERRIDE;
 
   virtual bool shouldDeleteRange(WebCore::Range*) OVERRIDE;
-  virtual bool shouldShowDeleteInterface(WebCore::HTMLElement*) OVERRIDE;
 
   virtual bool shouldBeginEditing(WebCore::Range*) OVERRIDE;
   virtual bool shouldEndEditing(WebCore::Range*) OVERRIDE;
@@ -114,6 +113,10 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual void toggleAutomaticTextReplacement() OVERRIDE;
   virtual bool isAutomaticSpellingCorrectionEnabled() OVERRIDE;
   virtual void toggleAutomaticSpellingCorrection() OVERRIDE;
+#endif
+
+#if ENABLE(DELETION_UI)
+  virtual bool shouldShowDeleteInterface(WebCore::HTMLElement*) OVERRIDE;
 #endif
 
   TextCheckerClient* textChecker() OVERRIDE { return this; }

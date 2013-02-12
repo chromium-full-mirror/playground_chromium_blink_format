@@ -582,7 +582,6 @@ class EmptyEditorClient : public EditorClient {
   virtual void frameWillDetachPage(Frame*) {}
 
   virtual bool shouldDeleteRange(Range*) { return false; }
-  virtual bool shouldShowDeleteInterface(HTMLElement*) { return false; }
   virtual bool smartInsertDeleteEnabled() { return false; }
   virtual bool isSelectTrailingWhitespaceEnabled() { return false; }
   virtual bool isContinuousSpellCheckingEnabled() { return false; }
@@ -667,6 +666,7 @@ class EmptyEditorClient : public EditorClient {
   virtual void lowercaseWord() {}
   virtual void capitalizeWord() {}
 #endif
+
 #if USE(AUTOMATIC_TEXT_REPLACEMENT)
   virtual void showSubstitutionsPanel(bool) {}
   virtual bool substitutionsPanelIsShowing() { return false; }
@@ -682,6 +682,11 @@ class EmptyEditorClient : public EditorClient {
   virtual bool isAutomaticSpellingCorrectionEnabled() { return false; }
   virtual void toggleAutomaticSpellingCorrection() {}
 #endif
+
+#if ENABLE(DELETION_UI)
+  virtual bool shouldShowDeleteInterface(HTMLElement*) { return false; }
+#endif
+
 #if PLATFORM(GTK)
   virtual bool shouldShowUnicodeMenu() { return false; }
 #endif
