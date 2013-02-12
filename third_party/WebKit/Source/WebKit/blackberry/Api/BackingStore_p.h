@@ -340,9 +340,6 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   bool isScrollingOrZooming() const;
   void setScrollingOrZooming(bool scrollingOrZooming, bool shouldBlit = true);
 
-  void lockBackingStore();
-  void unlockBackingStore();
-
   BackingStoreGeometry* frontState() const;
   void adoptAsFrontState(BackingStoreGeometry* newFrontState);
 
@@ -388,8 +385,6 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   TileMatrixDirection m_preferredTileMatrixDimension;
 
   Platform::IntRect m_visibleTileBufferRect;
-
-  pthread_mutex_t m_mutex;
 
 #if USE(ACCELERATED_COMPOSITING)
   mutable bool
