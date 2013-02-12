@@ -238,6 +238,8 @@ enum UnificationState {
   // Unification has been performed globally.
   GloballyUnified
 };
+
+enum SpeculationDirection { ForwardSpeculation, BackwardSpeculation };
 }
 }  // namespace JSC::DFG
 

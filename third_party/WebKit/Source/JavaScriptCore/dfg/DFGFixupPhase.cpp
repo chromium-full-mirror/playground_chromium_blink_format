@@ -261,7 +261,7 @@ class FixupPhase : public Phase {
           break;
         if (!node->variableAccessData()->shouldUseDoubleFormat())
           break;
-        fixDoubleEdge(0);
+        fixDoubleEdge(0, ForwardSpeculation);
         break;
       }
 
@@ -523,7 +523,8 @@ class FixupPhase : public Phase {
     edge = newEdge;
   }
 
-  void fixDoubleEdge(unsigned childIndex) {
+  void fixDoubleEdge(unsigned childIndex,
+                     SpeculationDirection direction = BackwardSpeculation) {
     Node* source = m_currentNode;
     Edge& edge = m_graph.child(source, childIndex);
 
@@ -532,12 +533,15 @@ class FixupPhase : public Phase {
       return;
     }
 
-    injectInt32ToDoubleNode(childIndex);
+    injectInt32ToDoubleNode(childIndex, direction);
   }
 
-  void injectInt32ToDoubleNode(unsigned childIndex) {
+  void injectInt32ToDoubleNode(
+      unsigned childIndex,
+      SpeculationDirection direction = BackwardSpeculation) {
     Node* result = m_insertionSet.insertNode(
-        m_indexInBlock, DontRefChildren, RefNode, SpecDouble, Int32ToDouble,
+        m_indexInBlock, DontRefChildren, RefNode, SpecDouble,
+        direction == BackwardSpeculation ? Int32ToDouble : ForwardInt32ToDouble,
         m_currentNode->codeOrigin,
         m_graph.child(m_currentNode, childIndex).node());
 

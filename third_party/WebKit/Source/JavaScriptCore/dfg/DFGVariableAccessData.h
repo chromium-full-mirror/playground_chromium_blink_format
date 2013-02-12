@@ -147,8 +147,14 @@ class VariableAccessData : public UnionFind<VariableAccessData> {
 
     // If the variable is not a number prediction, then this doesn't
     // make any sense.
-    if (!isNumberSpeculation(prediction()))
+    if (!isNumberSpeculation(prediction())) {
+      // FIXME: we may end up forcing a local in inlined argument position to be
+      // a double even
+      // if it is sometimes not even numeric, since this never signals the fact
+      // that it doesn't
+      // want doubles. https://bugs.webkit.org/show_bug.cgi?id=109511
       return false;
+    }
 
     // If the variable is predicted to hold only doubles, then it's a
     // no-brainer: it should be formatted as a double.

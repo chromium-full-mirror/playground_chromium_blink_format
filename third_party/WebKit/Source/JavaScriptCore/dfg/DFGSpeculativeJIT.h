@@ -60,7 +60,6 @@ enum GeneratedOperandType {
   GeneratedOperandDouble,
   GeneratedOperandJSValue
 };
-enum SpeculationDirection { ForwardSpeculation, BackwardSpeculation };
 
 // === SpeculativeJIT ===
 //
