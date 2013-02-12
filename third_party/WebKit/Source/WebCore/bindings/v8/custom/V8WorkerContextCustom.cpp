@@ -72,8 +72,9 @@ v8::Handle<v8::Value> SetTimeoutOrInterval(const v8::Arguments& args,
     }
     WTF::String stringFunction = toWebCoreString(function);
     timerId = DOMTimer::install(
-        workerContext, adoptPtr(new ScheduledAction(v8Context, stringFunction,
-                                                    workerContext->url())),
+        workerContext,
+        adoptPtr(new ScheduledAction(v8Context, stringFunction,
+                                     workerContext->url(), args.GetIsolate())),
         timeout, singleShot);
   } else if (function->IsFunction()) {
     size_t paramCount = argumentCount >= 2 ? argumentCount - 2 : 0;
@@ -87,7 +88,7 @@ v8::Handle<v8::Value> SetTimeoutOrInterval(const v8::Arguments& args,
     // destructor.
     OwnPtr<ScheduledAction> action = adoptPtr(
         new ScheduledAction(v8Context, v8::Handle<v8::Function>::Cast(function),
-                            paramCount, params));
+                            paramCount, params, args.GetIsolate()));
     // FIXME: We should use a OwnArrayPtr for params.
     delete[] params;
     timerId =
