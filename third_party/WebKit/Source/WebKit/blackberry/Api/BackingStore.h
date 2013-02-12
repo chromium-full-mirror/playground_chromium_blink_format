@@ -62,6 +62,9 @@ class BLACKBERRY_EXPORT BackingStore {
   void suspendBackingStoreUpdates();
   void resumeBackingStoreUpdates();
 
+  void suspendGeometryUpdates();
+  void resumeGeometryUpdates();
+
   void suspendScreenUpdates();
   void resumeScreenUpdates(BackingStore::ResumeUpdateOperation);
 
