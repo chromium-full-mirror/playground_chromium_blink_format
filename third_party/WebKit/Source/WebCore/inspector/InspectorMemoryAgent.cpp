@@ -347,12 +347,34 @@ void InspectorMemoryAgent::reportMemoryUsage(
   info.addMember(m_page, "page");
 }
 
+namespace {
+
+class FrontendWrapper : public HeapGraphSerializer::Client {
+ public:
+  explicit FrontendWrapper(InspectorFrontend::Memory* frontend)
+      : m_frontend(frontend) {}
+  virtual void addNativeSnapshotChunk(
+      PassRefPtr<TypeBuilder::Memory::HeapSnapshotChunk> heapSnapshotChunk)
+      OVERRIDE {
+    m_frontend->addNativeSnapshotChunk(heapSnapshotChunk);
+  }
+
+ private:
+  InspectorFrontend::Memory* m_frontend;
+};
+}
+
 void InspectorMemoryAgent::getProcessMemoryDistributionImpl(
     bool reportGraph,
     TypeNameToSizeMap* memoryInfo) {
   OwnPtr<HeapGraphSerializer> graphSerializer;
-  if (reportGraph)
-    graphSerializer = adoptPtr(new HeapGraphSerializer(m_frontend));
+  OwnPtr<FrontendWrapper> frontendWrapper;
+
+  if (reportGraph) {
+    frontendWrapper = adoptPtr(new FrontendWrapper(m_frontend));
+    graphSerializer = adoptPtr(new HeapGraphSerializer(frontendWrapper.get()));
+  }
+
   MemoryInstrumentationClientImpl memoryInstrumentationClient(
       graphSerializer.get());
   m_inspectorClient->getAllocatedObjects(
@@ -375,6 +397,8 @@ void InspectorMemoryAgent::getProcessMemoryDistributionImpl(
   if (graphSerializer) {
     memoryInstrumentation.addRootObject(graphSerializer.get());
     graphSerializer->finish();
+    graphSerializer.release();  // Release it earlier than frontendWrapper
+    frontendWrapper.release();
   }
 
   m_inspectorClient->dumpUncountedAllocatedObjects(
