@@ -296,6 +296,7 @@ HTMLMediaElement::HTMLMediaElement(const QualifiedName& tagName,
       ,
       m_tracksAreReady(true),
       m_haveVisibleTextTrack(false),
+      m_processingPreferenceChange(false),
       m_lastTextTrackUpdateTime(-1),
       m_textTracks(0),
       m_ignoreTrackDisplayUpdate(0),
@@ -3222,7 +3223,7 @@ bool HTMLMediaElement::userIsInterestedInThisTrackKind(String kind) const {
   return false;
 }
 
-void HTMLMediaElement::configureTextTrackGroup(const TrackGroup& group) const {
+void HTMLMediaElement::configureTextTrackGroup(const TrackGroup& group) {
   ASSERT(group.tracks.size());
 
   String bestMatchingLanguage;
@@ -3240,11 +3241,19 @@ void HTMLMediaElement::configureTextTrackGroup(const TrackGroup& group) const {
   }
 
   // First, find the track in the group that should be enabled (if any).
+  Vector<RefPtr<TextTrack>> currentlyEnabledTracks;
   RefPtr<TextTrack> trackToEnable;
   RefPtr<TextTrack> defaultTrack;
   RefPtr<TextTrack> fallbackTrack;
-  for (size_t i = 0; !trackToEnable && i < group.tracks.size(); ++i) {
+  for (size_t i = 0; i < group.tracks.size(); ++i) {
     RefPtr<TextTrack> textTrack = group.tracks[i];
+
+    if (m_processingPreferenceChange &&
+        textTrack->mode() == TextTrack::showingKeyword())
+      currentlyEnabledTracks.append(textTrack);
+
+    if (trackToEnable)
+      continue;
 
     if (userIsInterestedInThisTrackKind(textTrack->kind())) {
       // * If the text track kind is { [subtitles or captions] [descriptions] }
@@ -3294,6 +3303,15 @@ void HTMLMediaElement::configureTextTrackGroup(const TrackGroup& group) const {
   // because the user has explicitly stated a preference for this kind of track.
   if (!trackToEnable && fallbackTrack)
     trackToEnable = fallbackTrack;
+
+  if (currentlyEnabledTracks.size()) {
+    m_processingPreferenceChange = false;
+    for (size_t i = 0; i < currentlyEnabledTracks.size(); ++i) {
+      RefPtr<TextTrack> textTrack = currentlyEnabledTracks[i];
+      if (textTrack != trackToEnable)
+        textTrack->setMode(TextTrack::disabledKeyword());
+    }
+  }
 
   if (trackToEnable)
     trackToEnable->setMode(TextTrack::showingKeyword());
@@ -4639,27 +4657,21 @@ void HTMLMediaElement::captionPreferencesChanged() {
   if (!isVideo())
     return;
 
+  m_processingPreferenceChange = true;
+  setClosedCaptionsVisible(userPrefersCaptions());
+
   if (hasMediaControls())
     mediaControls()->textTrackPreferencesChanged();
-
-  markCaptionAndSubtitleTracksAsUnconfigured();
 }
 
 void HTMLMediaElement::markCaptionAndSubtitleTracksAsUnconfigured() {
-  // Mark all track elements as not "configured" so that configureTextTracks()
+  // Mark all tracks as not "configured" so that configureTextTracks()
   // will reconsider which tracks to display in light of new user preferences
   // (e.g. default tracks should not be displayed if the user has turned off
   // captions and non-default tracks should be displayed based on language
   // preferences if the user has turned captions on).
-  for (RefPtr<Node> node = firstChild(); node; node = node->nextSibling()) {
-    if (!node->hasTagName(trackTag))
-      continue;
-
-    HTMLTrackElement* trackElement = static_cast<HTMLTrackElement*>(node.get());
-    RefPtr<TextTrack> textTrack = trackElement->track();
-    if (!textTrack)
-      continue;
-
+  for (unsigned i = 0; i < m_textTracks->length(); ++i) {
+    RefPtr<TextTrack> textTrack = m_textTracks->item(i);
     String kind = textTrack->kind();
 
     if (kind == TextTrack::subtitlesKeyword() ||

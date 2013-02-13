@@ -48,15 +48,14 @@ class CaptionUserPreferencesMac : public CaptionUserPreferences {
   virtual void setUserPrefersCaptions(bool) OVERRIDE;
   virtual float captionFontSizeScale(bool&) const OVERRIDE;
   virtual String captionsStyleSheetOverride() const OVERRIDE;
+
   virtual void registerForPreferencesChangedCallbacks(
-      CaptionPreferencesChangedListener*) OVERRIDE;
-  virtual void unregisterForPreferencesChangedCallbacks(
       CaptionPreferencesChangedListener*) OVERRIDE;
 
   virtual void setPreferredLanguage(String) OVERRIDE;
   virtual Vector<String> preferredLanguages() const OVERRIDE;
 
-  void captionPreferencesChanged();
+  virtual void captionPreferencesChanged() OVERRIDE;
 #endif
 
   virtual String displayNameForTrack(TextTrack*) const OVERRIDE;
@@ -81,8 +80,6 @@ class CaptionUserPreferencesMac : public CaptionUserPreferences {
 
   void updateCaptionStyleSheetOveride();
 
-  HashSet<CaptionPreferencesChangedListener*>
-      m_captionPreferenceChangeListeners;
   bool m_listeningForPreferenceChanges;
 #endif
 };
