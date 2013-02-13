@@ -570,7 +570,7 @@ class RenderBox : public RenderBoxModelObject {
   bool stretchesToViewport() const {
     return document()->inQuirksMode() && style()->logicalHeight().isAuto() &&
            !isFloatingOrOutOfFlowPositioned() && (isRoot() || isBody()) &&
-           !document()->shouldDisplaySeamlesslyWithParent();
+           !document()->shouldDisplaySeamlesslyWithParent() && !isInline();
   }
 
   virtual LayoutSize intrinsicSize() const { return LayoutSize(); }

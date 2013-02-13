@@ -2838,7 +2838,8 @@ void RenderBox::computeLogicalHeight(
                                                            ->renderer()
                                                            ->style()
                                                            ->logicalHeight()
-                                                           .isPercent()));
+                                                           .isPercent())) &&
+                                         !isInline();
   if (stretchesToViewport() || paginatedContentNeedsBaseHeight) {
     LayoutUnit margins = collapsedMarginBefore() + collapsedMarginAfter();
     LayoutUnit visibleHeight = viewLogicalHeightForPercentages();
