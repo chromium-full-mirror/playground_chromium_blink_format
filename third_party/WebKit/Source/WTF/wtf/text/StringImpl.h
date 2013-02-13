@@ -382,7 +382,7 @@ class StringImpl {
       unsigned length);
   template <size_t inlineCapacity>
   static PassRefPtr<StringImpl> create8BitIfPossible(
-      Vector<UChar, inlineCapacity> vector) {
+      const Vector<UChar, inlineCapacity>& vector) {
     return create8BitIfPossible(vector.data(), vector.size());
   }
 
