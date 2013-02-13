@@ -91,6 +91,7 @@ class RenderGrid : public RenderBlock {
   const GridTrackSize& gridTrackSize(TrackSizingDirection, size_t);
   size_t maximumIndexInDirection(TrackSizingDirection) const;
 
+  LayoutUnit logicalContentHeightForChild(RenderBox*, Vector<GridTrack>&);
   LayoutUnit minContentForChild(RenderBox*,
                                 TrackSizingDirection,
                                 Vector<GridTrack>& columnTracks);
