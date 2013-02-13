@@ -46,6 +46,8 @@ class WK_EXPORT WKEinaSharedString {
 
   ~WKEinaSharedString();
 
+  Eina_Stringshare* leakString();
+
   WKEinaSharedString& operator=(const WKEinaSharedString& other);
   WKEinaSharedString& operator=(const char* str);
 
