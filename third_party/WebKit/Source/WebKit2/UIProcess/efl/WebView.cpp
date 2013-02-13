@@ -58,6 +58,9 @@ WebView::WebView(WebContext* context,
 }
 
 WebView::~WebView() {
+  if (m_webPageProxy->isClosed())
+    return;
+
   m_webPageProxy->close();
 }
 
