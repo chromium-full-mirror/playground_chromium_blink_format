@@ -82,6 +82,9 @@ class TimerBase {
 
   bool inHeap() const { return m_heapIndex != -1; }
 
+  bool hasValidHeapPosition() const;
+  void updateHeapIfNeeded(double oldTime);
+
   void heapDecreaseKey();
   void heapDelete();
   void heapDeleteMin();
@@ -90,11 +93,7 @@ class TimerBase {
   void heapPop();
   void heapPopMin();
 
-  const Vector<TimerBase*>& timerHeap() const {
-    ASSERT(m_cachedThreadGlobalTimerHeap);
-    return *m_cachedThreadGlobalTimerHeap;
-  }
-  Vector<TimerBase*>& timerHeap() {
+  Vector<TimerBase*>& timerHeap() const {
     ASSERT(m_cachedThreadGlobalTimerHeap);
     return *m_cachedThreadGlobalTimerHeap;
   }
