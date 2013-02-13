@@ -56,8 +56,10 @@ PageClientBase::PageClientBase(EwkView* view) : m_view(view) {}
 
 PageClientBase::~PageClientBase() {}
 
-EwkView* PageClientBase::view() const {
-  return m_view;
+WebView* PageClientBase::view() {
+  // FIXME: This is temporary. In the future, m_view should be
+  // a WebView instead of an EwkView.
+  return toImpl(m_view->wkView());
 }
 
 // PageClient
@@ -67,8 +69,8 @@ PassOwnPtr<DrawingAreaProxy> PageClientBase::createDrawingAreaProxy() {
   return drawingArea.release();
 }
 
-void PageClientBase::setViewNeedsDisplay(const WebCore::IntRect&) {
-  m_view->scheduleUpdateDisplay();
+void PageClientBase::setViewNeedsDisplay(const WebCore::IntRect& area) {
+  view()->setViewNeedsDisplay(area);
 }
 
 void PageClientBase::displayView() {
