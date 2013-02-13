@@ -40,6 +40,7 @@ class PreloadRequest {
     return adoptPtr(
         new PreloadRequest(initiator, resourceURL, baseURL, resourceType));
   }
+
   bool isSafeToSendToAnotherThread() const;
 
   CachedResourceRequest resourceRequest(Document*);
