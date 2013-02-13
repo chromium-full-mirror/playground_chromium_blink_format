@@ -86,6 +86,9 @@ class CSSParser {
   PassRefPtr<StyleRuleBase> parseRule(StyleSheetContents*, const String&);
   PassRefPtr<StyleKeyframe> parseKeyframeRule(StyleSheetContents*,
                                               const String&);
+#if ENABLE(CSS3_CONDITIONAL_RULES)
+  bool parseSupportsCondition(const String&);
+#endif
   static bool parseValue(StylePropertySet*,
                          CSSPropertyID,
                          const String&,
@@ -469,6 +472,10 @@ class CSSParser {
   RefPtr<StyleKeyframe> m_keyframe;
   OwnPtr<MediaQuery> m_mediaQuery;
   OwnPtr<CSSParserValueList> m_valueList;
+#if ENABLE(CSS3_CONDITIONAL_RULES)
+  bool m_supportsCondition;
+#endif
+
   typedef Vector<CSSProperty, 256> ParsedPropertyVector;
   ParsedPropertyVector m_parsedProperties;
   CSSSelectorList* m_selectorListForParseSelector;

@@ -69,6 +69,7 @@ class SerializedScriptValue;
 class Storage;
 class StyleMedia;
 class WebKitPoint;
+class DOMWindowCSS;
 
 #if ENABLE(REQUEST_ANIMATION_FRAME)
 class RequestAnimationFrameCallback;
@@ -309,6 +310,10 @@ class DOMWindow : public RefCounted<DOMWindow>,
   void cancelAnimationFrame(int id);
 #endif
 
+#if ENABLE(CSS3_CONDITIONAL_RULES)
+  DOMWindowCSS* css();
+#endif
+
   // Events
   // EventTarget API
   virtual bool addEventListener(const AtomicString& eventType,
@@ -516,6 +521,10 @@ class DOMWindow : public RefCounted<DOMWindow>,
 
 #if ENABLE(WEB_TIMING)
   mutable RefPtr<Performance> m_performance;
+#endif
+
+#if ENABLE(CSS3_CONDITIONAL_RULES)
+  mutable RefPtr<DOMWindowCSS> m_css;
 #endif
 };
 
