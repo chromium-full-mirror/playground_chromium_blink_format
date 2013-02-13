@@ -278,11 +278,16 @@ struct WKBundlePageLoaderClient {
   WKBundlePageShouldForceUniversalAccessFromLocalURLCallback
       shouldForceUniversalAccessFromLocalURL;
 
+  // Version 3
+  void* didReceiveIntentForFrame_unavailable;
+  void* registerIntentServiceForFrame_unavailable;
+
+  // Version 4
   WKBundlePageDidLayoutCallback didLayout;
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 
-enum { kWKBundlePageLoaderClientCurrentVersion = 2 };
+enum { kWKBundlePageLoaderClientCurrentVersion = 4 };
 
 enum { WKBundlePagePolicyActionPassThrough, WKBundlePagePolicyActionUse };
 typedef uint32_t WKBundlePagePolicyAction;
