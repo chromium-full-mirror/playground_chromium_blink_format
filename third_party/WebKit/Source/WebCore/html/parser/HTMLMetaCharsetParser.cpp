@@ -104,10 +104,8 @@ bool HTMLMetaCharsetParser::processMeta() {
   AttributeList attributes;
   for (HTMLToken::AttributeList::const_iterator iter = tokenAttributes.begin();
        iter != tokenAttributes.end(); ++iter) {
-    String attributeName = StringImpl::create8BitIfPossible(
-        iter->m_name.data(), iter->m_name.size());
-    String attributeValue = StringImpl::create8BitIfPossible(
-        iter->m_value.data(), iter->m_value.size());
+    String attributeName = StringImpl::create8BitIfPossible(iter->name);
+    String attributeValue = StringImpl::create8BitIfPossible(iter->value);
     attributes.append(std::make_pair(attributeName, attributeValue));
   }
 
@@ -181,7 +179,7 @@ bool HTMLMetaCharsetParser::checkForMetaCharset(const char* data,
   while (m_tokenizer->nextToken(m_input, m_token)) {
     bool end = m_token.type() == HTMLToken::EndTag;
     if (end || m_token.type() == HTMLToken::StartTag) {
-      AtomicString tagName(m_token.name().data(), m_token.name().size());
+      AtomicString tagName(m_token.name());
       if (!end) {
         m_tokenizer->updateStateFor(tagName);
         if (tagName == metaTag && processMeta()) {

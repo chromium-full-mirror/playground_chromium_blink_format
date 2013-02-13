@@ -125,7 +125,7 @@ static bool findAttributeWithName(const HTMLToken& token,
     attrName = "xlink:" + attrName;
 
   for (size_t i = 0; i < token.attributes().size(); ++i) {
-    if (equalIgnoringNullity(token.attributes().at(i).m_name, attrName)) {
+    if (equalIgnoringNullity(token.attributes().at(i).name, attrName)) {
       indexOfMatchingAttribute = i;
       return true;
     }
@@ -409,10 +409,7 @@ bool XSSAuditor::filterParamToken(const FilterTokenRequest& request) {
 
   const HTMLToken::Attribute& nameAttribute =
       request.token.attributes().at(indexOfNameAttribute);
-  String name =
-      String(nameAttribute.m_value.data(), nameAttribute.m_value.size());
-
-  if (!HTMLParamElement::isURLParameter(name))
+  if (!HTMLParamElement::isURLParameter(String(nameAttribute.value)))
     return false;
 
   return eraseAttributeIfInjected(request, valueAttr, blankURL().string(),
@@ -490,11 +487,11 @@ bool XSSAuditor::eraseDangerousAttributesIfInjected(
   bool didBlockScript = false;
   for (size_t i = 0; i < request.token.attributes().size(); ++i) {
     const HTMLToken::Attribute& attribute = request.token.attributes().at(i);
-    bool isInlineEventHandler = isNameOfInlineEventHandler(attribute.m_name);
+    bool isInlineEventHandler = isNameOfInlineEventHandler(attribute.name);
     bool valueContainsJavaScriptURL =
         !isInlineEventHandler &&
-        protocolIsJavaScript(stripLeadingAndTrailingHTMLSpaces(
-            String(attribute.m_value.data(), attribute.m_value.size())));
+        protocolIsJavaScript(
+            stripLeadingAndTrailingHTMLSpaces(String(attribute.value)));
     if (!isInlineEventHandler && !valueContainsJavaScriptURL)
       continue;
     if (!isContainedInRequest(decodedSnippetForAttribute(request, attribute,
@@ -519,12 +516,10 @@ bool XSSAuditor::eraseAttributeIfInjected(const FilterTokenRequest& request,
     if (isContainedInRequest(
             decodedSnippetForAttribute(request, attribute, treatment))) {
       if (threadSafeMatch(attributeName, srcAttr) &&
-          isLikelySafeResource(
-              String(attribute.m_value.data(), attribute.m_value.size())))
+          isLikelySafeResource(String(attribute.value)))
         return false;
       if (threadSafeMatch(attributeName, http_equivAttr) &&
-          !isDangerousHTTPEquiv(
-              String(attribute.m_value.data(), attribute.m_value.size())))
+          !isDangerousHTTPEquiv(String(attribute.value)))
         return false;
       request.token.eraseValueOfAttribute(indexOfAttribute);
       if (!replacementValue.isEmpty())
@@ -552,8 +547,8 @@ String XSSAuditor::decodedSnippetForAttribute(
   // for an input of |name="value"|, the snippet is |name="value|. For an
   // unquoted input of |name=value |, the snippet is |name=value|.
   // FIXME: We should grab one character before the name also.
-  int start = attribute.m_nameRange.m_start - request.token.startIndex();
-  int end = attribute.m_valueRange.m_end - request.token.startIndex();
+  int start = attribute.nameRange.start - request.token.startIndex();
+  int end = attribute.valueRange.end - request.token.startIndex();
   String decodedSnippet =
       fullyDecodeString(request.sourceTracker.sourceForToken(request.token)
                             .substring(start, end - start),
