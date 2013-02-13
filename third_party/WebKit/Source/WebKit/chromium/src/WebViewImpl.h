@@ -561,8 +561,8 @@ class WebViewImpl : public WebView,
                                        float& scale,
                                        WebPoint& scroll,
                                        bool& isAnchor);
-  WebCore::Node* bestTouchLinkNode(const WebGestureEvent& touchEvent);
-  void enableTouchHighlight(const WebGestureEvent& touchEvent);
+  WebCore::Node* bestTapNode(const WebCore::PlatformGestureEvent& tapEvent);
+  void enableTapHighlight(const WebCore::PlatformGestureEvent& tapEvent);
   void computeScaleAndScrollForFocusedNode(WebCore::Node* focusedNode,
                                            float& scale,
                                            WebCore::IntPoint& scroll,
