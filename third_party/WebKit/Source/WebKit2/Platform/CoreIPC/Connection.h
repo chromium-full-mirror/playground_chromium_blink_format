@@ -271,6 +271,8 @@ class Connection : public ThreadSafeRefCounted<Connection> {
       WorkQueueMessageReceiver*);
   void removeWorkQueueMessageReceiverOnConnectionWorkQueue(
       StringReference messageReceiverName);
+  void dispatchWorkQueueMessageReceiverMessage(WorkQueueMessageReceiver*,
+                                               MessageDecoder*);
 
   void addQueueClientOnWorkQueue(QueueClient*);
   void removeQueueClientOnWorkQueue(QueueClient*);

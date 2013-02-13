@@ -50,11 +50,17 @@ static BlockingResponseMap<SecItemResponseData>& responseMap() {
 static ChildProcess* sharedProcess;
 
 SecItemShim& SecItemShim::shared() {
-  AtomicallyInitializedStatic(SecItemShim*, proxy = new SecItemShim);
-  return *proxy;
+  static SecItemShim* shim;
+  static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    shim = adoptRef(new SecItemShim).leakRef();
+  });
+
+  return *shim;
 }
 
-SecItemShim::SecItemShim() {}
+SecItemShim::SecItemShim()
+    : m_queue(WorkQueue::create("com.apple.WebKit.SecItemShim")) {}
 
 static uint64_t generateSecItemRequestID() {
   static int64_t uniqueSecItemRequestID;
@@ -117,8 +123,7 @@ static OSStatus webSecItemDelete(CFDictionaryRef query) {
   return response->resultCode();
 }
 
-void SecItemShim::secItemResponse(CoreIPC::Connection*,
-                                  uint64_t requestID,
+void SecItemShim::secItemResponse(uint64_t requestID,
                                   const SecItemResponseData& response) {
   responseMap().didReceiveResponse(requestID,
                                    adoptPtr(new SecItemResponseData(response)));
@@ -136,20 +141,9 @@ void SecItemShim::initialize(ChildProcess* process) {
 }
 
 void SecItemShim::initializeConnection(CoreIPC::Connection* connection) {
-  connection->addQueueClient(this);
+  connection->addWorkQueueMessageReceiver(
+      Messages::SecItemShim::messageReceiverName(), m_queue.get(), this);
 }
-
-void SecItemShim::didReceiveMessageOnConnectionWorkQueue(
-    CoreIPC::Connection* connection,
-    OwnPtr<CoreIPC::MessageDecoder>& decoder) {
-  if (decoder->messageReceiverName() ==
-      Messages::SecItemShim::messageReceiverName()) {
-    didReceiveSecItemShimMessageOnConnectionWorkQueue(connection, decoder);
-    return;
-  }
-}
-
-void SecItemShim::didCloseOnConnectionWorkQueue(CoreIPC::Connection*) {}
 
 }  // namespace WebKit
 

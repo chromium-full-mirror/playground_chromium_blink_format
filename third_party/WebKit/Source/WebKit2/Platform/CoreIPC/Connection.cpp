@@ -328,6 +328,17 @@ void Connection::removeWorkQueueMessageReceiverOnConnectionWorkQueue(
   m_workQueueMessageReceivers.remove(messageReceiverName);
 }
 
+void Connection::dispatchWorkQueueMessageReceiverMessage(
+    WorkQueueMessageReceiver* workQueueMessageReceiver,
+    MessageDecoder* incomingMessageDecoder) {
+  OwnPtr<MessageDecoder> decoder = adoptPtr(incomingMessageDecoder);
+
+  // FIXME: Handle sync messages.
+  ASSERT(!decoder->isSyncMessage());
+
+  workQueueMessageReceiver->didReceiveMessage(this, *decoder);
+}
+
 void Connection::addQueueClientOnWorkQueue(QueueClient* queueClient) {
   ASSERT(!m_connectionQueueClients.contains(queueClient));
   m_connectionQueueClients.append(queueClient);
@@ -706,6 +717,18 @@ void Connection::processIncomingMessage(
       m_waitForMessageCondition.signal();
       return;
     }
+  }
+
+  // Check if any work queue message receivers are interested in this message.
+  HashMap<StringReference,
+          std::pair<RefPtr<WorkQueue>,
+                    RefPtr<WorkQueueMessageReceiver>>>::const_iterator it =
+      m_workQueueMessageReceivers.find(message->messageReceiverName());
+  if (it != m_workQueueMessageReceivers.end()) {
+    it->value.first->dispatch(
+        bind(&Connection::dispatchWorkQueueMessageReceiverMessage, this,
+             it->value.second, message.release().leakPtr()));
+    return;
   }
 
   // Hand off the message to the connection queue clients.
