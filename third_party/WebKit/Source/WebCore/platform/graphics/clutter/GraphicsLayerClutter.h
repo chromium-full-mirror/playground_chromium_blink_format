@@ -176,6 +176,15 @@ class GraphicsLayerClutter : public GraphicsLayer,
                                       bool isMatrixAnimation,
                                       const IntSize& boxSize);
 
+  bool appendToUncommittedAnimations(const KeyframeValueList&,
+                                     const TransformOperations*,
+                                     const Animation*,
+                                     const String& animationName,
+                                     const IntSize& boxSize,
+                                     int animationIndex,
+                                     double timeOffset,
+                                     bool isMatrixAnimation);
+
   enum LayerChange {
     NoChange = 0,
     NameChanged = 1 << 1,
