@@ -40,6 +40,9 @@ class FEFlood : public FilterEffect {
   bool setFloodOpacity(float);
 
   virtual void platformApplySoftware();
+#if ENABLE(OPENCL)
+  virtual bool platformApplyOpenCL();
+#endif
   virtual void dump();
 
   virtual void determineAbsolutePaintRect() {
