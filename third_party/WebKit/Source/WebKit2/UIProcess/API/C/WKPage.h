@@ -224,15 +224,11 @@ struct WKPageLoaderClient {
   WKPageCallback interactionOccurredWhileProcessUnresponsive;
   WKPagePluginDidFailCallback pluginDidFail;
 
-  // Version 2
-  void (*didReceiveIntentForFrame_unavailable)(void);
-  void (*registerIntentServiceForFrame_unavailable)(void);
-
   WKPageDidLayoutCallback didLayout;
 };
 typedef struct WKPageLoaderClient WKPageLoaderClient;
 
-enum { kWKPageLoaderClientCurrentVersion = 2 };
+enum { kWKPageLoaderClientCurrentVersion = 1 };
 
 // Policy Client.
 typedef void (*WKPageDecidePolicyForNavigationActionCallback)(
