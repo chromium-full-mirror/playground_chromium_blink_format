@@ -87,12 +87,15 @@ inline FocusEvent* toFocusEvent(Event* event) {
 class FocusEventDispatchMediator : public EventDispatchMediator {
  public:
   static PassRefPtr<FocusEventDispatchMediator> create(
-      PassRefPtr<Event>,
+      PassRefPtr<FocusEvent>,
       PassRefPtr<Node> oldFocusedNode);
 
  private:
-  FocusEventDispatchMediator(PassRefPtr<Event>,
+  FocusEventDispatchMediator(PassRefPtr<FocusEvent>,
                              PassRefPtr<Node> oldFocusedNode);
+  FocusEvent* event() const {
+    return static_cast<FocusEvent*>(EventDispatchMediator::event());
+  }
   virtual bool dispatchEvent(EventDispatcher*) const OVERRIDE;
   RefPtr<Node> m_oldFocusedNode;
 };
@@ -100,11 +103,15 @@ class FocusEventDispatchMediator : public EventDispatchMediator {
 class BlurEventDispatchMediator : public EventDispatchMediator {
  public:
   static PassRefPtr<BlurEventDispatchMediator> create(
-      PassRefPtr<Event>,
+      PassRefPtr<FocusEvent>,
       PassRefPtr<Node> newFocusedNode);
 
  private:
-  BlurEventDispatchMediator(PassRefPtr<Event>, PassRefPtr<Node> newFocusedNode);
+  BlurEventDispatchMediator(PassRefPtr<FocusEvent>,
+                            PassRefPtr<Node> newFocusedNode);
+  FocusEvent* event() const {
+    return static_cast<FocusEvent*>(EventDispatchMediator::event());
+  }
   virtual bool dispatchEvent(EventDispatcher*) const OVERRIDE;
   RefPtr<Node> m_newFocusedNode;
 };
@@ -112,12 +119,15 @@ class BlurEventDispatchMediator : public EventDispatchMediator {
 class FocusInEventDispatchMediator : public EventDispatchMediator {
  public:
   static PassRefPtr<FocusInEventDispatchMediator> create(
-      PassRefPtr<Event>,
+      PassRefPtr<FocusEvent>,
       PassRefPtr<Node> oldFocusedNode);
 
  private:
-  explicit FocusInEventDispatchMediator(PassRefPtr<Event>,
-                                        PassRefPtr<Node> oldFocusedNode);
+  FocusInEventDispatchMediator(PassRefPtr<FocusEvent>,
+                               PassRefPtr<Node> oldFocusedNode);
+  FocusEvent* event() const {
+    return static_cast<FocusEvent*>(EventDispatchMediator::event());
+  }
   virtual bool dispatchEvent(EventDispatcher*) const OVERRIDE;
   RefPtr<Node> m_oldFocusedNode;
 };
@@ -125,12 +135,15 @@ class FocusInEventDispatchMediator : public EventDispatchMediator {
 class FocusOutEventDispatchMediator : public EventDispatchMediator {
  public:
   static PassRefPtr<FocusOutEventDispatchMediator> create(
-      PassRefPtr<Event>,
+      PassRefPtr<FocusEvent>,
       PassRefPtr<Node> newFocusedNode);
 
  private:
-  explicit FocusOutEventDispatchMediator(PassRefPtr<Event>,
-                                         PassRefPtr<Node> newFocusedNode);
+  FocusOutEventDispatchMediator(PassRefPtr<FocusEvent>,
+                                PassRefPtr<Node> newFocusedNode);
+  FocusEvent* event() const {
+    return static_cast<FocusEvent*>(EventDispatchMediator::event());
+  }
   virtual bool dispatchEvent(EventDispatcher*) const OVERRIDE;
   RefPtr<Node> m_newFocusedNode;
 };
