@@ -679,7 +679,7 @@ class ByteCodeParser {
     // that has the value nan.
     ASSERT(m_codeBlock->getConstant(FirstConstantRegisterIndex + m_constantNaN)
                .isDouble());
-    ASSERT(isnan(
+    ASSERT(std::isnan(
         m_codeBlock->getConstant(FirstConstantRegisterIndex + m_constantNaN)
             .asDouble()));
     return getJSConstant(m_constantNaN);

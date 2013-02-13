@@ -364,7 +364,7 @@ QVariant convertValueToQVariant(JSContextRef context,
 
   // check magic pointer values before dereferencing value
   if (JSValueIsNumber(context, value) &&
-      isnan(JSValueToNumber(context, value, exception))) {
+      std::isnan(JSValueToNumber(context, value, exception))) {
     if (distance)
       *distance = -1;
     return QVariant();

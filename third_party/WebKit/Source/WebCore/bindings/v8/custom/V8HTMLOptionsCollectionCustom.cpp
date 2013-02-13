@@ -127,7 +127,7 @@ void V8HTMLOptionsCollection::lengthAccessorSetter(
   double v = value->NumberValue();
   unsigned newLength = 0;
   ExceptionCode ec = 0;
-  if (!isnan(v) && !isinf(v)) {
+  if (!std::isnan(v) && !std::isinf(v)) {
     if (v < 0.0)
       ec = INDEX_SIZE_ERR;
     else if (v > static_cast<double>(UINT_MAX))

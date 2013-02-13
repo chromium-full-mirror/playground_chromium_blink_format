@@ -245,7 +245,7 @@ float WindowFeatures::floatFeature(const DialogFeaturesMap& features,
   // rather than the default.
   bool ok;
   double parsedNumber = it->value.toDouble(&ok);
-  if ((parsedNumber == 0 && !ok) || isnan(parsedNumber))
+  if ((!parsedNumber && !ok) || std::isnan(parsedNumber))
     return defaultValue;
   if (parsedNumber < min || max <= min)
     return min;

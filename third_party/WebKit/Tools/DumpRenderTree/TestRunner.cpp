@@ -1270,7 +1270,7 @@ static JSValueRef setAppCacheMaximumSizeCallback(JSContextRef context,
       static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   double size = JSValueToNumber(context, arguments[0], NULL);
-  if (!isnan(size))
+  if (!std::isnan(size))
     controller->setAppCacheMaximumSize(static_cast<unsigned long long>(size));
 
   return JSValueMakeUndefined(context);
@@ -1291,7 +1291,7 @@ static JSValueRef setApplicationCacheOriginQuotaCallback(
       static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   double size = JSValueToNumber(context, arguments[0], NULL);
-  if (!isnan(size))
+  if (!std::isnan(size))
     controller->setApplicationCacheOriginQuota(
         static_cast<unsigned long long>(size));
 
@@ -1444,7 +1444,7 @@ static JSValueRef setDatabaseQuotaCallback(JSContextRef context,
       static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
 
   double quota = JSValueToNumber(context, arguments[0], NULL);
-  if (!isnan(quota))
+  if (!std::isnan(quota))
     controller->setDatabaseQuota(static_cast<unsigned long long>(quota));
 
   return JSValueMakeUndefined(context);

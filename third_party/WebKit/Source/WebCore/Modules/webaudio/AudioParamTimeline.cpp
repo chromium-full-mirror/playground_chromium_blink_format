@@ -66,7 +66,7 @@ void AudioParamTimeline::setValueCurveAtTime(Float32Array* curve,
 }
 
 static bool isValidNumber(float x) {
-  return !isnan(x) && !isinf(x);
+  return !std::isnan(x) && !std::isinf(x);
 }
 
 void AudioParamTimeline::insertEvent(const ParamEvent& event) {
