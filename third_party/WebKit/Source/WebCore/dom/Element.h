@@ -422,7 +422,6 @@ class Element : public ContainerNode {
     return m_attributeData.get();
   }
   ElementAttributeData* mutableAttributeData();
-  const ElementAttributeData* ensureAttributeData();
   const ElementAttributeData* updatedAttributeData() const;
   const ElementAttributeData* ensureUpdatedAttributeData() const;
 
@@ -878,12 +877,6 @@ inline Element* Element::nextElementSibling() const {
 inline const ElementAttributeData* Element::updatedAttributeData() const {
   updateInvalidAttributes();
   return attributeData();
-}
-
-inline const ElementAttributeData* Element::ensureAttributeData() {
-  if (attributeData())
-    return attributeData();
-  return mutableAttributeData();
 }
 
 inline const ElementAttributeData* Element::ensureUpdatedAttributeData() const {
