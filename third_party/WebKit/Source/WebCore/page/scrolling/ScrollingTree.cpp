@@ -96,7 +96,8 @@ void ScrollingTree::updateBackForwardState(bool canGoBack, bool canGoForward) {
 void ScrollingTree::handleWheelEvent(const PlatformWheelEvent& wheelEvent) {
   ASSERT(ScrollingThread::isCurrentThread());
 
-  m_rootNode->handleWheelEvent(wheelEvent);
+  if (m_rootNode)
+    m_rootNode->handleWheelEvent(wheelEvent);
 }
 
 static void derefScrollingCoordinator(
@@ -128,11 +129,12 @@ void ScrollingTree::commitNewTreeState(
   ASSERT(ScrollingThread::isCurrentThread());
 
   ScrollingStateScrollingNode* rootNode = scrollingStateTree->rootStateNode();
-  if (rootNode->hasChangedProperty(
-          ScrollingStateScrollingNode::WheelEventHandlerCount) ||
-      rootNode->hasChangedProperty(
-          ScrollingStateScrollingNode::NonFastScrollableRegion) ||
-      rootNode->hasChangedProperty(ScrollingStateNode::ScrollLayer)) {
+  if (rootNode &&
+      (rootNode->hasChangedProperty(
+           ScrollingStateScrollingNode::WheelEventHandlerCount) ||
+       rootNode->hasChangedProperty(
+           ScrollingStateScrollingNode::NonFastScrollableRegion) ||
+       rootNode->hasChangedProperty(ScrollingStateNode::ScrollLayer))) {
     MutexLocker lock(m_mutex);
 
     if (rootNode->hasChangedProperty(ScrollingStateNode::ScrollLayer))
@@ -147,15 +149,23 @@ void ScrollingTree::commitNewTreeState(
           scrollingStateTree->rootStateNode()->nonFastScrollableRegion();
   }
 
+  bool scrollRequestIsProgammatic =
+      rootNode ? rootNode->requestedScrollPositionRepresentsProgrammaticScroll()
+               : false;
   TemporaryChange<bool> changeHandlingProgrammaticScroll(
-      m_isHandlingProgrammaticScroll,
-      rootNode->requestedScrollPositionRepresentsProgrammaticScroll());
+      m_isHandlingProgrammaticScroll, scrollRequestIsProgammatic);
 
   removeDestroyedNodes(scrollingStateTree.get());
   updateTreeFromStateNode(rootNode);
 }
 
 void ScrollingTree::updateTreeFromStateNode(ScrollingStateNode* stateNode) {
+  if (!stateNode) {
+    m_nodeMap.clear();
+    m_rootNode = nullptr;
+    return;
+  }
+
   // This fuction recurses through the ScrollingStateTree and updates the
   // corresponding ScrollingTreeNodes.
   // Find the ScrollingTreeNode associated with the current stateNode using the
