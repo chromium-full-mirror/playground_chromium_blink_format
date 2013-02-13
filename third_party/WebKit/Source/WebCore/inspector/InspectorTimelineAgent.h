@@ -48,6 +48,7 @@ class Event;
 class Frame;
 class InspectorClient;
 class InspectorFrontend;
+class InspectorMemoryAgent;
 class InspectorPageAgent;
 class InspectorState;
 class InstrumentingAgents;
@@ -71,11 +72,12 @@ class InspectorTimelineAgent
   static PassOwnPtr<InspectorTimelineAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorPageAgent* pageAgent,
+      InspectorMemoryAgent* memoryAgent,
       InspectorCompositeState* state,
       InspectorType type,
       InspectorClient* client) {
-    return adoptPtr(new InspectorTimelineAgent(instrumentingAgents, pageAgent,
-                                               state, type, client));
+    return adoptPtr(new InspectorTimelineAgent(
+        instrumentingAgents, pageAgent, memoryAgent, state, type, client));
   }
 
   ~InspectorTimelineAgent();
@@ -86,7 +88,8 @@ class InspectorTimelineAgent
 
   virtual void start(ErrorString*, const int* maxCallStackDepth);
   virtual void stop(ErrorString*);
-  virtual void setIncludeMemoryDetails(ErrorString*, bool);
+  virtual void setIncludeDomCounters(ErrorString*, bool);
+  virtual void setIncludeNativeMemoryStatistics(ErrorString*, bool);
   virtual void canMonitorMainThread(ErrorString*, bool*);
   virtual void supportsFrameInstrumentation(ErrorString*, bool*);
 
@@ -200,6 +203,7 @@ class InspectorTimelineAgent
 
   InspectorTimelineAgent(InstrumentingAgents*,
                          InspectorPageAgent*,
+                         InspectorMemoryAgent*,
                          InspectorCompositeState*,
                          InspectorType,
                          InspectorClient*);
@@ -209,7 +213,8 @@ class InspectorTimelineAgent
                          bool captureCallStack,
                          Frame*,
                          bool hasLowLevelDetails = false);
-  void setHeapSizeStatistics(InspectorObject* record);
+  void setDOMCounters(InspectorObject* record);
+  void setNativeHeapStatistics(InspectorObject* record);
 
   void didCompleteCurrentRecord(const String& type);
   void commitFrameRecord();
@@ -231,6 +236,7 @@ class InspectorTimelineAgent
   double timestampFromMicroseconds(double microseconds);
 
   InspectorPageAgent* m_pageAgent;
+  InspectorMemoryAgent* m_memoryAgent;
 
   InspectorFrontend::Timeline* m_frontend;
   double m_timestampOffset;

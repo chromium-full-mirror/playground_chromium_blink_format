@@ -129,7 +129,7 @@ WorkerInspectorController::WorkerInspectorController(
       m_injectedScriptManager.get()));
 #endif
   m_agents.append(InspectorTimelineAgent::create(
-      m_instrumentingAgents.get(), 0, m_state.get(),
+      m_instrumentingAgents.get(), 0, 0, m_state.get(),
       InspectorTimelineAgent::WorkerInspector, 0));
   m_agents.append(consoleAgent.release());
 
