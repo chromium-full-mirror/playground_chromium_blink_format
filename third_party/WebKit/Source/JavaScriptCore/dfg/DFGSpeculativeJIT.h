@@ -590,14 +590,6 @@ class SpeculativeJIT {
     return &m_jit.codeBlock()->identifier(index);
   }
 
-  ResolveOperations* resolveOperations(unsigned index) {
-    return m_jit.codeBlock()->resolveOperations(index);
-  }
-
-  PutToBaseOperation* putToBaseOperation(unsigned index) {
-    return m_jit.codeBlock()->putToBaseOperation(index);
-  }
-
   // Spill all VirtualRegisters back to the JSStack.
   void flushRegisters() {
     for (gpr_iterator iter = m_gprs.begin(); iter != m_gprs.end(); ++iter) {

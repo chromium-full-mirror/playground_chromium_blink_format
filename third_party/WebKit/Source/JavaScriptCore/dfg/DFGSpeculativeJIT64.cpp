@@ -5433,8 +5433,7 @@ void SpeculativeJIT::compile(Node* node) {
           m_jit.graph()
               .m_resolveOperationsData[node->resolveOperationsDataIndex()];
       callOperation(operationResolve, result.gpr(),
-                    identifier(data.identifierNumber),
-                    resolveOperations(data.resolveOperationsIndex));
+                    identifier(data.identifierNumber), data.resolveOperations);
       jsValueResult(result.gpr(), node);
       break;
     }
@@ -5446,9 +5445,8 @@ void SpeculativeJIT::compile(Node* node) {
           m_jit.graph()
               .m_resolveOperationsData[node->resolveOperationsDataIndex()];
       callOperation(operationResolveBase, result.gpr(),
-                    identifier(data.identifierNumber),
-                    resolveOperations(data.resolveOperationsIndex),
-                    putToBaseOperation(data.putToBaseOperationIndex));
+                    identifier(data.identifierNumber), data.resolveOperations,
+                    data.putToBaseOperation);
       jsValueResult(result.gpr(), node);
       break;
     }
@@ -5460,9 +5458,8 @@ void SpeculativeJIT::compile(Node* node) {
           m_jit.graph()
               .m_resolveOperationsData[node->resolveOperationsDataIndex()];
       callOperation(operationResolveBaseStrictPut, result.gpr(),
-                    identifier(data.identifierNumber),
-                    resolveOperations(data.resolveOperationsIndex),
-                    putToBaseOperation(data.putToBaseOperationIndex));
+                    identifier(data.identifierNumber), data.resolveOperations,
+                    data.putToBaseOperation);
       jsValueResult(result.gpr(), node);
       break;
     }
@@ -5479,9 +5476,7 @@ void SpeculativeJIT::compile(Node* node) {
       ResolveGlobalData& data =
           m_jit.graph().m_resolveGlobalData[node->resolveGlobalDataIndex()];
       ResolveOperation* resolveOperationAddress =
-          &(m_jit.codeBlock()
-                ->resolveOperations(data.resolveOperationsIndex)
-                ->data()[data.resolvePropertyIndex]);
+          &(data.resolveOperations->data()[data.resolvePropertyIndex]);
 
       // Check Structure of global object
       m_jit.move(
