@@ -3267,8 +3267,7 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
   EBorderStyle ruleStyle = style()->columnRuleStyle();
   LayoutUnit ruleThickness = style()->columnRuleWidth();
   LayoutUnit colGap = columnGap();
-  bool renderRule =
-      ruleStyle > BHIDDEN && !ruleTransparent && ruleThickness <= colGap;
+  bool renderRule = ruleStyle > BHIDDEN && !ruleTransparent;
   if (!renderRule)
     return;
 
