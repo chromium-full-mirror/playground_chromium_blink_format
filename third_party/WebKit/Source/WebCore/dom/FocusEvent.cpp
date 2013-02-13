@@ -59,71 +59,62 @@ FocusEvent::FocusEvent(const AtomicString& type,
     : UIEvent(type, initializer), m_relatedTarget(initializer.relatedTarget) {}
 
 PassRefPtr<FocusEventDispatchMediator> FocusEventDispatchMediator::create(
-    PassRefPtr<FocusEvent> focusEvent,
-    PassRefPtr<Node> oldFocusedNode) {
-  return adoptRef(new FocusEventDispatchMediator(focusEvent, oldFocusedNode));
+    PassRefPtr<FocusEvent> focusEvent) {
+  return adoptRef(new FocusEventDispatchMediator(focusEvent));
 }
 
 FocusEventDispatchMediator::FocusEventDispatchMediator(
-    PassRefPtr<FocusEvent> focusEvent,
-    PassRefPtr<Node> oldFocusedNode)
-    : EventDispatchMediator(focusEvent), m_oldFocusedNode(oldFocusedNode) {}
+    PassRefPtr<FocusEvent> focusEvent)
+    : EventDispatchMediator(focusEvent) {}
 
 bool FocusEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
-  dispatcher->adjustRelatedTarget(event(), m_oldFocusedNode);
+  dispatcher->adjustRelatedTarget(event(), event()->relatedTarget());
   return EventDispatchMediator::dispatchEvent(dispatcher);
 }
 
 PassRefPtr<BlurEventDispatchMediator> BlurEventDispatchMediator::create(
-    PassRefPtr<FocusEvent> focusEvent,
-    PassRefPtr<Node> newFocusedNode) {
-  return adoptRef(new BlurEventDispatchMediator(focusEvent, newFocusedNode));
+    PassRefPtr<FocusEvent> focusEvent) {
+  return adoptRef(new BlurEventDispatchMediator(focusEvent));
 }
 
 BlurEventDispatchMediator::BlurEventDispatchMediator(
-    PassRefPtr<FocusEvent> focusEvent,
-    PassRefPtr<Node> newFocusedNode)
-    : EventDispatchMediator(focusEvent), m_newFocusedNode(newFocusedNode) {}
+    PassRefPtr<FocusEvent> focusEvent)
+    : EventDispatchMediator(focusEvent) {}
 
 bool BlurEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
-  dispatcher->adjustRelatedTarget(event(), m_newFocusedNode);
+  dispatcher->adjustRelatedTarget(event(), event()->relatedTarget());
   return EventDispatchMediator::dispatchEvent(dispatcher);
 }
 
 PassRefPtr<FocusInEventDispatchMediator> FocusInEventDispatchMediator::create(
-    PassRefPtr<FocusEvent> focusEvent,
-    PassRefPtr<Node> oldFocusedNode) {
-  return adoptRef(new FocusInEventDispatchMediator(focusEvent, oldFocusedNode));
+    PassRefPtr<FocusEvent> focusEvent) {
+  return adoptRef(new FocusInEventDispatchMediator(focusEvent));
 }
 
 FocusInEventDispatchMediator::FocusInEventDispatchMediator(
-    PassRefPtr<FocusEvent> focusEvent,
-    PassRefPtr<Node> oldFocusedNode)
-    : EventDispatchMediator(focusEvent), m_oldFocusedNode(oldFocusedNode) {}
+    PassRefPtr<FocusEvent> focusEvent)
+    : EventDispatchMediator(focusEvent) {}
 
 bool FocusInEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
-  dispatcher->adjustRelatedTarget(event(), m_oldFocusedNode);
+  dispatcher->adjustRelatedTarget(event(), event()->relatedTarget());
   return EventDispatchMediator::dispatchEvent(dispatcher);
 }
 
 PassRefPtr<FocusOutEventDispatchMediator> FocusOutEventDispatchMediator::create(
-    PassRefPtr<FocusEvent> focusEvent,
-    PassRefPtr<Node> newFocusedNode) {
-  return adoptRef(
-      new FocusOutEventDispatchMediator(focusEvent, newFocusedNode));
+    PassRefPtr<FocusEvent> focusEvent) {
+  return adoptRef(new FocusOutEventDispatchMediator(focusEvent));
 }
 
 FocusOutEventDispatchMediator::FocusOutEventDispatchMediator(
-    PassRefPtr<FocusEvent> focusEvent,
-    PassRefPtr<Node> newFocusedNode)
-    : EventDispatchMediator(focusEvent), m_newFocusedNode(newFocusedNode) {}
+    PassRefPtr<FocusEvent> focusEvent)
+    : EventDispatchMediator(focusEvent) {}
 
 bool FocusOutEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
-  dispatcher->adjustRelatedTarget(event(), m_newFocusedNode);
+  dispatcher->adjustRelatedTarget(event(), event()->relatedTarget());
   return EventDispatchMediator::dispatchEvent(dispatcher);
 }
 
