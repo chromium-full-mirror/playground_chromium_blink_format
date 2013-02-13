@@ -324,7 +324,7 @@ void RenderWidget::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
                                 style()->colorSpace());
   }
 
-  if (style()->resize() != RESIZE_NONE)
+  if (hasLayer() && layer()->canResize())
     layer()->paintResizer(paintInfo.context,
                           roundedIntPoint(adjustedPaintOffset), paintInfo.rect);
 }
