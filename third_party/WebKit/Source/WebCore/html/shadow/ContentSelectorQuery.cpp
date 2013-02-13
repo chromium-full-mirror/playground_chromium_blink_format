@@ -36,9 +36,7 @@
 namespace WebCore {
 
 ContentSelectorChecker::ContentSelectorChecker(Document* document)
-    : m_selectorChecker(document) {
-  m_selectorChecker.setMode(SelectorChecker::CollectingRules);
-}
+    : m_selectorChecker(document, SelectorChecker::CollectingRules) {}
 
 bool ContentSelectorChecker::checkContentSelector(
     const CSSSelector* selector,

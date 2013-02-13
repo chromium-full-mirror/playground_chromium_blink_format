@@ -64,10 +64,10 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-SelectorChecker::SelectorChecker(Document* document)
+SelectorChecker::SelectorChecker(Document* document, Mode mode)
     : m_strictParsing(!document->inQuirksMode()),
       m_documentIsHTML(document->isHTMLDocument()),
-      m_mode(ResolvingStyle) {}
+      m_mode(mode) {}
 
 bool SelectorChecker::matches(const CSSSelector* selector,
                               Element* element,
