@@ -27,9 +27,6 @@
 #include "EditCommand.h"
 
 #include "CompositeEditCommand.h"
-#if ENABLE(DELETION_UI)
-#include "DeleteButtonController.h"
-#endif
 #include "Document.h"
 #include "Editor.h"
 #include "Element.h"
@@ -46,16 +43,10 @@ EditCommand::EditCommand(Document* document)
     : m_document(document), m_parent(0) {
   ASSERT(m_document);
   ASSERT(m_document->frame());
-#if ENABLE(DELETION_UI)
-  setStartingSelection(
-      avoidIntersectionWithNode(m_document->frame()->selection()->selection(),
-                                m_document->frame()
-                                    ->editor()
-                                    ->deleteButtonController()
-                                    ->containerElement()));
-#else
-  setStartingSelection(m_document->frame()->selection()->selection());
-#endif
+  setStartingSelection(m_document->frame()
+                           ->editor()
+                           ->avoidIntersectionWithDeleteButtonController(
+                               m_document->frame()->selection()->selection()));
   setEndingSelection(m_startingSelection);
 }
 
