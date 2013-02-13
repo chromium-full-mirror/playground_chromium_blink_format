@@ -29,6 +29,8 @@
  */
 
 #include "config.h"
+
+#if ENABLE_WEBRTC
 #include "MockWebRTCPeerConnectionHandler.h"
 
 #include "MockConstraints.h"
@@ -327,3 +329,5 @@ void MockWebRTCPeerConnectionHandler::stop() {
   m_stopped = true;
 }
 }
+
+#endif  // ENABLE_WEBRTC

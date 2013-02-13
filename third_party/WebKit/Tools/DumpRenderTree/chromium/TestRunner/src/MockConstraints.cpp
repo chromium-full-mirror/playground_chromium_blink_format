@@ -29,6 +29,8 @@
  */
 
 #include "config.h"
+
+#if ENABLE_WEBRTC
 #include "MockConstraints.h"
 
 #include <public/WebMediaConstraints.h>
@@ -75,3 +77,5 @@ bool MockConstraints::verifyConstraints(
   return true;
 }
 }
+
+#endif  // ENABLE_WEBRTC

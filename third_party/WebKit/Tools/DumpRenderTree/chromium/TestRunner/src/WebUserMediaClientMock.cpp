@@ -29,6 +29,8 @@
  */
 
 #include "config.h"
+
+#if ENABLE_WEBRTC
 #include "WebUserMediaClientMock.h"
 
 #include "MockConstraints.h"
@@ -135,3 +137,5 @@ void WebUserMediaClientMock::requestUserMedia(
 void WebUserMediaClientMock::cancelUserMediaRequest(
     const WebUserMediaRequest&) {}
 }
+
+#endif  // ENABLE_WEBRTC
