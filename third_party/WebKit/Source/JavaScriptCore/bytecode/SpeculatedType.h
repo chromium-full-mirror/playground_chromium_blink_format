@@ -74,7 +74,7 @@ static const SpeculatedType SpecArguments =
 static const SpeculatedType SpecObjectOther =
     0x00008000;  // It's definitely an object but not JSFinalObject, JSArray, or
                  // JSFunction.
-static const SpeculatedType SpecObjectMask =
+static const SpeculatedType SpecObject =
     0x0000ffff;  // Bitmask used for testing for any kind of object prediction.
 static const SpeculatedType SpecString =
     0x00010000;  // It's definitely a JSString.
@@ -122,12 +122,12 @@ inline bool isCellSpeculation(SpeculatedType value) {
 }
 
 inline bool isObjectSpeculation(SpeculatedType value) {
-  return !!(value & SpecObjectMask) && !(value & ~SpecObjectMask);
+  return !!(value & SpecObject) && !(value & ~SpecObject);
 }
 
 inline bool isObjectOrOtherSpeculation(SpeculatedType value) {
-  return !!(value & (SpecObjectMask | SpecOther)) &&
-         !(value & ~(SpecObjectMask | SpecOther));
+  return !!(value & (SpecObject | SpecOther)) &&
+         !(value & ~(SpecObject | SpecOther));
 }
 
 inline bool isFinalObjectSpeculation(SpeculatedType value) {

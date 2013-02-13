@@ -1597,7 +1597,7 @@ void SpeculativeJIT::compilePeepHoleObjectEquality(Node* node,
         .globalObjectFor(node->codeOrigin)
         ->masqueradesAsUndefinedWatchpoint()
         ->add(speculationWatchpoint());
-    if (m_state.forNode(node->child1()).m_type & ~SpecObjectMask) {
+    if (m_state.forNode(node->child1()).m_type & ~SpecObject) {
       speculationCheck(
           BadType, JSValueSource::unboxedCell(op1GPR), node->child1(),
           m_jit.branchPtr(
@@ -1606,7 +1606,7 @@ void SpeculativeJIT::compilePeepHoleObjectEquality(Node* node,
               MacroAssembler::TrustedImmPtr(
                   m_jit.globalData()->stringStructure.get())));
     }
-    if (m_state.forNode(node->child2()).m_type & ~SpecObjectMask) {
+    if (m_state.forNode(node->child2()).m_type & ~SpecObject) {
       speculationCheck(
           BadType, JSValueSource::unboxedCell(op2GPR), node->child2(),
           m_jit.branchPtr(
@@ -1621,7 +1621,7 @@ void SpeculativeJIT::compilePeepHoleObjectEquality(Node* node,
 
     m_jit.loadPtr(MacroAssembler::Address(op1GPR, JSCell::structureOffset()),
                   structureGPR);
-    if (m_state.forNode(node->child1()).m_type & ~SpecObjectMask) {
+    if (m_state.forNode(node->child1()).m_type & ~SpecObject) {
       speculationCheck(
           BadType, JSValueSource::unboxedCell(op1GPR), node->child1(),
           m_jit.branchPtr(MacroAssembler::Equal, structureGPR,
@@ -1638,7 +1638,7 @@ void SpeculativeJIT::compilePeepHoleObjectEquality(Node* node,
 
     m_jit.loadPtr(MacroAssembler::Address(op2GPR, JSCell::structureOffset()),
                   structureGPR);
-    if (m_state.forNode(node->child2()).m_type & ~SpecObjectMask) {
+    if (m_state.forNode(node->child2()).m_type & ~SpecObject) {
       speculationCheck(
           BadType, JSValueSource::unboxedCell(op2GPR), node->child2(),
           m_jit.branchPtr(MacroAssembler::Equal, structureGPR,
