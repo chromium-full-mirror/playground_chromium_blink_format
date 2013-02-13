@@ -153,7 +153,7 @@ void ThreadableBlobRegistry::registerBlobURL(SecurityOrigin*,
 void ThreadableBlobRegistry::unregisterBlobURL(const KURL&) {}
 
 PassRefPtr<SecurityOrigin> ThreadableBlobRegistry::getCachedOrigin(
-    const KURL& url) {
+    const KURL&) {
   return 0;
 }
 
