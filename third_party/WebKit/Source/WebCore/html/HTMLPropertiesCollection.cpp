@@ -38,7 +38,6 @@
 #include "HTMLPropertiesCollection.h"
 
 #include "DOMSettableTokenList.h"
-#include "DOMStringList.h"
 #include "HTMLElement.h"
 #include "HTMLNames.h"
 #include "Node.h"
@@ -134,7 +133,7 @@ void HTMLPropertiesCollection::updateNameCache() const {
       DOMSettableTokenList* itemProperty = element->itemProp();
       for (unsigned propertyIndex = 0; propertyIndex < itemProperty->length();
            ++propertyIndex)
-        updatePropertyCache(element, itemProperty->item(propertyIndex));
+        updatePropertyCache(itemProperty->item(propertyIndex));
     }
   }
 
