@@ -49,6 +49,11 @@ class AtomicString {
   AtomicString(const UChar* s, unsigned length, unsigned existingHash)
       : m_string(add(s, length, existingHash)) {}
   AtomicString(const UChar* s) : m_string(add(s)) {}
+
+  template <size_t inlineCapacity>
+  explicit AtomicString(Vector<UChar, inlineCapacity> characters)
+      : m_string(add(characters.data(), characters.size())) {}
+
   ATOMICSTRING_CONVERSION AtomicString(StringImpl* imp) : m_string(add(imp)) {}
   AtomicString(AtomicStringImpl* imp) : m_string(imp) {}
   ATOMICSTRING_CONVERSION AtomicString(const String& s)
@@ -59,6 +64,7 @@ class AtomicString {
   enum ConstructFromLiteralTag { ConstructFromLiteral };
   AtomicString(const char* characters, unsigned length, ConstructFromLiteralTag)
       : m_string(addFromLiteralData(characters, length)) {}
+
   template <unsigned charactersCount>
   ALWAYS_INLINE AtomicString(const char (&characters)[charactersCount],
                              ConstructFromLiteralTag)
