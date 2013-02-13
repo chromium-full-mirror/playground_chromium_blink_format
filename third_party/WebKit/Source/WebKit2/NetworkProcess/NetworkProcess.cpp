@@ -106,7 +106,7 @@ void NetworkProcess::didReceiveSyncMessage(
 }
 
 void NetworkProcess::didClose(CoreIPC::Connection*) {
-  // The UIProcess just crashed.
+  // The UIProcess just exited.
   RunLoop::current()->stop();
 }
 
