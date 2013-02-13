@@ -44,7 +44,7 @@ class StyledElement : public Element {
   void invalidateStyleAttribute();
 
   const StylePropertySet* inlineStyle() const {
-    return attributeData() ? attributeData()->m_inlineStyle.get() : 0;
+    return elementData() ? elementData()->m_inlineStyle.get() : 0;
   }
   StylePropertySet* ensureMutableInlineStyle();
 
@@ -108,16 +108,16 @@ class StyledElement : public Element {
 };
 
 inline void StyledElement::invalidateStyleAttribute() {
-  ASSERT(attributeData());
-  attributeData()->m_styleAttributeIsDirty = true;
+  ASSERT(elementData());
+  elementData()->m_styleAttributeIsDirty = true;
 }
 
 inline const StylePropertySet* StyledElement::presentationAttributeStyle() {
-  if (!attributeData())
+  if (!elementData())
     return 0;
-  if (attributeData()->m_presentationAttributeStyleIsDirty)
+  if (elementData()->m_presentationAttributeStyleIsDirty)
     rebuildPresentationAttributeStyle();
-  return attributeData()->presentationAttributeStyle();
+  return elementData()->presentationAttributeStyle();
 }
 
 }  // namespace

@@ -258,9 +258,9 @@ PassRefPtr<Element> Element::cloneElementWithoutAttributesAndChildren() {
 }
 
 PassRefPtr<Attr> Element::detachAttribute(size_t index) {
-  ASSERT(attributeData());
+  ASSERT(elementData());
 
-  const Attribute* attribute = attributeData()->attributeItem(index);
+  const Attribute* attribute = elementData()->attributeItem(index);
   ASSERT(attribute);
 
   RefPtr<Attr> attrNode = attrIfExists(attribute->name());
@@ -274,10 +274,10 @@ PassRefPtr<Attr> Element::detachAttribute(size_t index) {
 }
 
 void Element::removeAttribute(const QualifiedName& name) {
-  if (!attributeData())
+  if (!elementData())
     return;
 
-  size_t index = attributeData()->getAttributeItemIndex(name);
+  size_t index = elementData()->getAttributeItemIndex(name);
   if (index == notFound)
     return;
 
@@ -292,7 +292,7 @@ void Element::setBooleanAttribute(const QualifiedName& name, bool value) {
 }
 
 NamedNodeMap* Element::attributes() const {
-  ensureUpdatedAttributeData();
+  ensureElementDataWithSynchronizedAttributes();
   ElementRareData* rareData =
       const_cast<Element*>(this)->ensureElementRareData();
   if (NamedNodeMap* attributeMap = rareData->attributeMap())
@@ -311,14 +311,14 @@ bool Element::hasAttribute(const QualifiedName& name) const {
 }
 
 const AtomicString& Element::getAttribute(const QualifiedName& name) const {
-  if (!attributeData())
+  if (!elementData())
     return nullAtom;
 
-  if (UNLIKELY(name == styleAttr && attributeData()->m_styleAttributeIsDirty))
+  if (UNLIKELY(name == styleAttr && elementData()->m_styleAttributeIsDirty))
     updateStyleAttribute();
 
 #if ENABLE(SVG)
-  if (UNLIKELY(attributeData()->m_animatedSVGAttributesAreDirty))
+  if (UNLIKELY(elementData()->m_animatedSVGAttributesAreDirty))
     updateAnimatedSVGAttribute(name);
 #endif
 
@@ -687,18 +687,18 @@ static inline bool shouldIgnoreAttributeCase(const Element* e) {
 }
 
 const AtomicString& Element::getAttribute(const AtomicString& name) const {
-  if (!attributeData())
+  if (!elementData())
     return nullAtom;
 
   bool ignoreCase = shouldIgnoreAttributeCase(this);
 
   // Update the 'style' attribute if it's invalid and being requested:
-  if (attributeData()->m_styleAttributeIsDirty &&
+  if (elementData()->m_styleAttributeIsDirty &&
       equalPossiblyIgnoringCase(name, styleAttr.localName(), ignoreCase))
     updateStyleAttribute();
 
 #if ENABLE(SVG)
-  if (attributeData()->m_animatedSVGAttributesAreDirty) {
+  if (elementData()->m_animatedSVGAttributesAreDirty) {
     // We're not passing a namespace argument on purpose. SVGNames::*Attr are
     // defined w/o namespaces as well.
     updateAnimatedSVGAttribute(QualifiedName(nullAtom, name, nullAtom));
@@ -706,7 +706,7 @@ const AtomicString& Element::getAttribute(const AtomicString& name) const {
 #endif
 
   if (const Attribute* attribute =
-          attributeData()->getAttributeItem(name, ignoreCase))
+          elementData()->getAttributeItem(name, ignoreCase))
     return attribute->value();
   return nullAtom;
 }
@@ -729,7 +729,8 @@ void Element::setAttribute(const AtomicString& name,
       shouldIgnoreAttributeCase(this) ? name.lower() : name;
 
   size_t index =
-      ensureUpdatedAttributeData()->getAttributeItemIndex(localName, false);
+      ensureElementDataWithSynchronizedAttributes()->getAttributeItemIndex(
+          localName, false);
   const QualifiedName& qName =
       index != notFound ? attributeItem(index)->name()
                         : QualifiedName(nullAtom, localName, nullAtom);
@@ -740,13 +741,14 @@ void Element::setAttribute(const AtomicString& name,
 void Element::setAttribute(const QualifiedName& name,
                            const AtomicString& value) {
   setAttributeInternal(
-      ensureUpdatedAttributeData()->getAttributeItemIndex(name), name, value,
-      NotInSynchronizationOfLazyAttribute);
+      ensureElementDataWithSynchronizedAttributes()->getAttributeItemIndex(
+          name),
+      name, value, NotInSynchronizationOfLazyAttribute);
 }
 
 void Element::setSynchronizedLazyAttribute(const QualifiedName& name,
                                            const AtomicString& value) {
-  setAttributeInternal(mutableAttributeData()->getAttributeItemIndex(name),
+  setAttributeInternal(ensureUniqueElementData()->getAttributeItemIndex(name),
                        name, value, InSynchronizationOfLazyAttribute);
 }
 
@@ -772,13 +774,13 @@ inline void Element::setAttributeInternal(
   if (newValue != attributeItem(index)->value()) {
     // If there is an Attr node hooked to this attribute, the Attr::setValue()
     // call below
-    // will write into the ElementAttributeData.
+    // will write into the ElementData.
     // FIXME: Refactor this so it makes some sense.
     if (RefPtr<Attr> attrNode =
             inSynchronizationOfLazyAttribute ? 0 : attrIfExists(name))
       attrNode->setValue(newValue);
     else
-      mutableAttributeData()->attributeItem(index)->setValue(newValue);
+      ensureUniqueElementData()->attributeItem(index)->setValue(newValue);
   }
 
   if (!inSynchronizationOfLazyAttribute)
@@ -823,11 +825,11 @@ void Element::attributeChanged(const QualifiedName& name,
   bool shouldInvalidateStyle = false;
 
   if (isIdAttributeName(name)) {
-    AtomicString oldId = attributeData()->idForStyleResolution();
+    AtomicString oldId = elementData()->idForStyleResolution();
     AtomicString newId =
         makeIdForStyleResolution(newValue, document()->inQuirksMode());
     if (newId != oldId) {
-      attributeData()->setIdForStyleResolution(newId);
+      elementData()->setIdForStyleResolution(newId);
       shouldInvalidateStyle =
           testShouldInvalidateStyle &&
           checkNeedsStyleInvalidationForIdChange(oldId, newId, styleResolver);
@@ -933,18 +935,18 @@ void Element::classAttributeChanged(const AtomicString& newClassString) {
 
   if (classStringHasClassName(newClassString)) {
     const bool shouldFoldCase = document()->inQuirksMode();
-    const SpaceSplitString oldClasses = attributeData()->classNames();
-    attributeData()->setClass(newClassString, shouldFoldCase);
-    const SpaceSplitString& newClasses = attributeData()->classNames();
+    const SpaceSplitString oldClasses = elementData()->classNames();
+    elementData()->setClass(newClassString, shouldFoldCase);
+    const SpaceSplitString& newClasses = elementData()->classNames();
     shouldInvalidateStyle =
         testShouldInvalidateStyle &&
         checkSelectorForClassChange(oldClasses, newClasses, *styleResolver);
   } else {
-    const SpaceSplitString& oldClasses = attributeData()->classNames();
+    const SpaceSplitString& oldClasses = elementData()->classNames();
     shouldInvalidateStyle =
         testShouldInvalidateStyle &&
         checkSelectorForClassChange(oldClasses, *styleResolver);
-    attributeData()->clearClass();
+    elementData()->clearClass();
   }
 
   if (hasRareData())
@@ -963,7 +965,7 @@ bool Element::shouldInvalidateDistributionWhenAttributeChanged(
       elementShadow->distributor().ensureSelectFeatureSet(elementShadow);
 
   if (isIdAttributeName(name)) {
-    AtomicString oldId = attributeData()->idForStyleResolution();
+    AtomicString oldId = elementData()->idForStyleResolution();
     AtomicString newId =
         makeIdForStyleResolution(newValue, document()->inQuirksMode());
     if (newId != oldId) {
@@ -978,12 +980,12 @@ bool Element::shouldInvalidateDistributionWhenAttributeChanged(
     const AtomicString& newClassString = newValue;
     if (classStringHasClassName(newClassString)) {
       const bool shouldFoldCase = document()->inQuirksMode();
-      const SpaceSplitString& oldClasses = attributeData()->classNames();
+      const SpaceSplitString& oldClasses = elementData()->classNames();
       const SpaceSplitString newClasses(newClassString, shouldFoldCase);
       if (checkSelectorForClassChange(oldClasses, newClasses, featureSet))
         return true;
     } else {
-      const SpaceSplitString& oldClasses = attributeData()->classNames();
+      const SpaceSplitString& oldClasses = elementData()->classNames();
       if (checkSelectorForClassChange(oldClasses, featureSet))
         return true;
     }
@@ -1016,7 +1018,7 @@ void Element::parserSetAttributes(
   ASSERT(!inDocument());
   ASSERT(!parentNode());
 
-  ASSERT(!m_attributeData);
+  ASSERT(!m_elementData);
 
   if (attributeVector.isEmpty())
     return;
@@ -1041,14 +1043,16 @@ void Element::parserSetAttributes(
   }
 
   if (document() && document()->sharedObjectPool())
-    m_attributeData =
-        document()->sharedObjectPool()->cachedImmutableElementAttributeData(
-            filteredAttributes);
+    m_elementData =
+        document()
+            ->sharedObjectPool()
+            ->cachedShareableElementDataWithAttributes(filteredAttributes);
   else
-    m_attributeData = ElementAttributeData::createImmutable(filteredAttributes);
+    m_elementData =
+        ElementData::createShareableWithAttributes(filteredAttributes);
 
   // Iterate over the set of attributes we already have on the stack in case
-  // attributeChanged mutates m_attributeData.
+  // attributeChanged mutates m_elementData.
   // FIXME: Find a way so we don't have to do this.
   for (unsigned i = 0; i < filteredAttributes.size(); ++i)
     attributeChanged(filteredAttributes[i].name(),
@@ -1057,19 +1061,19 @@ void Element::parserSetAttributes(
 
 bool Element::hasAttributes() const {
   updateInvalidAttributes();
-  return attributeData() && attributeData()->length();
+  return elementData() && elementData()->length();
 }
 
 bool Element::hasEquivalentAttributes(const Element* other) const {
-  const ElementAttributeData* attributeData = updatedAttributeData();
-  const ElementAttributeData* otherAttributeData =
-      other->updatedAttributeData();
-  if (attributeData == otherAttributeData)
+  const ElementData* elementData = elementDataWithSynchronizedAttributes();
+  const ElementData* otherElementData =
+      other->elementDataWithSynchronizedAttributes();
+  if (elementData == otherElementData)
     return true;
-  if (attributeData)
-    return attributeData->isEquivalent(otherAttributeData);
-  if (otherAttributeData)
-    return otherAttributeData->isEquivalent(attributeData);
+  if (elementData)
+    return elementData->isEquivalent(otherElementData);
+  if (otherElementData)
+    return otherElementData->isEquivalent(elementData);
   return true;
 }
 
@@ -1758,17 +1762,16 @@ PassRefPtr<Attr> Element::setAttributeNode(Attr* attrNode, ExceptionCode& ec) {
   }
 
   updateInvalidAttributes();
-  ElementAttributeData* attributeData = mutableAttributeData();
+  ElementData* elementData = ensureUniqueElementData();
 
-  size_t index =
-      attributeData->getAttributeItemIndex(attrNode->qualifiedName());
+  size_t index = elementData->getAttributeItemIndex(attrNode->qualifiedName());
   if (index != notFound) {
     if (oldAttrNode)
       detachAttrNodeFromElementWithValue(
-          oldAttrNode.get(), attributeData->attributeItem(index)->value());
+          oldAttrNode.get(), elementData->attributeItem(index)->value());
     else
       oldAttrNode = Attr::create(document(), attrNode->qualifiedName(),
-                                 attributeData->attributeItem(index)->value());
+                                 elementData->attributeItem(index)->value());
   }
 
   setAttributeInternal(index, attrNode->qualifiedName(), attrNode->value(),
@@ -1796,10 +1799,10 @@ PassRefPtr<Attr> Element::removeAttributeNode(Attr* attr, ExceptionCode& ec) {
 
   ASSERT(document() == attr->document());
 
-  const ElementAttributeData* attributeData = updatedAttributeData();
-  ASSERT(attributeData);
+  const ElementData* elementData = elementDataWithSynchronizedAttributes();
+  ASSERT(elementData);
 
-  size_t index = attributeData->getAttributeItemIndex(attr->qualifiedName());
+  size_t index = elementData->getAttributeItemIndex(attr->qualifiedName());
   if (index == notFound) {
     ec = NOT_FOUND_ERR;
     return 0;
@@ -1843,10 +1846,10 @@ void Element::removeAttributeInternal(
     SynchronizationOfLazyAttribute inSynchronizationOfLazyAttribute) {
   ASSERT_WITH_SECURITY_IMPLICATION(index < attributeCount());
 
-  ElementAttributeData* attributeData = mutableAttributeData();
+  ElementData* elementData = ensureUniqueElementData();
 
-  QualifiedName name = attributeData->attributeItem(index)->name();
-  AtomicString valueBeingRemoved = attributeData->attributeItem(index)->value();
+  QualifiedName name = elementData->attributeItem(index)->name();
+  AtomicString valueBeingRemoved = elementData->attributeItem(index)->value();
 
   if (!inSynchronizationOfLazyAttribute) {
     if (!valueBeingRemoved.isNull())
@@ -1855,9 +1858,9 @@ void Element::removeAttributeInternal(
 
   if (RefPtr<Attr> attrNode = attrIfExists(name))
     detachAttrNodeFromElementWithValue(
-        attrNode.get(), attributeData->attributeItem(index)->value());
+        attrNode.get(), elementData->attributeItem(index)->value());
 
-  attributeData->removeAttribute(index);
+  elementData->removeAttribute(index);
 
   if (!inSynchronizationOfLazyAttribute)
     didRemoveAttribute(name);
@@ -1869,21 +1872,21 @@ void Element::addAttributeInternal(
     SynchronizationOfLazyAttribute inSynchronizationOfLazyAttribute) {
   if (!inSynchronizationOfLazyAttribute)
     willModifyAttribute(name, nullAtom, value);
-  mutableAttributeData()->addAttribute(Attribute(name, value));
+  ensureUniqueElementData()->addAttribute(Attribute(name, value));
   if (!inSynchronizationOfLazyAttribute)
     didAddAttribute(name, value);
 }
 
 void Element::removeAttribute(const AtomicString& name) {
-  if (!attributeData())
+  if (!elementData())
     return;
 
   AtomicString localName =
       shouldIgnoreAttributeCase(this) ? name.lower() : name;
-  size_t index = attributeData()->getAttributeItemIndex(localName, false);
+  size_t index = elementData()->getAttributeItemIndex(localName, false);
   if (index == notFound) {
     if (UNLIKELY(localName == styleAttr) &&
-        attributeData()->m_styleAttributeIsDirty && isStyledElement())
+        elementData()->m_styleAttributeIsDirty && isStyledElement())
       static_cast<StyledElement*>(this)->removeAllInlineStyleProperties();
     return;
   }
@@ -1897,11 +1900,11 @@ void Element::removeAttributeNS(const AtomicString& namespaceURI,
 }
 
 PassRefPtr<Attr> Element::getAttributeNode(const AtomicString& name) {
-  const ElementAttributeData* attributeData = updatedAttributeData();
-  if (!attributeData)
+  const ElementData* elementData = elementDataWithSynchronizedAttributes();
+  if (!elementData)
     return 0;
   const Attribute* attribute =
-      attributeData->getAttributeItem(name, shouldIgnoreAttributeCase(this));
+      elementData->getAttributeItem(name, shouldIgnoreAttributeCase(this));
   if (!attribute)
     return 0;
   return ensureAttr(attribute->name());
@@ -1909,10 +1912,10 @@ PassRefPtr<Attr> Element::getAttributeNode(const AtomicString& name) {
 
 PassRefPtr<Attr> Element::getAttributeNodeNS(const AtomicString& namespaceURI,
                                              const AtomicString& localName) {
-  const ElementAttributeData* attributeData = updatedAttributeData();
-  if (!attributeData)
+  const ElementData* elementData = elementDataWithSynchronizedAttributes();
+  if (!elementData)
     return 0;
-  const Attribute* attribute = attributeData->getAttributeItem(
+  const Attribute* attribute = elementData->getAttributeItem(
       QualifiedName(nullAtom, localName, namespaceURI));
   if (!attribute)
     return 0;
@@ -1920,22 +1923,23 @@ PassRefPtr<Attr> Element::getAttributeNodeNS(const AtomicString& namespaceURI,
 }
 
 bool Element::hasAttribute(const AtomicString& name) const {
-  if (!attributeData())
+  if (!elementData())
     return false;
 
   // This call to String::lower() seems to be required but
   // there may be a way to remove it.
   AtomicString localName =
       shouldIgnoreAttributeCase(this) ? name.lower() : name;
-  return updatedAttributeData()->getAttributeItem(localName, false);
+  return elementDataWithSynchronizedAttributes()->getAttributeItem(localName,
+                                                                   false);
 }
 
 bool Element::hasAttributeNS(const AtomicString& namespaceURI,
                              const AtomicString& localName) const {
-  const ElementAttributeData* attributeData = updatedAttributeData();
-  if (!attributeData)
+  const ElementData* elementData = elementDataWithSynchronizedAttributes();
+  if (!elementData)
     return false;
-  return attributeData->getAttributeItem(
+  return elementData->getAttributeItem(
       QualifiedName(nullAtom, localName, namespaceURI));
 }
 
@@ -2224,14 +2228,14 @@ AtomicString Element::computeInheritedLanguage() const {
   // the first language.
   do {
     if (n->isElementNode()) {
-      if (const ElementAttributeData* attributeData =
-              static_cast<const Element*>(n)->attributeData()) {
+      if (const ElementData* elementData =
+              static_cast<const Element*>(n)->elementData()) {
         // Spec: xml:lang takes precedence -- http://www.w3.org/TR/xhtml1/#C_7
         if (const Attribute* attribute =
-                attributeData->getAttributeItem(XMLNames::langAttr))
+                elementData->getAttributeItem(XMLNames::langAttr))
           value = attribute->value();
         else if (const Attribute* attribute =
-                     attributeData->getAttributeItem(HTMLNames::langAttr))
+                     elementData->getAttributeItem(HTMLNames::langAttr))
           value = attribute->value();
       }
     } else if (n->isDocumentNode()) {
@@ -2386,7 +2390,7 @@ DOMStringMap* Element::dataset() {
 
 KURL Element::getURLAttribute(const QualifiedName& name) const {
 #if !ASSERT_DISABLED
-  if (attributeData()) {
+  if (elementData()) {
     if (const Attribute* attribute = getAttributeItem(name))
       ASSERT(isURLAttribute(*attribute));
   }
@@ -2397,7 +2401,7 @@ KURL Element::getURLAttribute(const QualifiedName& name) const {
 
 KURL Element::getNonEmptyURLAttribute(const QualifiedName& name) const {
 #if !ASSERT_DISABLED
-  if (attributeData()) {
+  if (elementData()) {
     if (const Attribute* attribute = getAttributeItem(name))
       ASSERT(isURLAttribute(*attribute));
   }
@@ -2813,8 +2817,8 @@ void Element::cloneAttributesFromElement(const Element& other) {
     detachAllAttrNodesFromElement();
 
   other.updateInvalidAttributes();
-  if (!other.m_attributeData) {
-    m_attributeData.clear();
+  if (!other.m_elementData) {
+    m_elementData.clear();
     return;
   }
 
@@ -2830,26 +2834,25 @@ void Element::cloneAttributesFromElement(const Element& other) {
   if (!oldName.isNull() || !newName.isNull())
     updateName(oldName, newName);
 
-  // If 'other' has a mutable ElementAttributeData, convert it to an immutable
-  // one so we can share it between both elements.
+  // If 'other' has a mutable ElementData, convert it to an immutable one so we
+  // can share it between both elements.
   // We can only do this if there is no CSSOM wrapper for other's inline style,
   // and there are no presentation attributes.
-  if (other.m_attributeData->isMutable() &&
-      !other.m_attributeData->presentationAttributeStyle() &&
-      (!other.m_attributeData->inlineStyle() ||
-       !other.m_attributeData->inlineStyle()->hasCSSOMWrapper()))
-    const_cast<Element&>(other).m_attributeData =
-        other.m_attributeData->makeImmutableCopy();
+  if (other.m_elementData->isUnique() &&
+      !other.m_elementData->presentationAttributeStyle() &&
+      (!other.m_elementData->inlineStyle() ||
+       !other.m_elementData->inlineStyle()->hasCSSOMWrapper()))
+    const_cast<Element&>(other).m_elementData =
+        other.m_elementData->makeShareableCopy();
 
-  if (!other.m_attributeData->isMutable())
-    m_attributeData = other.m_attributeData;
+  if (!other.m_elementData->isUnique())
+    m_elementData = other.m_elementData;
   else
-    m_attributeData = other.m_attributeData->makeMutableCopy();
+    m_elementData = other.m_elementData->makeUniqueCopy();
 
-  for (unsigned i = 0; i < m_attributeData->length(); ++i) {
+  for (unsigned i = 0; i < m_elementData->length(); ++i) {
     const Attribute* attribute =
-        const_cast<const ElementAttributeData*>(m_attributeData.get())
-            ->attributeItem(i);
+        const_cast<const ElementData*>(m_elementData.get())->attributeItem(i);
     attributeChanged(attribute->name(), attribute->value());
   }
 }
@@ -2859,18 +2862,18 @@ void Element::cloneDataFromElement(const Element& other) {
   copyNonAttributePropertiesFromElement(other);
 }
 
-void Element::createMutableAttributeData() {
-  if (!m_attributeData)
-    m_attributeData = ElementAttributeData::create();
+void Element::createUniqueElementData() {
+  if (!m_elementData)
+    m_elementData = ElementData::createUnique();
   else
-    m_attributeData = m_attributeData->makeMutableCopy();
+    m_elementData = m_elementData->makeUniqueCopy();
 }
 
 void Element::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
   ContainerNode::reportMemoryUsage(memoryObjectInfo);
   info.addMember(m_tagName, "tagName");
-  info.addMember(m_attributeData, "attributeData");
+  info.addMember(m_elementData, "elementData");
 }
 
 #if ENABLE(SVG)
@@ -2887,18 +2890,18 @@ void Element::clearHasPendingResources() {
 }
 #endif
 
-void ElementAttributeData::deref() {
+void ElementData::deref() {
   if (!derefBase())
     return;
 
-  if (m_isMutable)
-    delete static_cast<MutableElementAttributeData*>(this);
+  if (m_isUnique)
+    delete static_cast<UniqueElementData*>(this);
   else
-    delete static_cast<ImmutableElementAttributeData*>(this);
+    delete static_cast<ShareableElementData*>(this);
 }
 
-ElementAttributeData::ElementAttributeData()
-    : m_isMutable(true),
+ElementData::ElementData()
+    : m_isUnique(true),
       m_arraySize(0),
       m_presentationAttributeStyleIsDirty(false),
       m_styleAttributeIsDirty(false)
@@ -2909,8 +2912,8 @@ ElementAttributeData::ElementAttributeData()
 {
 }
 
-ElementAttributeData::ElementAttributeData(unsigned arraySize)
-    : m_isMutable(false),
+ElementData::ElementData(unsigned arraySize)
+    : m_isUnique(false),
       m_arraySize(arraySize),
       m_presentationAttributeStyleIsDirty(false),
       m_styleAttributeIsDirty(false)
@@ -2921,50 +2924,44 @@ ElementAttributeData::ElementAttributeData(unsigned arraySize)
 {
 }
 
-struct SameSizeAsElementAttributeData
-    : public RefCounted<SameSizeAsElementAttributeData> {
+struct SameSizeAsElementData : public RefCounted<SameSizeAsElementData> {
   unsigned bitfield;
   void* refPtrs[3];
 };
 
-COMPILE_ASSERT(sizeof(ElementAttributeData) ==
-                   sizeof(SameSizeAsElementAttributeData),
+COMPILE_ASSERT(sizeof(ElementData) == sizeof(SameSizeAsElementData),
                element_attribute_data_should_stay_small);
 
-static size_t sizeForImmutableElementAttributeDataWithAttributeCount(
-    unsigned count) {
-  return sizeof(ImmutableElementAttributeData) - sizeof(void*) +
+static size_t sizeForShareableElementDataWithAttributeCount(unsigned count) {
+  return sizeof(ShareableElementData) - sizeof(void*) +
          sizeof(Attribute) * count;
 }
 
-PassRefPtr<ElementAttributeData> ElementAttributeData::createImmutable(
+PassRefPtr<ElementData> ElementData::createShareableWithAttributes(
     const Vector<Attribute>& attributes) {
-  void* slot =
-      WTF::fastMalloc(sizeForImmutableElementAttributeDataWithAttributeCount(
-          attributes.size()));
-  return adoptRef(new (slot) ImmutableElementAttributeData(attributes));
+  void* slot = WTF::fastMalloc(
+      sizeForShareableElementDataWithAttributeCount(attributes.size()));
+  return adoptRef(new (slot) ShareableElementData(attributes));
 }
 
-PassRefPtr<ElementAttributeData> ElementAttributeData::create() {
-  return adoptRef(new MutableElementAttributeData);
+PassRefPtr<ElementData> ElementData::createUnique() {
+  return adoptRef(new UniqueElementData);
 }
 
-ImmutableElementAttributeData::ImmutableElementAttributeData(
-    const Vector<Attribute>& attributes)
-    : ElementAttributeData(attributes.size()) {
+ShareableElementData::ShareableElementData(const Vector<Attribute>& attributes)
+    : ElementData(attributes.size()) {
   for (unsigned i = 0; i < m_arraySize; ++i)
     new (&reinterpret_cast<Attribute*>(&m_attributeArray)[i])
         Attribute(attributes[i]);
 }
 
-ImmutableElementAttributeData::~ImmutableElementAttributeData() {
+ShareableElementData::~ShareableElementData() {
   for (unsigned i = 0; i < m_arraySize; ++i)
     (reinterpret_cast<Attribute*>(&m_attributeArray)[i]).~Attribute();
 }
 
-ImmutableElementAttributeData::ImmutableElementAttributeData(
-    const MutableElementAttributeData& other)
-    : ElementAttributeData(other, false) {
+ShareableElementData::ShareableElementData(const UniqueElementData& other)
+    : ElementData(other, false) {
   ASSERT(!other.m_presentationAttributeStyle);
 
   if (other.m_inlineStyle) {
@@ -2977,10 +2974,9 @@ ImmutableElementAttributeData::ImmutableElementAttributeData(
         Attribute(*other.attributeItem(i));
 }
 
-ElementAttributeData::ElementAttributeData(const ElementAttributeData& other,
-                                           bool isMutable)
-    : m_isMutable(isMutable),
-      m_arraySize(isMutable ? 0 : other.length()),
+ElementData::ElementData(const ElementData& other, bool isUnique)
+    : m_isUnique(isUnique),
+      m_arraySize(isUnique ? 0 : other.length()),
       m_presentationAttributeStyleIsDirty(
           other.m_presentationAttributeStyleIsDirty),
       m_styleAttributeIsDirty(other.m_styleAttributeIsDirty)
@@ -2995,21 +2991,19 @@ ElementAttributeData::ElementAttributeData(const ElementAttributeData& other,
   // don't know what to do with it here.
 }
 
-MutableElementAttributeData::MutableElementAttributeData() {}
+UniqueElementData::UniqueElementData() {}
 
-MutableElementAttributeData::MutableElementAttributeData(
-    const MutableElementAttributeData& other)
-    : ElementAttributeData(other, true),
+UniqueElementData::UniqueElementData(const UniqueElementData& other)
+    : ElementData(other, true),
       m_presentationAttributeStyle(other.m_presentationAttributeStyle),
       m_attributeVector(other.m_attributeVector) {
   m_inlineStyle = other.m_inlineStyle ? other.m_inlineStyle->copy() : 0;
 }
 
-MutableElementAttributeData::MutableElementAttributeData(
-    const ImmutableElementAttributeData& other)
-    : ElementAttributeData(other, true) {
-  // An ImmutableElementAttributeData should never have a mutable inline
-  // StylePropertySet attached.
+UniqueElementData::UniqueElementData(const ShareableElementData& other)
+    : ElementData(other, true) {
+  // An ShareableElementData should never have a mutable inline StylePropertySet
+  // attached.
   ASSERT(!other.m_inlineStyle || !other.m_inlineStyle->isMutable());
   m_inlineStyle = other.m_inlineStyle;
 
@@ -3018,44 +3012,41 @@ MutableElementAttributeData::MutableElementAttributeData(
     m_attributeVector.uncheckedAppend(other.immutableAttributeArray()[i]);
 }
 
-PassRefPtr<ElementAttributeData> ElementAttributeData::makeMutableCopy() const {
-  if (isMutable())
-    return adoptRef(new MutableElementAttributeData(
-        static_cast<const MutableElementAttributeData&>(*this)));
-  return adoptRef(new MutableElementAttributeData(
-      static_cast<const ImmutableElementAttributeData&>(*this)));
+PassRefPtr<ElementData> ElementData::makeUniqueCopy() const {
+  if (isUnique())
+    return adoptRef(
+        new UniqueElementData(static_cast<const UniqueElementData&>(*this)));
+  return adoptRef(
+      new UniqueElementData(static_cast<const ShareableElementData&>(*this)));
 }
 
-PassRefPtr<ElementAttributeData> ElementAttributeData::makeImmutableCopy()
-    const {
-  ASSERT(isMutable());
-  void* slot =
-      WTF::fastMalloc(sizeForImmutableElementAttributeDataWithAttributeCount(
-          mutableAttributeVector().size()));
-  return adoptRef(new (slot) ImmutableElementAttributeData(
-      static_cast<const MutableElementAttributeData&>(*this)));
+PassRefPtr<ElementData> ElementData::makeShareableCopy() const {
+  ASSERT(isUnique());
+  void* slot = WTF::fastMalloc(sizeForShareableElementDataWithAttributeCount(
+      mutableAttributeVector().size()));
+  return adoptRef(new (slot) ShareableElementData(
+      static_cast<const UniqueElementData&>(*this)));
 }
 
-void ElementAttributeData::setPresentationAttributeStyle(
+void ElementData::setPresentationAttributeStyle(
     PassRefPtr<StylePropertySet> style) const {
-  ASSERT(m_isMutable);
-  static_cast<const MutableElementAttributeData*>(this)
-      ->m_presentationAttributeStyle = style;
+  ASSERT(m_isUnique);
+  static_cast<const UniqueElementData*>(this)->m_presentationAttributeStyle =
+      style;
 }
 
-void ElementAttributeData::addAttribute(const Attribute& attribute) {
-  ASSERT(isMutable());
+void ElementData::addAttribute(const Attribute& attribute) {
+  ASSERT(isUnique());
   mutableAttributeVector().append(attribute);
 }
 
-void ElementAttributeData::removeAttribute(size_t index) {
-  ASSERT(isMutable());
+void ElementData::removeAttribute(size_t index) {
+  ASSERT(isUnique());
   ASSERT_WITH_SECURITY_IMPLICATION(index < length());
   mutableAttributeVector().remove(index);
 }
 
-bool ElementAttributeData::isEquivalent(
-    const ElementAttributeData* other) const {
+bool ElementData::isEquivalent(const ElementData* other) const {
   if (!other)
     return isEmpty();
 
@@ -3073,18 +3064,16 @@ bool ElementAttributeData::isEquivalent(
   return true;
 }
 
-void ElementAttributeData::reportMemoryUsage(
-    MemoryObjectInfo* memoryObjectInfo) const {
+void ElementData::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
   size_t actualSize =
-      m_isMutable
-          ? sizeof(ElementAttributeData)
-          : sizeForImmutableElementAttributeDataWithAttributeCount(m_arraySize);
+      m_isUnique ? sizeof(ElementData)
+                 : sizeForShareableElementDataWithAttributeCount(m_arraySize);
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM,
                        actualSize);
   info.addMember(m_inlineStyle, "inlineStyle");
   info.addMember(m_classNames, "classNames");
   info.addMember(m_idForStyleResolution, "idForStyleResolution");
-  if (m_isMutable) {
+  if (m_isUnique) {
     info.addMember(presentationAttributeStyle(),
                    "presentationAttributeStyle()");
     info.addMember(mutableAttributeVector(), "mutableAttributeVector");
@@ -3093,7 +3082,7 @@ void ElementAttributeData::reportMemoryUsage(
     info.addMember(*attributeItem(i), "*attributeItem");
 }
 
-size_t ElementAttributeData::getAttributeItemIndexSlowCase(
+size_t ElementData::getAttributeItemIndexSlowCase(
     const AtomicString& name,
     bool shouldIgnoreAttributeCase) const {
   // Continue to checking case-insensitively and/or full namespaced names if

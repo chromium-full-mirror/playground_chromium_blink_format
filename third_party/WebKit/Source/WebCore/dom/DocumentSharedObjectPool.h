@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2012 Apple Inc. All Rights Reserved.
+ * Copyright (C) 2012, 2013 Apple Inc. All Rights Reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -34,8 +34,8 @@
 namespace WebCore {
 
 class Attribute;
-class ElementAttributeData;
-class ImmutableElementAttributeDataCacheEntry;
+class ElementData;
+class ShareableElementDataCacheEntry;
 
 class DocumentSharedObjectPool {
  public:
@@ -44,17 +44,17 @@ class DocumentSharedObjectPool {
   }
   ~DocumentSharedObjectPool();
 
-  PassRefPtr<ElementAttributeData> cachedImmutableElementAttributeData(
+  PassRefPtr<ElementData> cachedShareableElementDataWithAttributes(
       const Vector<Attribute>&);
 
  private:
   DocumentSharedObjectPool();
 
   typedef HashMap<unsigned,
-                  OwnPtr<ImmutableElementAttributeDataCacheEntry>,
+                  OwnPtr<ShareableElementDataCacheEntry>,
                   AlreadyHashed>
-      ImmutableElementAttributeDataCache;
-  ImmutableElementAttributeDataCache m_immutableElementAttributeDataCache;
+      ShareableElementDataCache;
+  ShareableElementDataCache m_shareableElementDataCache;
 };
 }
 
