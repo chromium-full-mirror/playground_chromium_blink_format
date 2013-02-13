@@ -72,14 +72,14 @@ void Extensions3DOpenGL::renderbufferStorageMultisample(
 
 Platform3DObject Extensions3DOpenGL::createVertexArrayOES() {
   m_context->makeContextCurrent();
-#if !PLATFORM(GTK) && !PLATFORM(QT) && !PLATFORM(EFL) && \
-    defined(GL_APPLE_vertex_array_object) && GL_APPLE_vertex_array_object
   GLuint array = 0;
+#if (PLATFORM(GTK) || PLATFORM(QT) || PLATFORM(EFL))
+  if (isVertexArrayObjectSupported())
+    glGenVertexArrays(1, &array);
+#elif defined(GL_APPLE_vertex_array_object) && GL_APPLE_vertex_array_object
   glGenVertexArraysAPPLE(1, &array);
-  return array;
-#else
-  return 0;
 #endif
+  return array;
 }
 
 void Extensions3DOpenGL::deleteVertexArrayOES(Platform3DObject array) {
@@ -87,8 +87,10 @@ void Extensions3DOpenGL::deleteVertexArrayOES(Platform3DObject array) {
     return;
 
   m_context->makeContextCurrent();
-#if !PLATFORM(GTK) && !PLATFORM(QT) && !PLATFORM(EFL) && \
-    defined(GL_APPLE_vertex_array_object) && GL_APPLE_vertex_array_object
+#if (PLATFORM(GTK) || PLATFORM(QT) || PLATFORM(EFL))
+  if (isVertexArrayObjectSupported())
+    glDeleteVertexArrays(1, &array);
+#elif defined(GL_APPLE_vertex_array_object) && GL_APPLE_vertex_array_object
   glDeleteVertexArraysAPPLE(1, &array);
 #endif
 }
@@ -98,18 +100,21 @@ GC3Dboolean Extensions3DOpenGL::isVertexArrayOES(Platform3DObject array) {
     return GL_FALSE;
 
   m_context->makeContextCurrent();
-#if !PLATFORM(GTK) && !PLATFORM(QT) && !PLATFORM(EFL) && \
-    defined(GL_APPLE_vertex_array_object) && GL_APPLE_vertex_array_object
+#if (PLATFORM(GTK) || PLATFORM(QT) || PLATFORM(EFL))
+  if (isVertexArrayObjectSupported())
+    return glIsVertexArray(array);
+#elif defined(GL_APPLE_vertex_array_object) && GL_APPLE_vertex_array_object
   return glIsVertexArrayAPPLE(array);
-#else
-  return GL_FALSE;
 #endif
+  return GL_FALSE;
 }
 
 void Extensions3DOpenGL::bindVertexArrayOES(Platform3DObject array) {
   m_context->makeContextCurrent();
-#if !PLATFORM(GTK) && !PLATFORM(QT) && !PLATFORM(EFL) && \
-    defined(GL_APPLE_vertex_array_object) && GL_APPLE_vertex_array_object
+#if (PLATFORM(GTK) || PLATFORM(QT) || PLATFORM(EFL))
+  if (isVertexArrayObjectSupported())
+    glBindVertexArray(array);
+#elif defined(GL_APPLE_vertex_array_object) && GL_APPLE_vertex_array_object
   glBindVertexArrayAPPLE(array);
 #else
   UNUSED_PARAM(array);
@@ -162,8 +167,13 @@ bool Extensions3DOpenGL::supportsExtension(const String& name) {
     return m_availableExtensions.contains("GL_ARB_texture_float");
 
   // GL_OES_vertex_array_object
-  if (name == "GL_OES_vertex_array_object")
+  if (name == "GL_OES_vertex_array_object") {
+#if (PLATFORM(GTK) || PLATFORM(QT) || PLATFORM(EFL))
+    return m_availableExtensions.contains("GL_ARB_vertex_array_object");
+#else
     return m_availableExtensions.contains("GL_APPLE_vertex_array_object");
+#endif
+  }
 
   // Desktop GL always supports the standard derivative functions
   if (name == "GL_OES_standard_derivatives")
@@ -182,6 +192,14 @@ bool Extensions3DOpenGL::supportsExtension(const String& name) {
 String Extensions3DOpenGL::getExtensions() {
   return String(reinterpret_cast<const char*>(::glGetString(GL_EXTENSIONS)));
 }
+
+#if (PLATFORM(GTK) || PLATFORM(QT) || PLATFORM(EFL))
+bool Extensions3DOpenGL::isVertexArrayObjectSupported() {
+  static const bool supportsVertexArrayObject =
+      supports("GL_OES_vertex_array_object");
+  return supportsVertexArrayObject;
+}
+#endif
 
 }  // namespace WebCore
 
