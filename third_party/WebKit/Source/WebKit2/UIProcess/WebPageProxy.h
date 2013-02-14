@@ -1006,7 +1006,7 @@ class WebPageProxy : public APIObject
 
   void willSubmitForm(uint64_t frameID,
                       uint64_t sourceFrameID,
-                      const StringPairVector& textFieldValues,
+                      const Vector<std::pair<String, String>>& textFieldValues,
                       uint64_t listenerID,
                       CoreIPC::MessageDecoder&);
 

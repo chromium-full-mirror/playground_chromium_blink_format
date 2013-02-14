@@ -45,7 +45,6 @@
 #include "PageClient.h"
 #include "PrintInfo.h"
 #include "SessionState.h"
-#include "StringPairVector.h"
 #include "TextChecker.h"
 #include "TextCheckerState.h"
 #include "WKContextPrivate.h"
@@ -2617,11 +2616,12 @@ void WebPageProxy::unableToImplementPolicy(uint64_t frameID,
 
 // FormClient
 
-void WebPageProxy::willSubmitForm(uint64_t frameID,
-                                  uint64_t sourceFrameID,
-                                  const StringPairVector& textFieldValues,
-                                  uint64_t listenerID,
-                                  CoreIPC::MessageDecoder& decoder) {
+void WebPageProxy::willSubmitForm(
+    uint64_t frameID,
+    uint64_t sourceFrameID,
+    const Vector<std::pair<String, String>>& textFieldValues,
+    uint64_t listenerID,
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
   if (!decoder.decode(messageDecoder))
@@ -2635,8 +2635,7 @@ void WebPageProxy::willSubmitForm(uint64_t frameID,
 
   RefPtr<WebFormSubmissionListenerProxy> listener =
       frame->setUpFormSubmissionListenerProxy(listenerID);
-  if (!m_formClient.willSubmitForm(this, frame, sourceFrame,
-                                   textFieldValues.stringPairVector(),
+  if (!m_formClient.willSubmitForm(this, frame, sourceFrame, textFieldValues,
                                    userData.get(), listener.get()))
     listener->continueSubmission();
 }

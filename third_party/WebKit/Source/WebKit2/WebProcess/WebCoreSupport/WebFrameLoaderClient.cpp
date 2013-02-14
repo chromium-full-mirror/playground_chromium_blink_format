@@ -35,7 +35,6 @@
 #include "InjectedBundleUserMessageCoders.h"
 #include "PlatformCertificateInfo.h"
 #include "PluginView.h"
-#include "StringPairVector.h"
 #include "WebBackForwardListProxy.h"
 #include "WebContextMessages.h"
 #include "WebCoreArgumentCoders.h"
@@ -889,10 +888,9 @@ void WebFrameLoaderClient::dispatchWillSubmitForm(
       webPage, form, m_frame, sourceFrame, values, userData);
 
   uint64_t listenerID = m_frame->setUpPolicyListener(function);
-  StringPairVector valuesVector(values);
 
   webPage->send(Messages::WebPageProxy::WillSubmitForm(
-      m_frame->frameID(), sourceFrame->frameID(), valuesVector, listenerID,
+      m_frame->frameID(), sourceFrame->frameID(), values, listenerID,
       InjectedBundleUserMessageEncoder(userData.get())));
 }
 
