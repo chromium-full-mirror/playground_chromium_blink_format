@@ -2723,7 +2723,7 @@ void HTMLMediaElement::webkitAddKey(const String& keySystem,
     context()->scriptExecutionContext()->addConsoleMessage(
         JSMessageSource, WarningMessageLevel,
         "'HTMLMediaElement.webkitAddKey()' is deprecated.  Use "
-        "'MediaKeySession.addKey()' instead.");
+        "'MediaKeySession.update()' instead.");
     firstTime = false;
   }
 #endif

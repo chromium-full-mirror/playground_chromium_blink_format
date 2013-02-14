@@ -58,7 +58,7 @@ class CDMSession {
       unsigned short& errorCode,
       unsigned long& systemCode) = 0;
   virtual void releaseKeys() = 0;
-  virtual bool addKey(Uint8Array*,
+  virtual bool update(Uint8Array*,
                       RefPtr<Uint8Array>& nextMessage,
                       unsigned short& errorCode,
                       unsigned long& systemCode) = 0;

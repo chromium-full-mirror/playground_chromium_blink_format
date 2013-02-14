@@ -49,7 +49,7 @@ class MockCDMSession : public CDMSession {
       unsigned short& errorCode,
       unsigned long& systemCode) OVERRIDE;
   virtual void releaseKeys() OVERRIDE;
-  virtual bool addKey(Uint8Array*,
+  virtual bool update(Uint8Array*,
                       RefPtr<Uint8Array>& nextMessage,
                       unsigned short& errorCode,
                       unsigned long& systemCode) OVERRIDE;
@@ -136,7 +136,7 @@ void MockCDMSession::releaseKeys() {
   // no-op
 }
 
-bool MockCDMSession::addKey(Uint8Array* key,
+bool MockCDMSession::update(Uint8Array* key,
                             RefPtr<Uint8Array>&,
                             unsigned short& errorCode,
                             unsigned long&) {
