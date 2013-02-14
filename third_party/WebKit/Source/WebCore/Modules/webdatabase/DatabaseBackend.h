@@ -125,6 +125,7 @@ class DatabaseBackend : public ThreadSafeRefCounted<DatabaseBackend> {
   void setCachedVersion(const String&);
   bool getActualVersionForTransaction(String& version);
 
+#if PLATFORM(CHROMIUM)
   void reportOpenDatabaseResult(int errorSite,
                                 int webSqlErrorCode,
                                 int sqliteErrorCode);
@@ -141,6 +142,14 @@ class DatabaseBackend : public ThreadSafeRefCounted<DatabaseBackend> {
                                     int webSqlErrorCode,
                                     int sqliteErrorCode);
   void reportVacuumDatabaseResult(int sqliteErrorCode);
+#else
+  void reportOpenDatabaseResult(int, int, int) {}
+  void reportChangeVersionResult(int, int, int) {}
+  void reportStartTransactionResult(int, int, int) {}
+  void reportCommitTransactionResult(int, int, int) {}
+  void reportExecuteStatementResult(int, int, int) {}
+  void reportVacuumDatabaseResult(int) {}
+#endif
 
   static const char* databaseInfoTableName();
 
