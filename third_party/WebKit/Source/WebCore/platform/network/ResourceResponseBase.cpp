@@ -265,10 +265,7 @@ String ResourceResponseBase::httpHeaderField(const char* name) const {
   return m_httpHeaderFields.get(name);
 }
 
-void ResourceResponseBase::setHTTPHeaderField(const AtomicString& name,
-                                              const String& value) {
-  lazyInit(CommonAndUncommonFields);
-
+void ResourceResponseBase::updateHeaderParsedState(const AtomicString& name) {
   DEFINE_STATIC_LOCAL(const AtomicString, ageHeader,
                       ("age", AtomicString::ConstructFromLiteral));
   DEFINE_STATIC_LOCAL(const AtomicString, cacheControlHeader,
@@ -281,6 +278,7 @@ void ResourceResponseBase::setHTTPHeaderField(const AtomicString& name,
                       ("last-modified", AtomicString::ConstructFromLiteral));
   DEFINE_STATIC_LOCAL(const AtomicString, pragmaHeader,
                       ("pragma", AtomicString::ConstructFromLiteral));
+
   if (equalIgnoringCase(name, ageHeader))
     m_haveParsedAgeHeader = false;
   else if (equalIgnoringCase(name, cacheControlHeader) ||
@@ -292,8 +290,26 @@ void ResourceResponseBase::setHTTPHeaderField(const AtomicString& name,
     m_haveParsedExpiresHeader = false;
   else if (equalIgnoringCase(name, lastModifiedHeader))
     m_haveParsedLastModifiedHeader = false;
+}
+
+void ResourceResponseBase::setHTTPHeaderField(const AtomicString& name,
+                                              const String& value) {
+  lazyInit(CommonAndUncommonFields);
+
+  updateHeaderParsedState(name);
 
   m_httpHeaderFields.set(name, value);
+}
+
+void ResourceResponseBase::addHTTPHeaderField(const AtomicString& name,
+                                              const String& value) {
+  lazyInit(CommonAndUncommonFields);
+
+  updateHeaderParsedState(name);
+
+  HTTPHeaderMap::AddResult result = m_httpHeaderFields.add(name, value);
+  if (!result.isNewEntry)
+    result.iterator->value.append(", " + value);
 }
 
 const HTTPHeaderMap& ResourceResponseBase::httpHeaderFields() const {
