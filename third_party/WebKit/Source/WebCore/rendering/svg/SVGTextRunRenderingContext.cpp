@@ -279,7 +279,7 @@ GlyphData SVGTextRunRenderingContext::glyphDataForCharacter(
   // compatible. So we have to temporarily
   // remove the glyph data information from the GlyphPage, and retry the lookup,
   // which handles font fallbacks correctly.
-  page->setGlyphDataForCharacter(character, 0, 0);
+  page->setGlyphDataForCharacter(character, glyphData.glyph, 0);
 
   // Assure that the font fallback glyph selection worked, aka. the
   // fallbackGlyphData font data is not the same as before.
