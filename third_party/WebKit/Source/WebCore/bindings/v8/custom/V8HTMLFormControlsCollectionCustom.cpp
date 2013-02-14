@@ -70,7 +70,7 @@ v8::Handle<v8::Value> V8HTMLFormControlsCollection::namedPropertyGetter(
   return getNamedItems(imp, toWebCoreAtomicString(name), info);
 }
 
-v8::Handle<v8::Value> V8HTMLFormControlsCollection::namedItemCallback(
+v8::Handle<v8::Value> V8HTMLFormControlsCollection::namedItemCallbackCustom(
     const v8::Arguments& args) {
   HTMLFormControlsCollection* imp =
       V8HTMLFormControlsCollection::toNative(args.Holder());

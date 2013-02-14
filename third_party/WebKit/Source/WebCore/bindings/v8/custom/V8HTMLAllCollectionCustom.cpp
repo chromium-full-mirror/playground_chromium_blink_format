@@ -90,13 +90,13 @@ v8::Handle<v8::Value> V8HTMLAllCollection::namedPropertyGetter(
   return getNamedItems(imp, toWebCoreAtomicString(name), info);
 }
 
-v8::Handle<v8::Value> V8HTMLAllCollection::itemCallback(
+v8::Handle<v8::Value> V8HTMLAllCollection::itemCallbackCustom(
     const v8::Arguments& args) {
   HTMLAllCollection* imp = V8HTMLAllCollection::toNative(args.Holder());
   return getItem(imp, args[0], args);
 }
 
-v8::Handle<v8::Value> V8HTMLAllCollection::namedItemCallback(
+v8::Handle<v8::Value> V8HTMLAllCollection::namedItemCallbackCustom(
     const v8::Arguments& args) {
   HTMLAllCollection* imp = V8HTMLAllCollection::toNative(args.Holder());
   v8::Handle<v8::Value> result =

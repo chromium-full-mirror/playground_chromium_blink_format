@@ -117,7 +117,7 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseAttrGetterCustom(
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8XMLHttpRequest::openCallback(
+v8::Handle<v8::Value> V8XMLHttpRequest::openCallbackCustom(
     const v8::Arguments& args) {
   // Four cases:
   // open(method, url)
@@ -166,7 +166,7 @@ static bool isDocumentType(v8::Handle<v8::Value> value, v8::Isolate* isolate) {
          V8HTMLDocument::HasInstance(value, isolate);
 }
 
-v8::Handle<v8::Value> V8XMLHttpRequest::sendCallback(
+v8::Handle<v8::Value> V8XMLHttpRequest::sendCallbackCustom(
     const v8::Arguments& args) {
   XMLHttpRequest* xmlHttpRequest = V8XMLHttpRequest::toNative(args.Holder());
 

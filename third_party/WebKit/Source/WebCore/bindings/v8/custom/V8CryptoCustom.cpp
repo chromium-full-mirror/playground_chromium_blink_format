@@ -38,7 +38,7 @@
 
 namespace WebCore {
 
-v8::Handle<v8::Value> V8Crypto::getRandomValuesCallback(
+v8::Handle<v8::Value> V8Crypto::getRandomValuesCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());

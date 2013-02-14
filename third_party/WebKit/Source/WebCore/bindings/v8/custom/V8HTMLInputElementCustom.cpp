@@ -137,7 +137,7 @@ void V8HTMLInputElement::selectionDirectionAttrSetterCustom(
   imp->setSelectionDirection(toWebCoreString(value));
 }
 
-v8::Handle<v8::Value> V8HTMLInputElement::setSelectionRangeCallback(
+v8::Handle<v8::Value> V8HTMLInputElement::setSelectionRangeCallbackCustom(
     const v8::Arguments& args) {
   v8::Handle<v8::Object> holder = args.Holder();
   HTMLInputElement* imp = V8HTMLInputElement::toNative(holder);

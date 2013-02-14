@@ -60,7 +60,8 @@ v8::Handle<v8::Value> V8History::stateAttrGetterCustom(
   return value;
 }
 
-v8::Handle<v8::Value> V8History::pushStateCallback(const v8::Arguments& args) {
+v8::Handle<v8::Value> V8History::pushStateCallbackCustom(
+    const v8::Arguments& args) {
   bool didThrow = false;
   RefPtr<SerializedScriptValue> historyState =
       SerializedScriptValue::create(args[0], 0, 0, didThrow, args.GetIsolate());
@@ -81,7 +82,7 @@ v8::Handle<v8::Value> V8History::pushStateCallback(const v8::Arguments& args) {
   return setDOMException(ec, args.GetIsolate());
 }
 
-v8::Handle<v8::Value> V8History::replaceStateCallback(
+v8::Handle<v8::Value> V8History::replaceStateCallbackCustom(
     const v8::Arguments& args) {
   bool didThrow = false;
   RefPtr<SerializedScriptValue> historyState =

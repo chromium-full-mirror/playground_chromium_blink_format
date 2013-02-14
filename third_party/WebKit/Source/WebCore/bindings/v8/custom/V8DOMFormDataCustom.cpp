@@ -54,7 +54,8 @@ v8::Handle<v8::Value> V8DOMFormData::constructorCallbackCustom(
   return wrapper;
 }
 
-v8::Handle<v8::Value> V8DOMFormData::appendCallback(const v8::Arguments& args) {
+v8::Handle<v8::Value> V8DOMFormData::appendCallbackCustom(
+    const v8::Arguments& args) {
   if (args.Length() < 2)
     return throwError(v8SyntaxError, "Not enough arguments", args.GetIsolate());
 

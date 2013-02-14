@@ -53,7 +53,7 @@ WrapperTypeInfo V8HTMLImageElementConstructor::info = {
     0,
     WrapperTypeObjectPrototype};
 
-static v8::Handle<v8::Value> v8HTMLImageElementConstructorCallback(
+static v8::Handle<v8::Value> v8HTMLImageElementConstructorCallbackCustom(
     const v8::Arguments& args) {
   if (!args.IsConstructCall())
     return throwTypeError(
@@ -106,7 +106,7 @@ v8::Persistent<v8::FunctionTemplate> V8HTMLImageElementConstructor::GetTemplate(
 
   v8::HandleScope scope;
   v8::Local<v8::FunctionTemplate> result =
-      v8::FunctionTemplate::New(v8HTMLImageElementConstructorCallback);
+      v8::FunctionTemplate::New(v8HTMLImageElementConstructorCallbackCustom);
 
   v8::Local<v8::ObjectTemplate> instance = result->InstanceTemplate();
   instance->SetInternalFieldCount(V8HTMLImageElement::internalFieldCount);

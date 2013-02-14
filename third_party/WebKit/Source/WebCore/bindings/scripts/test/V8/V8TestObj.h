@@ -43,10 +43,10 @@ class V8TestObj {
   }
   static void derefObject(void*);
   static WrapperTypeInfo info;
-  static v8::Handle<v8::Value> customMethodCallback(const v8::Arguments&);
-  static v8::Handle<v8::Value> customMethodWithArgsCallback(
+  static v8::Handle<v8::Value> customMethodCallbackCustom(const v8::Arguments&);
+  static v8::Handle<v8::Value> customMethodWithArgsCallbackCustom(
       const v8::Arguments&);
-  static v8::Handle<v8::Value> classMethod2Callback(const v8::Arguments&);
+  static v8::Handle<v8::Value> classMethod2CallbackCustom(const v8::Arguments&);
   static v8::Handle<v8::Value> constructorCallback(const v8::Arguments&);
   static v8::Handle<v8::Value> customAttrAttrGetterCustom(
       v8::Local<v8::String> name,

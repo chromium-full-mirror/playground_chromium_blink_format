@@ -77,7 +77,7 @@ void V8SVGLength::valueAttrSetterCustom(v8::Local<v8::String> name,
     wrapper->commitChange();
 }
 
-v8::Handle<v8::Value> V8SVGLength::convertToSpecifiedUnitsCallback(
+v8::Handle<v8::Value> V8SVGLength::convertToSpecifiedUnitsCallbackCustom(
     const v8::Arguments& args) {
   SVGPropertyTearOff<SVGLength>* wrapper = V8SVGLength::toNative(args.Holder());
   if (wrapper->isReadOnly())

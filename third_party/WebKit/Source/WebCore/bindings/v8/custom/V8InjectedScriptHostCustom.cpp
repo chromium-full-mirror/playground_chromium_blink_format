@@ -79,7 +79,7 @@ ScriptValue InjectedScriptHost::nodeAsScriptValue(ScriptState* state,
       toV8(node, v8::Handle<v8::Object>(), context->GetIsolate()));
 }
 
-v8::Handle<v8::Value> V8InjectedScriptHost::inspectedObjectCallback(
+v8::Handle<v8::Value> V8InjectedScriptHost::inspectedObjectCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 1)
     return v8::Undefined();
@@ -93,7 +93,8 @@ v8::Handle<v8::Value> V8InjectedScriptHost::inspectedObjectCallback(
   return object->get(ScriptState::current()).v8Value();
 }
 
-v8::Handle<v8::Value> V8InjectedScriptHost::internalConstructorNameCallback(
+v8::Handle<v8::Value>
+V8InjectedScriptHost::internalConstructorNameCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 1)
     return v8::Undefined();
@@ -104,7 +105,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::internalConstructorNameCallback(
   return args[0]->ToObject()->GetConstructorName();
 }
 
-v8::Handle<v8::Value> V8InjectedScriptHost::isHTMLAllCollectionCallback(
+v8::Handle<v8::Value> V8InjectedScriptHost::isHTMLAllCollectionCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 1)
     return v8::Undefined();
@@ -117,7 +118,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::isHTMLAllCollectionCallback(
       V8HTMLAllCollection::HasInstance(args[0], args.GetIsolate()));
 }
 
-v8::Handle<v8::Value> V8InjectedScriptHost::typeCallback(
+v8::Handle<v8::Value> V8InjectedScriptHost::typeCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 1)
     return v8::Undefined();
@@ -157,7 +158,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::typeCallback(
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8InjectedScriptHost::functionDetailsCallback(
+v8::Handle<v8::Value> V8InjectedScriptHost::functionDetailsCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 1)
     return v8::Undefined();
@@ -200,7 +201,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::functionDetailsCallback(
   return result;
 }
 
-v8::Handle<v8::Value> V8InjectedScriptHost::getInternalPropertiesCallback(
+v8::Handle<v8::Value> V8InjectedScriptHost::getInternalPropertiesCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 1)
     return v8::Undefined();
@@ -253,7 +254,7 @@ static v8::Handle<v8::Array> getJSListenerFunctions(
   return result;
 }
 
-v8::Handle<v8::Value> V8InjectedScriptHost::getEventListenersCallback(
+v8::Handle<v8::Value> V8InjectedScriptHost::getEventListenersCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 1)
     return v8::Undefined();
@@ -288,7 +289,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::getEventListenersCallback(
   return result;
 }
 
-v8::Handle<v8::Value> V8InjectedScriptHost::inspectCallback(
+v8::Handle<v8::Value> V8InjectedScriptHost::inspectCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 2)
     return v8::Undefined();
@@ -302,7 +303,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::inspectCallback(
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8InjectedScriptHost::databaseIdCallback(
+v8::Handle<v8::Value> V8InjectedScriptHost::databaseIdCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 1)
     return v8::Undefined();
@@ -317,7 +318,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::databaseIdCallback(
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8InjectedScriptHost::storageIdCallback(
+v8::Handle<v8::Value> V8InjectedScriptHost::storageIdCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 1)
     return v8::Undefined();
@@ -328,7 +329,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::storageIdCallback(
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8InjectedScriptHost::evaluateCallback(
+v8::Handle<v8::Value> V8InjectedScriptHost::evaluateCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 1)
     return v8::ThrowException(
@@ -346,7 +347,8 @@ v8::Handle<v8::Value> V8InjectedScriptHost::evaluateCallback(
   return script->Run();
 }
 
-v8::Handle<v8::Value> V8InjectedScriptHost::setFunctionVariableValueCallback(
+v8::Handle<v8::Value>
+V8InjectedScriptHost::setFunctionVariableValueCallbackCustom(
     const v8::Arguments& args) {
   v8::Handle<v8::Value> functionValue = args[0];
   int scopeIndex = args[1]->Int32Value();

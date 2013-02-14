@@ -34,7 +34,7 @@
 
 namespace WebCore {
 
-v8::Handle<v8::Value> V8Notification::requestPermissionCallback(
+v8::Handle<v8::Value> V8Notification::requestPermissionCallbackCustom(
     const v8::Arguments& args) {
   bool succeeded = false;
   RefPtr<V8NotificationPermissionCallback> callback =

@@ -153,7 +153,7 @@ v8::Handle<v8::Value> V8Location::reloadAttrGetterCustom(
       v8::Persistent<v8::FunctionTemplate>::New(
           isolate,
           v8::FunctionTemplate::New(
-              V8Location::reloadCallback, v8Undefined(),
+              V8Location::reloadCallbackCustom, v8Undefined(),
               v8::Signature::New(V8Location::GetRawTemplate(isolate))));
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
       V8Location::GetTemplate(isolate));
@@ -169,7 +169,7 @@ v8::Handle<v8::Value> V8Location::reloadAttrGetterCustom(
         v8::Persistent<v8::FunctionTemplate>::New(
             isolate,
             v8::FunctionTemplate::New(
-                V8Location::reloadCallback, v8Undefined(),
+                V8Location::reloadCallbackCustom, v8Undefined(),
                 v8::Signature::New(V8Location::GetRawTemplate(isolate))));
     return sharedTemplate->GetFunction();
   }
@@ -184,7 +184,7 @@ v8::Handle<v8::Value> V8Location::replaceAttrGetterCustom(
       v8::Persistent<v8::FunctionTemplate>::New(
           isolate,
           v8::FunctionTemplate::New(
-              V8Location::replaceCallback, v8Undefined(),
+              V8Location::replaceCallbackCustom, v8Undefined(),
               v8::Signature::New(V8Location::GetRawTemplate(isolate))));
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
       V8Location::GetTemplate(isolate));
@@ -200,7 +200,7 @@ v8::Handle<v8::Value> V8Location::replaceAttrGetterCustom(
         v8::Persistent<v8::FunctionTemplate>::New(
             isolate,
             v8::FunctionTemplate::New(
-                V8Location::replaceCallback, v8Undefined(),
+                V8Location::replaceCallbackCustom, v8Undefined(),
                 v8::Signature::New(V8Location::GetRawTemplate(isolate))));
     return sharedTemplate->GetFunction();
   }
@@ -215,7 +215,7 @@ v8::Handle<v8::Value> V8Location::assignAttrGetterCustom(
       v8::Persistent<v8::FunctionTemplate>::New(
           isolate,
           v8::FunctionTemplate::New(
-              V8Location::assignCallback, v8Undefined(),
+              V8Location::assignCallbackCustom, v8Undefined(),
               v8::Signature::New(V8Location::GetRawTemplate(isolate))));
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
       V8Location::GetTemplate(isolate));
@@ -231,14 +231,15 @@ v8::Handle<v8::Value> V8Location::assignAttrGetterCustom(
         v8::Persistent<v8::FunctionTemplate>::New(
             isolate,
             v8::FunctionTemplate::New(
-                V8Location::assignCallback, v8Undefined(),
+                V8Location::assignCallbackCustom, v8Undefined(),
                 v8::Signature::New(V8Location::GetRawTemplate(isolate))));
     return sharedTemplate->GetFunction();
   }
   return privateTemplate->GetFunction();
 }
 
-v8::Handle<v8::Value> V8Location::reloadCallback(const v8::Arguments& args) {
+v8::Handle<v8::Value> V8Location::reloadCallbackCustom(
+    const v8::Arguments& args) {
   Location* impl = V8Location::toNative(args.Holder());
   BindingState* state = BindingState::instance();
 
@@ -246,7 +247,8 @@ v8::Handle<v8::Value> V8Location::reloadCallback(const v8::Arguments& args) {
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8Location::replaceCallback(const v8::Arguments& args) {
+v8::Handle<v8::Value> V8Location::replaceCallbackCustom(
+    const v8::Arguments& args) {
   Location* impl = V8Location::toNative(args.Holder());
   BindingState* state = BindingState::instance();
 
@@ -257,7 +259,8 @@ v8::Handle<v8::Value> V8Location::replaceCallback(const v8::Arguments& args) {
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8Location::assignCallback(const v8::Arguments& args) {
+v8::Handle<v8::Value> V8Location::assignCallbackCustom(
+    const v8::Arguments& args) {
   Location* impl = V8Location::toNative(args.Holder());
   BindingState* state = BindingState::instance();
 
@@ -268,7 +271,8 @@ v8::Handle<v8::Value> V8Location::assignCallback(const v8::Arguments& args) {
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8Location::valueOfCallback(const v8::Arguments& args) {
+v8::Handle<v8::Value> V8Location::valueOfCallbackCustom(
+    const v8::Arguments& args) {
   // Just return the this object the way the normal valueOf function
   // on the Object prototype would.  The valueOf function is only
   // added to make sure that it cannot be overwritten on location
@@ -277,7 +281,8 @@ v8::Handle<v8::Value> V8Location::valueOfCallback(const v8::Arguments& args) {
   return args.This();
 }
 
-v8::Handle<v8::Value> V8Location::toStringCallback(const v8::Arguments& args) {
+v8::Handle<v8::Value> V8Location::toStringCallbackCustom(
+    const v8::Arguments& args) {
   v8::Handle<v8::Object> holder = args.Holder();
   Location* imp = V8Location::toNative(holder);
   if (!BindingSecurity::shouldAllowAccessToFrame(BindingState::instance(),

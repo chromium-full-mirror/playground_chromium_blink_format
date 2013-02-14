@@ -1377,6 +1377,17 @@ fail:
   return setDOMException(ec, args.GetIsolate());
 }
 
+static v8::Handle<v8::Value> customMethodCallback(const v8::Arguments& args) {
+  FeatureObserver::observe(activeDOMWindow(BindingState::instance()),
+                           FeatureObserver::CustomTestFeature);
+  return V8TestObj::customMethodCallbackCustom(args);
+}
+
+static v8::Handle<v8::Value> customMethodWithArgsCallback(
+    const v8::Arguments& args) {
+  return V8TestObj::customMethodWithArgsCallbackCustom(args);
+}
+
 static v8::Handle<v8::Value> addEventListenerCallback(
     const v8::Arguments& args) {
   RefPtr<EventListener> listener = V8EventListenerList::getEventListener(
@@ -1938,6 +1949,10 @@ static v8::Handle<v8::Value> classMethodWithOptionalCallback(
   V8TRYCATCH(int, arg,
              toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   return v8Integer(TestObj::classMethodWithOptional(arg), args.GetIsolate());
+}
+
+static v8::Handle<v8::Value> classMethod2Callback(const v8::Arguments& args) {
+  return V8TestObj::classMethod2CallbackCustom(args);
 }
 
 #if ENABLE(Condition1)
@@ -2606,8 +2621,8 @@ static const V8DOMConfiguration::BatchedCallback V8TestObjCallbacks[] = {
     {"serializedValue", TestObjV8Internal::serializedValueCallback},
     {"optionsObject", TestObjV8Internal::optionsObjectCallback},
     {"methodWithException", TestObjV8Internal::methodWithExceptionCallback},
-    {"customMethod", V8TestObj::customMethodCallback},
-    {"customMethodWithArgs", V8TestObj::customMethodWithArgsCallback},
+    {"customMethod", TestObjV8Internal::customMethodCallback},
+    {"customMethodWithArgs", TestObjV8Internal::customMethodWithArgsCallback},
     {"addEventListener", TestObjV8Internal::addEventListenerCallback},
     {"removeEventListener", TestObjV8Internal::removeEventListenerCallback},
     {"withScriptStateVoid", TestObjV8Internal::withScriptStateVoidCallback},
@@ -2859,8 +2874,8 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
                 v8Undefined(), v8::Local<v8::Signature>()));
   desc->Set(
       v8::String::NewSymbol("classMethod2"),
-      v8::FunctionTemplate::New(V8TestObj::classMethod2Callback, v8Undefined(),
-                                v8::Local<v8::Signature>()));
+      v8::FunctionTemplate::New(TestObjV8Internal::classMethod2Callback,
+                                v8Undefined(), v8::Local<v8::Signature>()));
 #if ENABLE(Condition1)
   desc->Set(
       v8::String::NewSymbol("overloadedMethod1"),

@@ -74,7 +74,7 @@ v8::Handle<v8::Value> V8HTMLOptionsCollection::namedPropertyGetter(
   return getNamedItems(imp, toWebCoreAtomicString(name), info);
 }
 
-v8::Handle<v8::Value> V8HTMLOptionsCollection::namedItemCallback(
+v8::Handle<v8::Value> V8HTMLOptionsCollection::namedItemCallbackCustom(
     const v8::Arguments& args) {
   HTMLOptionsCollection* imp = V8HTMLOptionsCollection::toNative(args.Holder());
   v8::Handle<v8::Value> result =
@@ -86,14 +86,14 @@ v8::Handle<v8::Value> V8HTMLOptionsCollection::namedItemCallback(
   return result;
 }
 
-v8::Handle<v8::Value> V8HTMLOptionsCollection::removeCallback(
+v8::Handle<v8::Value> V8HTMLOptionsCollection::removeCallbackCustom(
     const v8::Arguments& args) {
   HTMLOptionsCollection* imp = V8HTMLOptionsCollection::toNative(args.Holder());
   HTMLSelectElement* base = static_cast<HTMLSelectElement*>(imp->ownerNode());
   return removeElement(base, args);
 }
 
-v8::Handle<v8::Value> V8HTMLOptionsCollection::addCallback(
+v8::Handle<v8::Value> V8HTMLOptionsCollection::addCallbackCustom(
     const v8::Arguments& args) {
   if (!V8HTMLOptionElement::HasInstance(args[0], args.GetIsolate()))
     return setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());

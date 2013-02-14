@@ -110,7 +110,7 @@ v8::Handle<v8::Value> V8MessageEvent::portsAttrGetterCustom(
   return portArray;
 }
 
-v8::Handle<v8::Value> V8MessageEvent::initMessageEventCallback(
+v8::Handle<v8::Value> V8MessageEvent::initMessageEventCallbackCustom(
     const v8::Arguments& args) {
   MessageEvent* event = V8MessageEvent::toNative(args.Holder());
   String typeArg = toWebCoreString(args[0]);
@@ -141,9 +141,9 @@ v8::Handle<v8::Value> V8MessageEvent::initMessageEventCallback(
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8MessageEvent::webkitInitMessageEventCallback(
+v8::Handle<v8::Value> V8MessageEvent::webkitInitMessageEventCallbackCustom(
     const v8::Arguments& args) {
-  return initMessageEventCallback(args);
+  return initMessageEventCallbackCustom(args);
 }
 
 }  // namespace WebCore

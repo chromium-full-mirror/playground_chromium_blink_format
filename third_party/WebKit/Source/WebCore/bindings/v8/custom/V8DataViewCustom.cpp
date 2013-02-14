@@ -60,7 +60,8 @@ v8::Handle<v8::Object> wrap(DataView* impl,
   return V8DataView::createWrapper(impl, creationContext, isolate);
 }
 
-v8::Handle<v8::Value> V8DataView::getInt8Callback(const v8::Arguments& args) {
+v8::Handle<v8::Value> V8DataView::getInt8CallbackCustom(
+    const v8::Arguments& args) {
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
 
@@ -73,7 +74,8 @@ v8::Handle<v8::Value> V8DataView::getInt8Callback(const v8::Arguments& args) {
   return v8Integer(result, args.GetIsolate());
 }
 
-v8::Handle<v8::Value> V8DataView::getUint8Callback(const v8::Arguments& args) {
+v8::Handle<v8::Value> V8DataView::getUint8CallbackCustom(
+    const v8::Arguments& args) {
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
 
@@ -86,7 +88,8 @@ v8::Handle<v8::Value> V8DataView::getUint8Callback(const v8::Arguments& args) {
   return v8Integer(result, args.GetIsolate());
 }
 
-v8::Handle<v8::Value> V8DataView::setInt8Callback(const v8::Arguments& args) {
+v8::Handle<v8::Value> V8DataView::setInt8CallbackCustom(
+    const v8::Arguments& args) {
   if (args.Length() < 2)
     return throwNotEnoughArgumentsError(args.GetIsolate());
 
@@ -100,7 +103,8 @@ v8::Handle<v8::Value> V8DataView::setInt8Callback(const v8::Arguments& args) {
   return v8Undefined();
 }
 
-v8::Handle<v8::Value> V8DataView::setUint8Callback(const v8::Arguments& args) {
+v8::Handle<v8::Value> V8DataView::setUint8CallbackCustom(
+    const v8::Arguments& args) {
   if (args.Length() < 2)
     return throwNotEnoughArgumentsError(args.GetIsolate());
 

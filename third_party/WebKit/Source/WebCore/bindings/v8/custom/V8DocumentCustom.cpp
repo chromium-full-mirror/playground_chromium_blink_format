@@ -64,7 +64,8 @@
 
 namespace WebCore {
 
-v8::Handle<v8::Value> V8Document::evaluateCallback(const v8::Arguments& args) {
+v8::Handle<v8::Value> V8Document::evaluateCallbackCustom(
+    const v8::Arguments& args) {
   RefPtr<Document> document = V8Document::toNative(args.Holder());
   ExceptionCode ec = 0;
   String expression = toWebCoreString(args[0]);
@@ -115,7 +116,7 @@ v8::Handle<v8::Object> wrap(Document* impl,
 }
 
 #if ENABLE(TOUCH_EVENTS)
-v8::Handle<v8::Value> V8Document::createTouchListCallback(
+v8::Handle<v8::Value> V8Document::createTouchListCallbackCustom(
     const v8::Arguments& args) {
   RefPtr<TouchList> touchList = TouchList::create();
 

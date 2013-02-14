@@ -135,7 +135,7 @@ static PassRefPtr<PositionOptions> createPositionOptions(
   return options.release();
 }
 
-v8::Handle<v8::Value> V8Geolocation::getCurrentPositionCallback(
+v8::Handle<v8::Value> V8Geolocation::getCurrentPositionCallbackCustom(
     const v8::Arguments& args) {
   bool succeeded = false;
 
@@ -167,7 +167,7 @@ v8::Handle<v8::Value> V8Geolocation::getCurrentPositionCallback(
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8Geolocation::watchPositionCallback(
+v8::Handle<v8::Value> V8Geolocation::watchPositionCallbackCustom(
     const v8::Arguments& args) {
   bool succeeded = false;
 

@@ -43,7 +43,7 @@
 
 namespace WebCore {
 
-v8::Handle<v8::Value> V8InspectorFrontendHost::platformCallback(
+v8::Handle<v8::Value> V8InspectorFrontendHost::platformCallbackCustom(
     const v8::Arguments& args) {
 #if defined(OS_MACOSX)
   return v8::String::NewSymbol("mac");
@@ -62,7 +62,7 @@ v8::Handle<v8::Value> V8InspectorFrontendHost::platformCallback(
 #endif
 }
 
-v8::Handle<v8::Value> V8InspectorFrontendHost::portCallback(
+v8::Handle<v8::Value> V8InspectorFrontendHost::portCallbackCustom(
     const v8::Arguments&) {
   return v8::Undefined();
 }
@@ -107,7 +107,7 @@ static void populateContextMenuItems(v8::Local<v8::Array>& itemArray,
   }
 }
 
-v8::Handle<v8::Value> V8InspectorFrontendHost::showContextMenuCallback(
+v8::Handle<v8::Value> V8InspectorFrontendHost::showContextMenuCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 2)
     return v8::Undefined();
@@ -150,17 +150,18 @@ static v8::Handle<v8::Value> histogramEnumeration(const char* name,
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8InspectorFrontendHost::recordActionTakenCallback(
+v8::Handle<v8::Value> V8InspectorFrontendHost::recordActionTakenCallbackCustom(
     const v8::Arguments& args) {
   return histogramEnumeration("DevTools.ActionTaken", args, 100);
 }
 
-v8::Handle<v8::Value> V8InspectorFrontendHost::recordPanelShownCallback(
+v8::Handle<v8::Value> V8InspectorFrontendHost::recordPanelShownCallbackCustom(
     const v8::Arguments& args) {
   return histogramEnumeration("DevTools.PanelShown", args, 20);
 }
 
-v8::Handle<v8::Value> V8InspectorFrontendHost::recordSettingChangedCallback(
+v8::Handle<v8::Value>
+V8InspectorFrontendHost::recordSettingChangedCallbackCustom(
     const v8::Arguments& args) {
   return histogramEnumeration("DevTools.SettingChanged", args, 100);
 }

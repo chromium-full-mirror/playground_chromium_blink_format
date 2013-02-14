@@ -282,7 +282,7 @@ static WebGLUniformLocation* toWebGLUniformLocation(v8::Handle<v8::Value> value,
 
 enum WhichProgramCall { kProgramParameter, kUniform };
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::getAttachedShadersCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::getAttachedShadersCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
@@ -312,12 +312,12 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getAttachedShadersCallback(
   return array;
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::getBufferParameterCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::getBufferParameterCallbackCustom(
     const v8::Arguments& args) {
   return getObjectParameter(args, kBuffer);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::getExtensionCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::getExtensionCallbackCustom(
     const v8::Arguments& args) {
   WebGLRenderingContext* imp = V8WebGLRenderingContext::toNative(args.Holder());
   if (args.Length() < 1)
@@ -328,7 +328,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getExtensionCallback(
 }
 
 v8::Handle<v8::Value>
-V8WebGLRenderingContext::getFramebufferAttachmentParameterCallback(
+V8WebGLRenderingContext::getFramebufferAttachmentParameterCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() != 3)
     return throwNotEnoughArgumentsError(args.GetIsolate());
@@ -346,7 +346,7 @@ V8WebGLRenderingContext::getFramebufferAttachmentParameterCallback(
   return toV8Object(info, args.Holder(), args.GetIsolate());
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::getParameterCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::getParameterCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() != 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
@@ -361,7 +361,8 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getParameterCallback(
   return toV8Object(info, args.Holder(), args.GetIsolate());
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::getProgramParameterCallback(
+v8::Handle<v8::Value>
+V8WebGLRenderingContext::getProgramParameterCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() != 2)
     return throwNotEnoughArgumentsError(args.GetIsolate());
@@ -383,12 +384,13 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getProgramParameterCallback(
   return toV8Object(info, args.Holder(), args.GetIsolate());
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::getRenderbufferParameterCallback(
+v8::Handle<v8::Value>
+V8WebGLRenderingContext::getRenderbufferParameterCallbackCustom(
     const v8::Arguments& args) {
   return getObjectParameter(args, kRenderbuffer);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::getShaderParameterCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::getShaderParameterCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() != 2)
     return throwNotEnoughArgumentsError(args.GetIsolate());
@@ -410,7 +412,8 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getShaderParameterCallback(
   return toV8Object(info, args.Holder(), args.GetIsolate());
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::getSupportedExtensionsCallback(
+v8::Handle<v8::Value>
+V8WebGLRenderingContext::getSupportedExtensionsCallbackCustom(
     const v8::Arguments& args) {
   WebGLRenderingContext* imp = V8WebGLRenderingContext::toNative(args.Holder());
   if (imp->isContextLost())
@@ -424,12 +427,12 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getSupportedExtensionsCallback(
   return array;
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::getTexParameterCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::getTexParameterCallbackCustom(
     const v8::Arguments& args) {
   return getObjectParameter(args, kTexture);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::getUniformCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::getUniformCallbackCustom(
     const v8::Arguments& args) {
   if (args.Length() != 2)
     return throwNotEnoughArgumentsError(args.GetIsolate());
@@ -458,7 +461,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getUniformCallback(
   return toV8Object(info, args.Holder(), args.GetIsolate());
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::getVertexAttribCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::getVertexAttribCallbackCustom(
     const v8::Arguments& args) {
   return getObjectParameter(args, kVertexAttrib);
 }
@@ -693,42 +696,42 @@ static v8::Handle<v8::Value> uniformHelperi(const v8::Arguments& args,
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::uniform1fvCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::uniform1fvCallbackCustom(
     const v8::Arguments& args) {
   return vertexAttribAndUniformHelperf(args, kUniform1v);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::uniform1ivCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::uniform1ivCallbackCustom(
     const v8::Arguments& args) {
   return uniformHelperi(args, kUniform1v);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::uniform2fvCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::uniform2fvCallbackCustom(
     const v8::Arguments& args) {
   return vertexAttribAndUniformHelperf(args, kUniform2v);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::uniform2ivCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::uniform2ivCallbackCustom(
     const v8::Arguments& args) {
   return uniformHelperi(args, kUniform2v);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::uniform3fvCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::uniform3fvCallbackCustom(
     const v8::Arguments& args) {
   return vertexAttribAndUniformHelperf(args, kUniform3v);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::uniform3ivCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::uniform3ivCallbackCustom(
     const v8::Arguments& args) {
   return uniformHelperi(args, kUniform3v);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::uniform4fvCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::uniform4fvCallbackCustom(
     const v8::Arguments& args) {
   return vertexAttribAndUniformHelperf(args, kUniform4v);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::uniform4ivCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::uniform4ivCallbackCustom(
     const v8::Arguments& args) {
   return uniformHelperi(args, kUniform4v);
 }
@@ -814,37 +817,37 @@ static v8::Handle<v8::Value> uniformMatrixHelper(const v8::Arguments& args,
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::uniformMatrix2fvCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::uniformMatrix2fvCallbackCustom(
     const v8::Arguments& args) {
   return uniformMatrixHelper(args, 2);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::uniformMatrix3fvCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::uniformMatrix3fvCallbackCustom(
     const v8::Arguments& args) {
   return uniformMatrixHelper(args, 3);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::uniformMatrix4fvCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::uniformMatrix4fvCallbackCustom(
     const v8::Arguments& args) {
   return uniformMatrixHelper(args, 4);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::vertexAttrib1fvCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::vertexAttrib1fvCallbackCustom(
     const v8::Arguments& args) {
   return vertexAttribAndUniformHelperf(args, kVertexAttrib1v);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::vertexAttrib2fvCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::vertexAttrib2fvCallbackCustom(
     const v8::Arguments& args) {
   return vertexAttribAndUniformHelperf(args, kVertexAttrib2v);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::vertexAttrib3fvCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::vertexAttrib3fvCallbackCustom(
     const v8::Arguments& args) {
   return vertexAttribAndUniformHelperf(args, kVertexAttrib3v);
 }
 
-v8::Handle<v8::Value> V8WebGLRenderingContext::vertexAttrib4fvCallback(
+v8::Handle<v8::Value> V8WebGLRenderingContext::vertexAttrib4fvCallbackCustom(
     const v8::Arguments& args) {
   return vertexAttribAndUniformHelperf(args, kVertexAttrib4v);
 }

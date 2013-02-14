@@ -48,7 +48,7 @@
 
 namespace WebCore {
 
-v8::Handle<v8::Value> V8XSLTProcessor::setParameterCallback(
+v8::Handle<v8::Value> V8XSLTProcessor::setParameterCallbackCustom(
     const v8::Arguments& args) {
   if (isUndefinedOrNull(args[1]) || isUndefinedOrNull(args[2]))
     return v8::Undefined();
@@ -63,7 +63,7 @@ v8::Handle<v8::Value> V8XSLTProcessor::setParameterCallback(
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8XSLTProcessor::getParameterCallback(
+v8::Handle<v8::Value> V8XSLTProcessor::getParameterCallbackCustom(
     const v8::Arguments& args) {
   if (isUndefinedOrNull(args[1]))
     return v8::Undefined();
@@ -79,7 +79,7 @@ v8::Handle<v8::Value> V8XSLTProcessor::getParameterCallback(
   return v8String(result, args.GetIsolate());
 }
 
-v8::Handle<v8::Value> V8XSLTProcessor::removeParameterCallback(
+v8::Handle<v8::Value> V8XSLTProcessor::removeParameterCallbackCustom(
     const v8::Arguments& args) {
   if (isUndefinedOrNull(args[1]))
     return v8::Undefined();

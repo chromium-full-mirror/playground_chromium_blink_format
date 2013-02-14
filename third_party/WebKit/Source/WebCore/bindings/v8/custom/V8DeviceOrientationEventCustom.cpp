@@ -76,7 +76,7 @@ v8::Handle<v8::Value> V8DeviceOrientationEvent::absoluteAttrGetterCustom(
 }
 
 v8::Handle<v8::Value>
-V8DeviceOrientationEvent::initDeviceOrientationEventCallback(
+V8DeviceOrientationEvent::initDeviceOrientationEventCallbackCustom(
     const v8::Arguments& args) {
   DeviceOrientationEvent* imp =
       V8DeviceOrientationEvent::toNative(args.Holder());

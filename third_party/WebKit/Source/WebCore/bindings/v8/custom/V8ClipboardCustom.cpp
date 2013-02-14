@@ -63,7 +63,7 @@ v8::Handle<v8::Value> V8Clipboard::typesAttrGetterCustom(
   return result;
 }
 
-v8::Handle<v8::Value> V8Clipboard::clearDataCallback(
+v8::Handle<v8::Value> V8Clipboard::clearDataCallbackCustom(
     const v8::Arguments& args) {
   Clipboard* clipboard = V8Clipboard::toNative(args.Holder());
 
@@ -81,7 +81,7 @@ v8::Handle<v8::Value> V8Clipboard::clearDataCallback(
   return v8::Undefined();
 }
 
-v8::Handle<v8::Value> V8Clipboard::setDragImageCallback(
+v8::Handle<v8::Value> V8Clipboard::setDragImageCallbackCustom(
     const v8::Arguments& args) {
   Clipboard* clipboard = V8Clipboard::toNative(args.Holder());
 
