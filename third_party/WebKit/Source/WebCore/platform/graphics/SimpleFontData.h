@@ -252,7 +252,6 @@ class SimpleFontData : public FontData {
     UNUSED_PARAM(advances);
     UNUSED_PARAM(glyphCount);
     UNUSED_PARAM(typesettingFeatures);
-    ASSERT_NOT_REACHED();
     return false;
 #else
     wkCTFontTransformOptions options =
