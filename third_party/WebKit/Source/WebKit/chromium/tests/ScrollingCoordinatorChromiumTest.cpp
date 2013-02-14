@@ -68,7 +68,7 @@ class FakeWebViewClient : public WebViewClient {
       const WebLayerTreeView::Settings& settings) {
     m_layerTreeView = adoptPtr(
         Platform::current()->unitTestSupport()->createLayerTreeViewForTesting(
-            WebUnitTestSupport::TestViewTypeUnitTest, 0));
+            WebUnitTestSupport::TestViewTypeUnitTest));
     ASSERT(m_layerTreeView);
     m_layerTreeView->setRootLayer(rootLayer);
   }
