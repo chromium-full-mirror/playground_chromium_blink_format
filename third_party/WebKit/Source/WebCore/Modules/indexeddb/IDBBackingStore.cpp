@@ -72,6 +72,8 @@ enum IDBBackingStoreErrorSource {
   GetNewDatabaseId,
   GetNewVersionNumber,
   CreateIDBDatabaseMetaData,
+  DeleteDatabase,
+  TransactionCommit,
   IDBLevelDBBackingStoreInternalErrorMax,
 };
 
@@ -672,7 +674,11 @@ bool IDBBackingStore::deleteDatabase(const String& name) {
   const Vector<char> key = DatabaseNameKey::encode(m_identifier, name);
   transaction->remove(key);
 
-  return transaction->commit();
+  if (!transaction->commit()) {
+    INTERNAL_WRITE_ERROR(DeleteDatabase);
+    return false;
+  }
+  return true;
 }
 
 static bool checkObjectStoreAndMetaDataType(const LevelDBIterator* it,
@@ -2172,6 +2178,8 @@ bool IDBBackingStore::Transaction::commit() {
   ASSERT(m_transaction);
   bool result = m_transaction->commit();
   m_transaction.clear();
+  if (!result)
+    INTERNAL_WRITE_ERROR(TransactionCommit);
   return result;
 }
 
