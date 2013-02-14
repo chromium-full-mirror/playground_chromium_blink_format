@@ -112,6 +112,7 @@ class WebSettingsImpl : public WebSettings {
   virtual void setGestureTapHighlightEnabled(bool);
   virtual void setHyperlinkAuditingEnabled(bool);
   virtual void setImagesEnabled(bool);
+  virtual void setInitializeAtMinimumPageScale(bool);
   virtual void setInteractiveFormValidationEnabled(bool);
   virtual void setJavaEnabled(bool);
   virtual void setJavaScriptCanAccessClipboard(bool);
@@ -188,6 +189,9 @@ class WebSettingsImpl : public WebSettings {
   }
   bool applyDeviceScaleFactorInCompositor() const;
   bool applyPageScaleFactorInCompositor() const;
+  bool initializeAtMinimumPageScale() const {
+    return m_initializeAtMinimumPageScale;
+  }
   bool autoZoomFocusedNodeToLegibleScale() const {
     return m_autoZoomFocusedNodeToLegibleScale;
   }
@@ -211,6 +215,7 @@ class WebSettingsImpl : public WebSettings {
   bool m_renderVSyncEnabled;
   bool m_renderVSyncNotificationEnabled;
   bool m_viewportEnabled;
+  bool m_initializeAtMinimumPageScale;
   bool m_gestureTapHighlightEnabled;
   bool m_autoZoomFocusedNodeToLegibleScale;
   bool m_deferredImageDecodingEnabled;
