@@ -55,6 +55,7 @@ class WebDragData;
 class WebFrame;
 class WebImage;
 class WebNode;
+class WebNotificationPresenter;
 class WebPlugin;
 class WebRange;
 class WebSerializedScriptValue;
@@ -149,6 +150,7 @@ class WEBTESTRUNNER_EXPORT WebTestProxyBase {
   void showContextMenu(WebKit::WebFrame*, const WebKit::WebContextMenuData&);
   WebKit::WebUserMediaClient* userMediaClient();
   void printPage(WebKit::WebFrame*);
+  WebKit::WebNotificationPresenter* notificationPresenter();
 
   void willPerformClientRedirect(WebKit::WebFrame*,
                                  const WebKit::WebURL& from,
@@ -382,6 +384,9 @@ class WebTestProxy : public Base, public WebTestProxyBase {
   }
   virtual void printPage(WebKit::WebFrame* frame) {
     WebTestProxyBase::printPage(frame);
+  }
+  virtual WebKit::WebNotificationPresenter* notificationPresenter() {
+    return WebTestProxyBase::notificationPresenter();
   }
 
   // WebFrameClient implementation.
