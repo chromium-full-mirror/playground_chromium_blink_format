@@ -45,8 +45,6 @@ class AccessibilityARIAGrid : public AccessibilityTable {
   static PassRefPtr<AccessibilityARIAGrid> create(RenderObject*);
   virtual ~AccessibilityARIAGrid();
 
-  virtual void init();
-
   virtual bool isAriaTable() const { return true; }
 
   virtual void addChildren();
@@ -58,6 +56,7 @@ class AccessibilityARIAGrid : public AccessibilityTable {
   // ARIA treegrids and grids support selected rows.
   virtual bool supportsSelectedRows() { return true; }
   virtual bool isMultiSelectable() const { return true; }
+  virtual bool isTableExposableThroughAccessibility() const { return true; }
 
   bool addTableCellChild(AccessibilityObject*,
                          HashSet<AccessibilityObject*>& appendedRows,

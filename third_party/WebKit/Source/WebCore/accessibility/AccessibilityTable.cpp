@@ -48,17 +48,15 @@ namespace WebCore {
 using namespace HTMLNames;
 
 AccessibilityTable::AccessibilityTable(RenderObject* renderer)
-    : AccessibilityRenderObject(renderer), m_headerContainer(0) {}
+    : AccessibilityRenderObject(renderer),
+      m_headerContainer(0),
+      m_isAccessibilityTable(true) {}
 
 AccessibilityTable::~AccessibilityTable() {}
 
 void AccessibilityTable::init() {
   AccessibilityRenderObject::init();
-#if ACCESSIBILITY_TABLES
   m_isAccessibilityTable = isTableExposableThroughAccessibility();
-#else
-  m_isAccessibilityTable = false;
-#endif
 }
 
 PassRefPtr<AccessibilityTable> AccessibilityTable::create(
