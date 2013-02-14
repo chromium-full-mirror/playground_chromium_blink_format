@@ -1957,8 +1957,10 @@ void InputHandler::updateFormState() {
         m_shouldNotifyWebView = shouldNotifyWebView(keyboardEvent);
       }
 
-      Platform::KeyboardEvent adjustedKeyboardEvent(keyboardEvent.character(),
-                                                    type, adjustedModifiers);
+      Platform::KeyboardEvent adjustedKeyboardEvent(
+          keyboardEvent.character(), type, adjustedModifiers,
+          keyboardEvent.keycode(), keyboardEvent.alternateCharacter(),
+          keyboardEvent.sourceDevice());
       keyboardEventHandled = focusedFrame->eventHandler()->keyEvent(
           PlatformKeyboardEvent(adjustedKeyboardEvent));
 
@@ -1967,7 +1969,9 @@ void InputHandler::updateFormState() {
       if (isKeyChar) {
         type = Platform::KeyboardEvent::KeyUp;
         adjustedKeyboardEvent = Platform::KeyboardEvent(
-            keyboardEvent.character(), type, adjustedModifiers);
+            keyboardEvent.character(), type, adjustedModifiers,
+            keyboardEvent.keycode(), keyboardEvent.alternateCharacter(),
+            keyboardEvent.sourceDevice());
         keyboardEventHandled =
             focusedFrame->eventHandler()->keyEvent(
                 PlatformKeyboardEvent(adjustedKeyboardEvent)) ||
