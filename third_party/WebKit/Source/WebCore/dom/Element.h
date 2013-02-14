@@ -317,7 +317,6 @@ class Element : public ContainerNode {
   size_t attributeCount() const;
   const Attribute* attributeItem(unsigned index) const;
   const Attribute* getAttributeItem(const QualifiedName&) const;
-  Attribute* getAttributeItem(const QualifiedName&);
   size_t getAttributeItemIndex(const QualifiedName& name) const {
     return elementData()->getAttributeItemIndex(name);
   }
@@ -993,11 +992,6 @@ inline const Attribute* Element::getAttributeItem(
     const QualifiedName& name) const {
   ASSERT(elementData());
   return elementData()->getAttributeItem(name);
-}
-
-inline Attribute* Element::getAttributeItem(const QualifiedName& name) {
-  ASSERT(elementData());
-  return ensureUniqueElementData()->getAttributeItem(name);
 }
 
 inline void Element::updateInvalidAttributes() const {
