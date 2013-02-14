@@ -195,6 +195,8 @@ class SimpleFontData : public FontData {
   bool isZeroWidthSpaceGlyph(Glyph glyph) const {
     return glyph == m_zeroWidthSpaceGlyph && glyph;
   }
+  Glyph zeroGlyph() const { return m_zeroGlyph; }
+  void setZeroGlyph(Glyph zeroGlyph) { m_zeroGlyph = zeroGlyph; }
 
   virtual const SimpleFontData* fontDataForCharacter(UChar32) const;
   virtual bool containsCharacters(const UChar*, int length) const;
@@ -339,6 +341,7 @@ class SimpleFontData : public FontData {
 
   Glyph m_spaceGlyph;
   float m_spaceWidth;
+  Glyph m_zeroGlyph;
   float m_adjustedSpaceWidth;
 
   Glyph m_zeroWidthSpaceGlyph;

@@ -1809,6 +1809,7 @@ bool CSSParser::validUnit(CSSParserValue* value,
     case CSSParserValue::Q_EMS:
     case CSSPrimitiveValue::CSS_EMS:
     case CSSPrimitiveValue::CSS_REMS:
+    case CSSPrimitiveValue::CSS_CHS:
     case CSSPrimitiveValue::CSS_EXS:
     case CSSPrimitiveValue::CSS_PX:
     case CSSPrimitiveValue::CSS_CM:
@@ -1866,7 +1867,7 @@ inline PassRefPtr<CSSPrimitiveValue> CSSParser::createPrimitiveNumericValue(
   ASSERT((value->unit >= CSSPrimitiveValue::CSS_NUMBER &&
           value->unit <= CSSPrimitiveValue::CSS_KHZ) ||
          (value->unit >= CSSPrimitiveValue::CSS_TURN &&
-          value->unit <= CSSPrimitiveValue::CSS_REMS) ||
+          value->unit <= CSSPrimitiveValue::CSS_CHS) ||
          (value->unit >= CSSPrimitiveValue::CSS_VW &&
           value->unit <= CSSPrimitiveValue::CSS_VMAX) ||
          (value->unit >= CSSPrimitiveValue::CSS_DPPX &&
@@ -1875,7 +1876,7 @@ inline PassRefPtr<CSSPrimitiveValue> CSSParser::createPrimitiveNumericValue(
   ASSERT((value->unit >= CSSPrimitiveValue::CSS_NUMBER &&
           value->unit <= CSSPrimitiveValue::CSS_KHZ) ||
          (value->unit >= CSSPrimitiveValue::CSS_TURN &&
-          value->unit <= CSSPrimitiveValue::CSS_REMS) ||
+          value->unit <= CSSPrimitiveValue::CSS_CHS) ||
          (value->unit >= CSSPrimitiveValue::CSS_VW &&
           value->unit <= CSSPrimitiveValue::CSS_VMAX));
 #endif
@@ -1940,7 +1941,7 @@ inline PassRefPtr<CSSPrimitiveValue> CSSParser::parseValidPrimitive(
       value->unit <= CSSPrimitiveValue::CSS_KHZ)
     return createPrimitiveNumericValue(value);
   if (value->unit >= CSSPrimitiveValue::CSS_TURN &&
-      value->unit <= CSSPrimitiveValue::CSS_REMS)
+      value->unit <= CSSPrimitiveValue::CSS_CHS)
     return createPrimitiveNumericValue(value);
   if (value->unit >= CSSPrimitiveValue::CSS_VW &&
       value->unit <= CSSPrimitiveValue::CSS_VMAX)
@@ -10649,6 +10650,8 @@ inline void CSSParser::detectNumberToken(CharacterType* type, int length) {
     case 'c':
       if (length == 2 && isASCIIAlphaCaselessEqual(type[1], 'm'))
         m_token = CMS;
+      else if (length == 2 && isASCIIAlphaCaselessEqual(type[1], 'h'))
+        m_token = CHS;
       return;
 
     case 'd':

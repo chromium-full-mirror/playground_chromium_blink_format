@@ -36,7 +36,9 @@ class FontMetrics {
         m_lineGap(0),
         m_lineSpacing(0),
         m_xHeight(0),
-        m_hasXHeight(false) {}
+        m_zeroWidth(0),
+        m_hasXHeight(false),
+        m_hasZeroWidth(false) {}
 
   unsigned unitsPerEm() const { return m_unitsPerEm; }
   void setUnitsPerEm(unsigned unitsPerEm) { m_unitsPerEm = unitsPerEm; }
@@ -101,6 +103,15 @@ class FontMetrics {
            lineGap() == other.lineGap();
   }
 
+  float zeroWidth() const { return m_zeroWidth; }
+  void setZeroWidth(float zeroWidth) {
+    m_zeroWidth = zeroWidth;
+    m_hasZeroWidth = true;
+  }
+
+  bool hasZeroWidth() const { return m_hasZeroWidth; }
+  void setHasZeroWidth(bool hasZeroWidth) { m_hasZeroWidth = hasZeroWidth; }
+
  private:
   friend class SimpleFontData;
 
@@ -120,7 +131,9 @@ class FontMetrics {
   float m_lineGap;
   float m_lineSpacing;
   float m_xHeight;
+  float m_zeroWidth;
   bool m_hasXHeight;
+  bool m_hasZeroWidth;
 };
 
 static inline float scaleEmToUnits(float x, unsigned unitsPerEm) {
