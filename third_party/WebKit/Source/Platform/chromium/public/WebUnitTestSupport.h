@@ -32,6 +32,7 @@
 namespace WebKit {
 
 class WebLayerTreeView;
+class WebLayerTreeViewClient;
 class WebURL;
 class WebURLResponse;
 struct WebURLError;
@@ -64,8 +65,17 @@ class WebUnitTestSupport {
 // LayerTreeTypeLayoutTest view can render.
 
 #define HAVE_CREATELAYERTREEVIEWFORTESTING 1
-  enum TestViewType { TestViewTypeUnitTest, TestViewTypeLayoutTest };
-  virtual WebLayerTreeView* createLayerTreeViewForTesting(TestViewType type) {
+  enum TestViewType {
+    TestViewTypeUnitTest,
+    TestViewTypeLayoutTestSoftware,
+    TestViewTypeLayoutTest3d,
+  };
+  virtual WebLayerTreeView* createLayerTreeViewForTesting(
+      TestViewType,
+      WebLayerTreeViewClient*) {
+    return 0;
+  }
+  virtual WebLayerTreeView* createLayerTreeViewForTesting(TestViewType) {
     return 0;
   }
 };

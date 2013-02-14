@@ -70,7 +70,7 @@ class GraphicsLayerChromiumTest : public testing::Test {
     m_platformLayer = m_graphicsLayer->platformLayer();
     m_layerTreeView = adoptPtr(
         Platform::current()->unitTestSupport()->createLayerTreeViewForTesting(
-            WebUnitTestSupport::TestViewTypeUnitTest));
+            WebUnitTestSupport::TestViewTypeUnitTest, 0));
     ASSERT(m_layerTreeView);
     m_layerTreeView->setRootLayer(*m_platformLayer);
     m_layerTreeView->setViewportSize(WebSize(1, 1), WebSize(1, 1));
