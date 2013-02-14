@@ -2130,8 +2130,14 @@ bool HTMLMediaElement::mediaPlayerKeyNeeded(MediaPlayer*,
 #endif
 
 #if ENABLE(ENCRYPTED_MEDIA_V2)
-void HTMLMediaElement::mediaPlayerKeyNeeded(MediaPlayer*,
+bool HTMLMediaElement::mediaPlayerKeyNeeded(MediaPlayer*,
                                             Uint8Array* initData) {
+  if (!hasEventListeners("webkitneedkey")) {
+    m_error = MediaError::create(MediaError::MEDIA_ERR_ENCRYPTED);
+    scheduleEvent(eventNames().errorEvent);
+    return false;
+  }
+
   MediaKeyNeededEventInit initializer;
   initializer.initData = initData;
   initializer.bubbles = false;
@@ -2141,6 +2147,8 @@ void HTMLMediaElement::mediaPlayerKeyNeeded(MediaPlayer*,
       MediaKeyNeededEvent::create(eventNames().webkitneedkeyEvent, initializer);
   event->setTarget(this);
   m_asyncEventQueue->enqueueEvent(event.release());
+
+  return true;
 }
 
 void HTMLMediaElement::setMediaKeys(MediaKeys* mediaKeys) {
