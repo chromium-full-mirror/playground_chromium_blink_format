@@ -75,8 +75,9 @@ class RenderSVGRoot : public RenderReplaced {
     m_containerSize = containerSize;
   }
 
-  virtual bool hasRelativeDimensions() const;
-  virtual bool hasRelativeLogicalHeight() const;
+  virtual bool hasRelativeDimensions() const OVERRIDE;
+  virtual bool hasRelativeIntrinsicLogicalWidth() const OVERRIDE;
+  virtual bool hasRelativeLogicalHeight() const OVERRIDE;
 
   // localToBorderBoxTransform maps local SVG viewport coordinates to local CSS
   // box coordinates.

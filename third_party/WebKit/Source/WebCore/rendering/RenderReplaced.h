@@ -52,6 +52,10 @@ class RenderReplaced : public RenderBox {
       double& intrinsicRatio,
       bool& isPercentageIntrinsicSize) const;
 
+  virtual void computeIntrinsicLogicalWidths(
+      LayoutUnit& minLogicalWidth,
+      LayoutUnit& maxLogicalWidth) const OVERRIDE;
+
   virtual LayoutUnit minimumReplacedHeight() const { return LayoutUnit(); }
 
   virtual void setSelectionState(SelectionState);
@@ -64,6 +68,7 @@ class RenderReplaced : public RenderBox {
     m_intrinsicSize = intrinsicSize;
   }
   virtual void intrinsicSizeChanged();
+  virtual bool hasRelativeIntrinsicLogicalWidth() const { return false; }
 
   virtual void paint(PaintInfo&, const LayoutPoint&);
   bool shouldPaint(PaintInfo&, const LayoutPoint&);
@@ -77,7 +82,6 @@ class RenderReplaced : public RenderBox {
 
   virtual bool canHaveChildren() const { return false; }
 
-  LayoutUnit computeMaxPreferredLogicalWidth() const;
   virtual void computePreferredLogicalWidths();
   virtual void paintReplaced(PaintInfo&, const LayoutPoint&) {}
 

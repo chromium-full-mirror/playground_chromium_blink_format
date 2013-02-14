@@ -551,6 +551,12 @@ bool RenderSVGRoot::hasRelativeDimensions() const {
          svg->intrinsicWidth(SVGSVGElement::IgnoreCSSProperties).isPercent();
 }
 
+bool RenderSVGRoot::hasRelativeIntrinsicLogicalWidth() const {
+  SVGSVGElement* svg = static_cast<SVGSVGElement*>(node());
+  ASSERT(svg);
+  return svg->intrinsicWidth(SVGSVGElement::IgnoreCSSProperties).isPercent();
+}
+
 bool RenderSVGRoot::hasRelativeLogicalHeight() const {
   SVGSVGElement* svg = static_cast<SVGSVGElement*>(node());
   ASSERT(svg);
