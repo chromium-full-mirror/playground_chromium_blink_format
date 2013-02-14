@@ -1492,11 +1492,19 @@ PassRefPtr<NodeList> Internals::nodesFromRect(Document* document,
 }
 
 void Internals::emitInspectorDidBeginFrame() {
-  InspectorInstrumentation::didBeginFrame(contextDocument()->frame()->page());
+#if ENABLE(INSPECTOR)
+  InspectorController* inspectorController =
+      contextDocument()->frame()->page()->inspectorController();
+  inspectorController->didBeginFrame();
+#endif
 }
 
 void Internals::emitInspectorDidCancelFrame() {
-  InspectorInstrumentation::didCancelFrame(contextDocument()->frame()->page());
+#if ENABLE(INSPECTOR)
+  InspectorController* inspectorController =
+      contextDocument()->frame()->page()->inspectorController();
+  inspectorController->didCancelFrame();
+#endif
 }
 
 void Internals::setBatteryStatus(Document* document,

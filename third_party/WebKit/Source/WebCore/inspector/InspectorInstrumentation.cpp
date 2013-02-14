@@ -571,20 +571,6 @@ void InspectorInstrumentation::didFireTimerImpl(
     timelineAgent->didFireTimer();
 }
 
-void InspectorInstrumentation::didBeginFrameImpl(
-    InstrumentingAgents* instrumentingAgents) {
-  if (InspectorTimelineAgent* timelineAgent =
-          instrumentingAgents->inspectorTimelineAgent())
-    timelineAgent->didBeginFrame();
-}
-
-void InspectorInstrumentation::didCancelFrameImpl(
-    InstrumentingAgents* instrumentingAgents) {
-  if (InspectorTimelineAgent* timelineAgent =
-          instrumentingAgents->inspectorTimelineAgent())
-    timelineAgent->didCancelFrame();
-}
-
 void InspectorInstrumentation::didInvalidateLayoutImpl(
     InstrumentingAgents* instrumentingAgents,
     Frame* frame) {
@@ -674,20 +660,6 @@ void InspectorInstrumentation::didScrollLayerImpl(
   if (InspectorTimelineAgent* timelineAgent =
           instrumentingAgents->inspectorTimelineAgent())
     timelineAgent->didScroll();
-}
-
-void InspectorInstrumentation::willCompositeImpl(
-    InstrumentingAgents* instrumentingAgents) {
-  if (InspectorTimelineAgent* timelineAgent =
-          instrumentingAgents->inspectorTimelineAgent())
-    timelineAgent->willComposite();
-}
-
-void InspectorInstrumentation::didCompositeImpl(
-    InstrumentingAgents* instrumentingAgents) {
-  if (InspectorTimelineAgent* timelineAgent =
-          instrumentingAgents->inspectorTimelineAgent())
-    timelineAgent->didComposite();
 }
 
 InspectorInstrumentationCookie

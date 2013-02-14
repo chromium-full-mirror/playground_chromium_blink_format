@@ -190,8 +190,6 @@ class InspectorInstrumentation {
   static InspectorInstrumentationCookie willFireTimer(ScriptExecutionContext*,
                                                       int timerId);
   static void didFireTimer(const InspectorInstrumentationCookie&);
-  static void didBeginFrame(Page*);
-  static void didCancelFrame(Page*);
   static void didInvalidateLayout(Frame*);
   static InspectorInstrumentationCookie willLayout(Frame*);
   static void didLayout(const InspectorInstrumentationCookie&, RenderObject*);
@@ -608,8 +606,6 @@ class InspectorInstrumentation {
   static InspectorInstrumentationCookie
   willFireTimerImpl(InstrumentingAgents*, int timerId, ScriptExecutionContext*);
   static void didFireTimerImpl(const InspectorInstrumentationCookie&);
-  static void didBeginFrameImpl(InstrumentingAgents*);
-  static void didCancelFrameImpl(InstrumentingAgents*);
   static void didInvalidateLayoutImpl(InstrumentingAgents*, Frame*);
   static InspectorInstrumentationCookie willLayoutImpl(InstrumentingAgents*,
                                                        Frame*);
@@ -629,8 +625,6 @@ class InspectorInstrumentation {
   static void didPaintImpl(const InspectorInstrumentationCookie&,
                            GraphicsContext*,
                            const LayoutRect&);
-  static void willCompositeImpl(InstrumentingAgents*);
-  static void didCompositeImpl(InstrumentingAgents*);
   static InspectorInstrumentationCookie willRecalculateStyleImpl(
       InstrumentingAgents*,
       Frame*);
@@ -1519,28 +1513,6 @@ inline void InspectorInstrumentation::didFireTimer(
 #endif
 }
 
-inline void InspectorInstrumentation::didBeginFrame(Page* page) {
-#if ENABLE(INSPECTOR)
-  FAST_RETURN_IF_NO_FRONTENDS(void());
-  if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForPage(page))
-    didBeginFrameImpl(instrumentingAgents);
-#else
-  UNUSED_PARAM(page);
-#endif
-}
-
-inline void InspectorInstrumentation::didCancelFrame(Page* page) {
-#if ENABLE(INSPECTOR)
-  FAST_RETURN_IF_NO_FRONTENDS(void());
-  if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForPage(page))
-    didCancelFrameImpl(instrumentingAgents);
-#else
-  UNUSED_PARAM(page);
-#endif
-}
-
 inline void InspectorInstrumentation::didInvalidateLayout(Frame* frame) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(void());
@@ -1663,28 +1635,6 @@ inline void InspectorInstrumentation::didScrollLayer(Frame* frame) {
     didScrollLayerImpl(instrumentingAgents);
 #else
   UNUSED_PARAM(frame);
-#endif
-}
-
-inline void InspectorInstrumentation::willComposite(Page* page) {
-#if ENABLE(INSPECTOR)
-  FAST_RETURN_IF_NO_FRONTENDS(void());
-  if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForPage(page))
-    willCompositeImpl(instrumentingAgents);
-#else
-  UNUSED_PARAM(page);
-#endif
-}
-
-inline void InspectorInstrumentation::didComposite(Page* page) {
-#if ENABLE(INSPECTOR)
-  FAST_RETURN_IF_NO_FRONTENDS(void());
-  if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForPage(page))
-    didCompositeImpl(instrumentingAgents);
-#else
-  UNUSED_PARAM(page);
 #endif
 }
 
