@@ -48,7 +48,7 @@ static JSValue getNamedItems(ExecState* exec,
                                  namedItems);
 
   if (namedItems.isEmpty())
-    return jsUndefined();
+    return jsNull();
   if (namedItems.size() == 1)
     return toJS(exec, collection->globalObject(), namedItems[0].get());
 
