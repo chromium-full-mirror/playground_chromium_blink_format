@@ -172,7 +172,9 @@ RTCPeerConnection::RTCPeerConnection(ScriptExecutionContext* context,
   }
 }
 
-RTCPeerConnection::~RTCPeerConnection() {}
+RTCPeerConnection::~RTCPeerConnection() {
+  stop();
+}
 
 void RTCPeerConnection::createOffer(
     PassRefPtr<RTCSessionDescriptionCallback> successCallback,
@@ -633,6 +635,9 @@ ScriptExecutionContext* RTCPeerConnection::scriptExecutionContext() const {
 }
 
 void RTCPeerConnection::stop() {
+  if (m_stopped)
+    return;
+
   m_stopped = true;
   m_iceConnectionState = IceConnectionStateClosed;
   m_signalingState = SignalingStateClosed;
