@@ -10795,6 +10795,11 @@ inline void CSSParser::detectDashToken(int length) {
 #endif
   } else if (length == 12 && isEqualToCSSIdentifier(name + 1, "webkit-calc"))
     m_token = CALCFUNCTION;
+#if ENABLE(SHADOW_DOM)
+  else if (length == 19 &&
+           isEqualToCSSIdentifier(name + 1, "webkit-distributed"))
+    m_token = DISTRIBUTEDFUNCTION;
+#endif
 }
 
 template <typename CharacterType>
@@ -11898,14 +11903,15 @@ QualifiedName CSSParser::determineNameInNamespace(
                        m_styleSheet->determineNamespace(prefix));
 }
 
-void CSSParser::updateSpecifiersWithNamespaceIfNeeded(
+CSSParserSelector* CSSParser::rewriteSpecifiersWithNamespaceIfNeeded(
     CSSParserSelector* specifiers) {
   if (m_defaultNamespace != starAtom || specifiers->isCustomPseudoElement())
-    updateSpecifiersWithElementName(nullAtom, starAtom, specifiers,
-                                    /*tagIsForNamespaceRule*/ true);
+    return rewriteSpecifiersWithElementName(nullAtom, starAtom, specifiers,
+                                            /*tagIsForNamespaceRule*/ true);
+  return specifiers;
 }
 
-void CSSParser::updateSpecifiersWithElementName(
+CSSParserSelector* CSSParser::rewriteSpecifiersWithElementName(
     const AtomicString& namespacePrefix,
     const AtomicString& elementName,
     CSSParserSelector* specifiers,
@@ -11916,14 +11922,30 @@ void CSSParser::updateSpecifiersWithElementName(
           : m_defaultNamespace;
   QualifiedName tag(namespacePrefix, elementName, determinedNamespace);
 
+#if ENABLE(SHADOW_DOM)
+  if (specifiers->isDistributedPseudoElement()) {
+    CSSParserSelector* argumentSelector =
+        specifiers->functionArgumentSelector();
+    ASSERT(argumentSelector);
+    CSSParserSelector* end = argumentSelector;
+    while (end->tagHistory())
+      end = end->tagHistory();
+    OwnPtr<CSSParserSelector> elementNameSelector =
+        adoptPtr(new CSSParserSelector(tag));
+    end->setTagHistory(elementNameSelector.release());
+    end->setRelation(CSSSelector::ShadowDistributed);
+    return argumentSelector;
+  }
+#endif
+
   if (!specifiers->isCustomPseudoElement()) {
     if (tag == anyQName())
-      return;
+      return specifiers;
 #if ENABLE(VIDEO_TRACK)
     if (!(specifiers->pseudoType() == CSSSelector::PseudoCue))
 #endif
       specifiers->prependTagSelector(tag, tagIsForNamespaceRule);
-    return;
+    return specifiers;
   }
 
   CSSParserSelector* lastShadowDescendant = specifiers;
@@ -11938,7 +11960,7 @@ void CSSParser::updateSpecifiersWithElementName(
     if (tag != anyQName())
       lastShadowDescendant->tagHistory()->prependTagSelector(
           tag, tagIsForNamespaceRule);
-    return;
+    return specifiers;
   }
 
   // For shadow-ID pseudo-elements to be correctly matched, the ShadowDescendant
@@ -11949,9 +11971,10 @@ void CSSParser::updateSpecifiersWithElementName(
       adoptPtr(new CSSParserSelector(tag));
   lastShadowDescendant->setTagHistory(elementNameSelector.release());
   lastShadowDescendant->setRelation(CSSSelector::ShadowDescendant);
+  return specifiers;
 }
 
-CSSParserSelector* CSSParser::updateSpecifiers(
+CSSParserSelector* CSSParser::rewriteSpecifiers(
     CSSParserSelector* specifiers,
     CSSParserSelector* newSpecifier) {
 #if ENABLE(VIDEO_TRACK)

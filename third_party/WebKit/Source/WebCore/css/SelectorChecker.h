@@ -61,6 +61,7 @@ class SelectorChecker {
     SharingRules
   };
   explicit SelectorChecker(Document*, Mode);
+  enum BehaviorAtBoundary { DoesNotCrossBoundary, CrossesBoundary };
 
   struct SelectorCheckingContext {
     // Initial selector constructor
@@ -75,7 +76,8 @@ class SelectorChecker {
           elementStyle(0),
           isSubSelector(false),
           hasScrollbarPseudo(false),
-          hasSelectionPseudo(false) {}
+          hasSelectionPseudo(false),
+          behaviorAtBoundary(DoesNotCrossBoundary) {}
 
     const CSSSelector* selector;
     Element* element;
@@ -86,6 +88,7 @@ class SelectorChecker {
     bool isSubSelector;
     bool hasScrollbarPseudo;
     bool hasSelectionPseudo;
+    BehaviorAtBoundary behaviorAtBoundary;
   };
 
   bool matches(const CSSSelector*,

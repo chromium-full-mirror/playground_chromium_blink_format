@@ -80,7 +80,10 @@ class CSSSelector {
     DirectAdjacent,
     IndirectAdjacent,
     SubSelector,
-    ShadowDescendant
+    ShadowDescendant,
+#if ENABLE(SHADOW_DOM)
+    ShadowDistributed
+#endif
   };
 
   enum PseudoType {
@@ -166,7 +169,10 @@ class CSSSelector {
     PseudoPastCue,
 #endif
 #if ENABLE(IFRAME_SEAMLESS)
-    PseudoSeamlessDocument
+    PseudoSeamlessDocument,
+#endif
+#if ENABLE(SHADOW_DOM)
+    PseudoDistributed
 #endif
   };
 
@@ -229,6 +235,10 @@ class CSSSelector {
   bool isCustomPseudoElement() const;
   bool isSiblingSelector() const;
   bool isAttributeSelector() const;
+#if ENABLE(SHADOW_DOM)
+  bool isDistributedPseudoElement() const;
+  bool isShadowDistributed() const;
+#endif
 
   Relation relation() const { return static_cast<Relation>(m_relation); }
 
@@ -330,6 +340,16 @@ inline bool CSSSelector::isAttributeSelector() const {
          m_match == CSSSelector::Contain || m_match == CSSSelector::Begin ||
          m_match == CSSSelector::End;
 }
+
+#if ENABLE(SHADOW_DOM)
+inline bool CSSSelector::isDistributedPseudoElement() const {
+  return m_match == PseudoElement && pseudoType() == PseudoDistributed;
+}
+
+inline bool CSSSelector::isShadowDistributed() const {
+  return m_relation == CSSSelector::ShadowDistributed;
+}
+#endif
 
 inline void CSSSelector::setValue(const AtomicString& value) {
   ASSERT(m_match != Tag);

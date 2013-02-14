@@ -497,7 +497,8 @@ void StyleResolver::collectMatchingRules(const MatchRequest& matchRequest,
   TreeScope* treeScope = element->treeScope();
   if (!MatchingUARulesScope::isMatchingUARules() &&
       !treeScope->applyAuthorStyles() &&
-      (!matchRequest.scope || matchRequest.scope->treeScope() != treeScope))
+      (!matchRequest.scope || matchRequest.scope->treeScope() != treeScope) &&
+      matchRequest.behaviorAtBoundary == SelectorChecker::DoesNotCrossBoundary)
     return;
 
   // We need to collect the rules for id, class, tag, and everything else into a
@@ -672,6 +673,14 @@ void StyleResolver::matchAuthorRules(MatchResult& result,
   RuleRange ruleRange = result.ranges.authorRuleRange();
   collectMatchingRules(matchRequest, ruleRange);
   collectMatchingRulesForRegion(matchRequest, ruleRange);
+#if ENABLE(SHADOW_DOM)
+  Vector<MatchRequest> matchRequests;
+  m_ruleSets.shadowDistributedRules().collectMatchRequests(includeEmptyRules,
+                                                           matchRequests);
+  for (size_t i = 0; i < matchRequests.size(); ++i)
+    collectMatchingRules(matchRequests[i], ruleRange);
+#endif
+
   sortAndTransferMatchedRules(result);
 
   matchScopedAuthorRules(result, includeEmptyRules);
@@ -716,7 +725,8 @@ void StyleResolver::collectMatchingRulesForList(
   // Ancestor identifier filter won't be up-to-date in that case and we can't
   // use the fast path.
   bool canUseFastReject =
-      m_selectorFilter.parentStackIsConsistent(state.parentNode());
+      m_selectorFilter.parentStackIsConsistent(state.parentNode()) &&
+      matchRequest.behaviorAtBoundary == SelectorChecker::DoesNotCrossBoundary;
 
   unsigned size = rules->size();
   for (unsigned i = 0; i < size; ++i) {
@@ -730,7 +740,8 @@ void StyleResolver::collectMatchingRulesForList(
     InspectorInstrumentationCookie cookie =
         InspectorInstrumentation::willMatchRule(document(), rule, this);
     PseudoId dynamicPseudo = NOPSEUDO;
-    if (ruleMatches(ruleData, matchRequest.scope, dynamicPseudo)) {
+    if (ruleMatches(ruleData, matchRequest.scope, dynamicPseudo,
+                    matchRequest.behaviorAtBoundary)) {
       // If the rule has no properties to apply, then ignore it in the non-debug
       // mode.
       const StylePropertySet* properties = rule->properties();
@@ -2342,9 +2353,11 @@ PassRefPtr<CSSRuleList> StyleResolver::pseudoStyleRulesForElement(
   return m_state.takeRuleList();
 }
 
-inline bool StyleResolver::ruleMatches(const RuleData& ruleData,
-                                       const ContainerNode* scope,
-                                       PseudoId& dynamicPseudo) {
+inline bool StyleResolver::ruleMatches(
+    const RuleData& ruleData,
+    const ContainerNode* scope,
+    PseudoId& dynamicPseudo,
+    SelectorChecker::BehaviorAtBoundary behaviorAtBoundary) {
   State& state = m_state;
 
   if (ruleData.hasFastCheckableSelector()) {
@@ -2378,6 +2391,7 @@ inline bool StyleResolver::ruleMatches(const RuleData& ruleData,
   context.elementStyle = state.style();
   context.scope = scope;
   context.pseudoStyle = state.pseudoStyle();
+  context.behaviorAtBoundary = behaviorAtBoundary;
   SelectorChecker::Match match = selectorChecker.match(
       context, dynamicPseudo, DOMSiblingTraversalStrategy());
   if (match != SelectorChecker::SelectorMatches)
