@@ -111,8 +111,8 @@ static String keyIdentifierForBlackBerryCharacter(unsigned character) {
   }
 }
 
-static int windowsKeyCodeForBlackBerryCharacter(unsigned character) {
-  switch (character) {
+static int windowsKeyCodeForBlackBerryKeycode(unsigned keycode) {
+  switch (keycode) {
     case KEYCODE_RETURN:
     case KEYCODE_KP_ENTER:
       return VK_RETURN;  // (0D) Return key
@@ -444,11 +444,15 @@ PlatformKeyboardEvent::PlatformKeyboardEvent(
           event.shiftActive() || (event.character() == KEYCODE_BACK_TAB),
           event.ctrlActive(),
           event.altActive(),
-          false,
+          event.metaActive(),
           currentTime()),
       m_keyIdentifier(keyIdentifierForBlackBerryCharacter(event.character())),
-      m_windowsVirtualKeyCode(
-          windowsKeyCodeForBlackBerryCharacter(event.character())),
+      m_windowsVirtualKeyCode(windowsKeyCodeForBlackBerryKeycode(
+          event.keycode() ? event.keycode()
+                          : event.character()))  // if keycode isn't valid, use
+                                                 // character as it's
+                                                 // unconverted.
+      ,
       m_autoRepeat(false),
       m_isKeypad(false),
       m_unmodifiedCharacter(event.character()) {
