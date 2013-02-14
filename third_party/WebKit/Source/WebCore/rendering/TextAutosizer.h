@@ -60,10 +60,18 @@ class TextAutosizer {
 
   explicit TextAutosizer(Document*);
 
+  void processClusterInternal(TextAutosizingClusterInfo&,
+                              RenderBlock* container,
+                              RenderObject* subtreeRoot,
+                              const TextAutosizingWindowInfo&,
+                              float textWidth,
+                              bool shouldBeAutosized);
   void processCluster(TextAutosizingClusterInfo&,
                       RenderBlock* container,
                       RenderObject* subtreeRoot,
                       const TextAutosizingWindowInfo&);
+  void processCompositeCluster(Vector<TextAutosizingClusterInfo>&,
+                               const TextAutosizingWindowInfo&);
   void processContainer(float multiplier,
                         RenderBlock* container,
                         TextAutosizingClusterInfo&,
@@ -89,6 +97,9 @@ class TextAutosizer {
   static bool contentHeightIsConstrained(const RenderBlock* container);
   static bool clusterShouldBeAutosized(TextAutosizingClusterInfo&,
                                        float blockWidth);
+  static bool compositeClusterShouldBeAutosized(
+      Vector<TextAutosizingClusterInfo>&,
+      float blockWidth);
   static void measureDescendantTextWidth(const RenderBlock* container,
                                          TextAutosizingClusterInfo&,
                                          float minTextWidth,
