@@ -34,7 +34,7 @@
 namespace WebCore {
 
 class Attribute;
-class ElementData;
+class ShareableElementData;
 class ShareableElementDataCacheEntry;
 
 class DocumentSharedObjectPool {
@@ -44,7 +44,7 @@ class DocumentSharedObjectPool {
   }
   ~DocumentSharedObjectPool();
 
-  PassRefPtr<ElementData> cachedShareableElementDataWithAttributes(
+  PassRefPtr<ShareableElementData> cachedShareableElementDataWithAttributes(
       const Vector<Attribute>&);
 
  private:

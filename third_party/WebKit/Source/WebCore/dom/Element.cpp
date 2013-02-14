@@ -1049,7 +1049,7 @@ void Element::parserSetAttributes(
             ->cachedShareableElementDataWithAttributes(filteredAttributes);
   else
     m_elementData =
-        ElementData::createShareableWithAttributes(filteredAttributes);
+        ShareableElementData::createWithAttributes(filteredAttributes);
 
   // Iterate over the set of attributes we already have on the stack in case
   // attributeChanged mutates m_elementData.
@@ -1762,7 +1762,7 @@ PassRefPtr<Attr> Element::setAttributeNode(Attr* attrNode, ExceptionCode& ec) {
   }
 
   updateInvalidAttributes();
-  ElementData* elementData = ensureUniqueElementData();
+  UniqueElementData* elementData = ensureUniqueElementData();
 
   size_t index = elementData->getAttributeItemIndex(attrNode->qualifiedName());
   if (index != notFound) {
@@ -1846,7 +1846,7 @@ void Element::removeAttributeInternal(
     SynchronizationOfLazyAttribute inSynchronizationOfLazyAttribute) {
   ASSERT_WITH_SECURITY_IMPLICATION(index < attributeCount());
 
-  ElementData* elementData = ensureUniqueElementData();
+  UniqueElementData* elementData = ensureUniqueElementData();
 
   QualifiedName name = elementData->attributeItem(index)->name();
   AtomicString valueBeingRemoved = elementData->attributeItem(index)->value();
@@ -2843,7 +2843,8 @@ void Element::cloneAttributesFromElement(const Element& other) {
       (!other.m_elementData->inlineStyle() ||
        !other.m_elementData->inlineStyle()->hasCSSOMWrapper()))
     const_cast<Element&>(other).m_elementData =
-        other.m_elementData->makeShareableCopy();
+        static_cast<const UniqueElementData*>(other.m_elementData.get())
+            ->makeShareableCopy();
 
   if (!other.m_elementData->isUnique())
     m_elementData = other.m_elementData;
@@ -2864,9 +2865,12 @@ void Element::cloneDataFromElement(const Element& other) {
 
 void Element::createUniqueElementData() {
   if (!m_elementData)
-    m_elementData = ElementData::createUnique();
-  else
-    m_elementData = m_elementData->makeUniqueCopy();
+    m_elementData = UniqueElementData::create();
+  else {
+    ASSERT(!m_elementData->isUnique());
+    m_elementData = static_cast<ShareableElementData*>(m_elementData.get())
+                        ->makeUniqueCopy();
+  }
 }
 
 void Element::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
@@ -2937,14 +2941,14 @@ static size_t sizeForShareableElementDataWithAttributeCount(unsigned count) {
          sizeof(Attribute) * count;
 }
 
-PassRefPtr<ElementData> ElementData::createShareableWithAttributes(
+PassRefPtr<ShareableElementData> ShareableElementData::createWithAttributes(
     const Vector<Attribute>& attributes) {
   void* slot = WTF::fastMalloc(
       sizeForShareableElementDataWithAttributeCount(attributes.size()));
   return adoptRef(new (slot) ShareableElementData(attributes));
 }
 
-PassRefPtr<ElementData> ElementData::createUnique() {
+PassRefPtr<UniqueElementData> UniqueElementData::create() {
   return adoptRef(new UniqueElementData);
 }
 
@@ -3012,7 +3016,7 @@ UniqueElementData::UniqueElementData(const ShareableElementData& other)
     m_attributeVector.uncheckedAppend(other.immutableAttributeArray()[i]);
 }
 
-PassRefPtr<ElementData> ElementData::makeUniqueCopy() const {
+PassRefPtr<UniqueElementData> ElementData::makeUniqueCopy() const {
   if (isUnique())
     return adoptRef(
         new UniqueElementData(static_cast<const UniqueElementData&>(*this)));
@@ -3020,19 +3024,10 @@ PassRefPtr<ElementData> ElementData::makeUniqueCopy() const {
       new UniqueElementData(static_cast<const ShareableElementData&>(*this)));
 }
 
-PassRefPtr<ElementData> ElementData::makeShareableCopy() const {
-  ASSERT(isUnique());
+PassRefPtr<ShareableElementData> UniqueElementData::makeShareableCopy() const {
   void* slot = WTF::fastMalloc(sizeForShareableElementDataWithAttributeCount(
       mutableAttributeVector().size()));
-  return adoptRef(new (slot) ShareableElementData(
-      static_cast<const UniqueElementData&>(*this)));
-}
-
-void ElementData::setPresentationAttributeStyle(
-    PassRefPtr<StylePropertySet> style) const {
-  ASSERT(m_isUnique);
-  static_cast<const UniqueElementData*>(this)->m_presentationAttributeStyle =
-      style;
+  return adoptRef(new (slot) ShareableElementData(*this));
 }
 
 void ElementData::addAttribute(const Attribute& attribute) {

@@ -57,14 +57,14 @@ class ShareableElementDataCacheKey {
 class ShareableElementDataCacheEntry {
  public:
   ShareableElementDataCacheEntry(const ShareableElementDataCacheKey& k,
-                                 PassRefPtr<ElementData> v)
+                                 PassRefPtr<ShareableElementData> v)
       : key(k), value(v) {}
 
   ShareableElementDataCacheKey key;
-  RefPtr<ElementData> value;
+  RefPtr<ShareableElementData> value;
 };
 
-PassRefPtr<ElementData>
+PassRefPtr<ShareableElementData>
 DocumentSharedObjectPool::cachedShareableElementDataWithAttributes(
     const Vector<Attribute>& attributes) {
   ASSERT(!attributes.isEmpty());
@@ -77,11 +77,11 @@ DocumentSharedObjectPool::cachedShareableElementDataWithAttributes(
   if (cacheIterator->value && cacheIterator->value->key != cacheKey)
     cacheHash = 0;
 
-  RefPtr<ElementData> elementData;
+  RefPtr<ShareableElementData> elementData;
   if (cacheHash && cacheIterator->value)
     elementData = cacheIterator->value->value;
   else
-    elementData = ElementData::createShareableWithAttributes(attributes);
+    elementData = ShareableElementData::createWithAttributes(attributes);
 
   if (!cacheHash || cacheIterator->value)
     return elementData.release();
