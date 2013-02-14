@@ -43,23 +43,16 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-static bool isStartTag(const HTMLToken& token) {
-  return token.type() == HTMLToken::StartTag;
+static bool isStartTag(HTMLToken::Type type) {
+  return type == HTMLToken::StartTag;
 }
 
-static bool isStartOrEndTag(const HTMLToken& token) {
-  return token.type() == HTMLToken::EndTag || isStartTag(token);
+static bool isStartOrEndTag(HTMLToken::Type type) {
+  return type == HTMLToken::EndTag || isStartTag(type);
 }
 
-enum HTMLTagIdentifier {
-  ImgTagId,
-  InputTagId,
-  LinkTagId,
-  ScriptTagId,
-  UnknownTagId,
-};
-
-static HTMLTagIdentifier identifierFor(const AtomicString& tagName) {
+TokenPreloadScanner::TagId TokenPreloadScanner::identifierFor(
+    const AtomicString& tagName) {
   if (tagName == imgTag)
     return ImgTagId;
   if (tagName == inputTag)
@@ -68,10 +61,16 @@ static HTMLTagIdentifier identifierFor(const AtomicString& tagName) {
     return LinkTagId;
   if (tagName == scriptTag)
     return ScriptTagId;
+  if (tagName == styleTag)
+    return StyleTagId;
+  if (tagName == baseTag)
+    return BaseTagId;
+  if (tagName == templateTag)
+    return TemplateTagId;
   return UnknownTagId;
 }
 
-static String inititatorFor(HTMLTagIdentifier tagId) {
+String TokenPreloadScanner::inititatorFor(TagId tagId) {
   switch (tagId) {
     case ImgTagId:
       return "img";
@@ -82,6 +81,9 @@ static String inititatorFor(HTMLTagIdentifier tagId) {
     case ScriptTagId:
       return "script";
     case UnknownTagId:
+    case StyleTagId:
+    case BaseTagId:
+    case TemplateTagId:
       ASSERT_NOT_REACHED();
       return "unknown";
   }
@@ -89,9 +91,9 @@ static String inititatorFor(HTMLTagIdentifier tagId) {
   return "unknown";
 }
 
-class StartTagScanner {
+class TokenPreloadScanner::StartTagScanner {
  public:
-  explicit StartTagScanner(HTMLTagIdentifier tagId)
+  explicit StartTagScanner(TagId tagId)
       : m_tagId(tagId),
         m_linkIsStyleSheet(false),
         m_linkMediaAttributeIsScreen(true),
@@ -100,7 +102,7 @@ class StartTagScanner {
   void processAttributes(const HTMLToken::AttributeList& attributes) {
     ASSERT(isMainThread());
 
-    if (m_tagId == UnknownTagId)
+    if (m_tagId >= UnknownTagId)
       return;
 
     for (HTMLToken::AttributeList::const_iterator iter = attributes.begin();
@@ -220,7 +222,7 @@ class StartTagScanner {
            equalIgnoringCase(m_crossOriginMode, "use-credentials");
   }
 
-  HTMLTagIdentifier m_tagId;
+  TagId m_tagId;
   String m_urlToLoad;
   String m_charset;
   String m_crossOriginMode;
@@ -242,11 +244,10 @@ TokenPreloadScanner::TokenPreloadScanner(const KURL& documentURL)
 TokenPreloadScanner::~TokenPreloadScanner() {}
 
 #if ENABLE(TEMPLATE_ELEMENT)
-bool TokenPreloadScanner::processPossibleTemplateTag(
-    const AtomicString& tagName,
-    const HTMLToken& token) {
-  if (isStartOrEndTag(token) && tagName == templateTag) {
-    if (isStartTag(token))
+bool TokenPreloadScanner::processPossibleTemplateTag(TagId tagId,
+                                                     HTMLToken::Type type) {
+  if (isStartOrEndTag(type) && tagId == TemplateTagId) {
+    if (isStartTag(type))
       m_templateCount++;
     else
       m_templateCount--;
@@ -257,13 +258,13 @@ bool TokenPreloadScanner::processPossibleTemplateTag(
 }
 #endif
 
-bool TokenPreloadScanner::processPossibleStyleTag(const AtomicString& tagName,
-                                                  const HTMLToken& token) {
-  ASSERT(isStartOrEndTag(token));
-  if (tagName != styleTag)
+bool TokenPreloadScanner::processPossibleStyleTag(TagId tagId,
+                                                  HTMLToken::Type type) {
+  ASSERT(isStartOrEndTag(type));
+  if (tagId != StyleTagId)
     return false;
 
-  m_inStyle = isStartTag(token);
+  m_inStyle = isStartTag(type);
 
   if (!m_inStyle)
     m_cssScanner.reset();
@@ -271,10 +272,10 @@ bool TokenPreloadScanner::processPossibleStyleTag(const AtomicString& tagName,
   return true;
 }
 
-bool TokenPreloadScanner::processPossibleBaseTag(const AtomicString& tagName,
+bool TokenPreloadScanner::processPossibleBaseTag(TagId tagId,
                                                  const HTMLToken& token) {
-  ASSERT(isStartTag(token));
-  if (tagName != baseTag)
+  ASSERT(isStartTag(token.type()));
+  if (tagId != BaseTagId)
     return false;
 
   // The first <base> element is the one that wins.
@@ -305,22 +306,24 @@ void TokenPreloadScanner::scan(const HTMLToken& token,
     return m_cssScanner.scan(characters.begin(), characters.end(), requests);
   }
 
-  if (!isStartOrEndTag(token))
+  if (!isStartOrEndTag(token.type()))
     return;
 
   AtomicString tagName(token.name());
+  TagId tagId = identifierFor(tagName);
+
 #if ENABLE(TEMPLATE_ELEMENT)
-  if (processPossibleTemplateTag(tagName, token))
+  if (processPossibleTemplateTag(tagId, token.type()))
     return;
 #endif
-  if (processPossibleStyleTag(tagName, token))
+  if (processPossibleStyleTag(tagId, token.type()))
     return;
-  if (!isStartTag(token))
+  if (!isStartTag(token.type()))
     return;
-  if (processPossibleBaseTag(tagName, token))
+  if (processPossibleBaseTag(tagId, token))
     return;
 
-  StartTagScanner scanner(identifierFor(tagName));
+  StartTagScanner scanner(tagId);
   scanner.processAttributes(token.attributes());
   OwnPtr<PreloadRequest> request =
       scanner.createPreloadRequest(m_predictedBaseElementURL);
@@ -350,7 +353,7 @@ void HTMLPreloadScanner::scan(HTMLResourcePreloader* preloader,
 
   Vector<OwnPtr<PreloadRequest>> requests;
   while (m_tokenizer->nextToken(m_source, m_token)) {
-    if (isStartTag(m_token))
+    if (isStartTag(m_token.type()))
       m_tokenizer->updateStateFor(AtomicString(m_token.name()));
     m_scanner.scan(m_token, requests);
     m_token.clear();
