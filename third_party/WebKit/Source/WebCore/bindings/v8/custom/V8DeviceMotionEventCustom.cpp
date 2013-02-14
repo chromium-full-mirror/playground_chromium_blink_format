@@ -140,7 +140,7 @@ RefPtr<DeviceMotionData::RotationRate> readRotationRateArgument(
 
 }  // namespace
 
-v8::Handle<v8::Value> V8DeviceMotionEvent::accelerationAccessorGetter(
+v8::Handle<v8::Value> V8DeviceMotionEvent::accelerationAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   v8::Handle<v8::Object> holder = info.Holder();
@@ -152,7 +152,7 @@ v8::Handle<v8::Value> V8DeviceMotionEvent::accelerationAccessorGetter(
 }
 
 v8::Handle<v8::Value>
-V8DeviceMotionEvent::accelerationIncludingGravityAccessorGetter(
+V8DeviceMotionEvent::accelerationIncludingGravityAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   v8::Handle<v8::Object> holder = info.Holder();
@@ -164,7 +164,7 @@ V8DeviceMotionEvent::accelerationIncludingGravityAccessorGetter(
       info.GetIsolate());
 }
 
-v8::Handle<v8::Value> V8DeviceMotionEvent::rotationRateAccessorGetter(
+v8::Handle<v8::Value> V8DeviceMotionEvent::rotationRateAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   v8::Handle<v8::Object> holder = info.Holder();
@@ -175,7 +175,7 @@ v8::Handle<v8::Value> V8DeviceMotionEvent::rotationRateAccessorGetter(
                                   info.GetIsolate());
 }
 
-v8::Handle<v8::Value> V8DeviceMotionEvent::intervalAccessorGetter(
+v8::Handle<v8::Value> V8DeviceMotionEvent::intervalAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   v8::Handle<v8::Object> holder = info.Holder();

@@ -119,7 +119,7 @@ v8::Handle<v8::Value> V8HTMLOptionsCollection::addCallback(
   return v8::Undefined();
 }
 
-void V8HTMLOptionsCollection::lengthAccessorSetter(
+void V8HTMLOptionsCollection::lengthAttrSetterCustom(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {

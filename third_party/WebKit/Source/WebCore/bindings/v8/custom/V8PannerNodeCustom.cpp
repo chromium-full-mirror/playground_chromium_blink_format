@@ -37,9 +37,9 @@
 
 namespace WebCore {
 
-void V8PannerNode::panningModelAccessorSetter(v8::Local<v8::String> name,
-                                              v8::Local<v8::Value> value,
-                                              const v8::AccessorInfo& info) {
+void V8PannerNode::panningModelAttrSetterCustom(v8::Local<v8::String> name,
+                                                v8::Local<v8::Value> value,
+                                                const v8::AccessorInfo& info) {
   PannerNode* imp = V8PannerNode::toNative(info.Holder());
 
 #if ENABLE(LEGACY_WEB_AUDIO)
@@ -64,9 +64,9 @@ void V8PannerNode::panningModelAccessorSetter(v8::Local<v8::String> name,
   throwError(v8TypeError, "Illegal panningModel", info.GetIsolate());
 }
 
-void V8PannerNode::distanceModelAccessorSetter(v8::Local<v8::String> name,
-                                               v8::Local<v8::Value> value,
-                                               const v8::AccessorInfo& info) {
+void V8PannerNode::distanceModelAttrSetterCustom(v8::Local<v8::String> name,
+                                                 v8::Local<v8::Value> value,
+                                                 const v8::AccessorInfo& info) {
   PannerNode* imp = V8PannerNode::toNative(info.Holder());
 
 #if ENABLE(LEGACY_WEB_AUDIO)

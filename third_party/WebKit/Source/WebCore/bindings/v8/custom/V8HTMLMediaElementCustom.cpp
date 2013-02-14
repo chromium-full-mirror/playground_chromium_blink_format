@@ -33,7 +33,7 @@
 
 namespace WebCore {
 
-void V8HTMLMediaElement::controllerAccessorSetter(
+void V8HTMLMediaElement::controllerAttrSetterCustom(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {

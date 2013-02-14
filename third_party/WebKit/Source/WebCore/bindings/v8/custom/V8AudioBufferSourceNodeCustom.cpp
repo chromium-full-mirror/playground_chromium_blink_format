@@ -39,7 +39,7 @@
 
 namespace WebCore {
 
-void V8AudioBufferSourceNode::bufferAccessorSetter(
+void V8AudioBufferSourceNode::bufferAttrSetterCustom(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {

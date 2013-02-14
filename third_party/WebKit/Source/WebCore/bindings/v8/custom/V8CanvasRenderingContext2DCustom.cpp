@@ -73,7 +73,7 @@ static PassRefPtr<CanvasStyle> toCanvasStyle(v8::Handle<v8::Value> value,
   return 0;
 }
 
-v8::Handle<v8::Value> V8CanvasRenderingContext2D::strokeStyleAccessorGetter(
+v8::Handle<v8::Value> V8CanvasRenderingContext2D::strokeStyleAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   CanvasRenderingContext2D* impl =
@@ -81,7 +81,7 @@ v8::Handle<v8::Value> V8CanvasRenderingContext2D::strokeStyleAccessorGetter(
   return toV8Object(impl->strokeStyle(), info.Holder(), info.GetIsolate());
 }
 
-void V8CanvasRenderingContext2D::strokeStyleAccessorSetter(
+void V8CanvasRenderingContext2D::strokeStyleAttrSetterCustom(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
@@ -93,7 +93,7 @@ void V8CanvasRenderingContext2D::strokeStyleAccessorSetter(
     impl->setStrokeStyle(toCanvasStyle(value, info.GetIsolate()));
 }
 
-v8::Handle<v8::Value> V8CanvasRenderingContext2D::fillStyleAccessorGetter(
+v8::Handle<v8::Value> V8CanvasRenderingContext2D::fillStyleAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   CanvasRenderingContext2D* impl =
@@ -101,7 +101,7 @@ v8::Handle<v8::Value> V8CanvasRenderingContext2D::fillStyleAccessorGetter(
   return toV8Object(impl->fillStyle(), info.Holder(), info.GetIsolate());
 }
 
-void V8CanvasRenderingContext2D::fillStyleAccessorSetter(
+void V8CanvasRenderingContext2D::fillStyleAttrSetterCustom(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {

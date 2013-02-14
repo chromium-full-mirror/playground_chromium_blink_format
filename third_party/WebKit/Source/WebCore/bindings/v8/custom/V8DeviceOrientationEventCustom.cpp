@@ -35,7 +35,7 @@
 
 namespace WebCore {
 
-v8::Handle<v8::Value> V8DeviceOrientationEvent::alphaAccessorGetter(
+v8::Handle<v8::Value> V8DeviceOrientationEvent::alphaAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   v8::Handle<v8::Object> holder = info.Holder();
@@ -45,7 +45,7 @@ v8::Handle<v8::Value> V8DeviceOrientationEvent::alphaAccessorGetter(
   return v8::Number::New(imp->orientation()->alpha());
 }
 
-v8::Handle<v8::Value> V8DeviceOrientationEvent::betaAccessorGetter(
+v8::Handle<v8::Value> V8DeviceOrientationEvent::betaAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   v8::Handle<v8::Object> holder = info.Holder();
@@ -55,7 +55,7 @@ v8::Handle<v8::Value> V8DeviceOrientationEvent::betaAccessorGetter(
   return v8::Number::New(imp->orientation()->beta());
 }
 
-v8::Handle<v8::Value> V8DeviceOrientationEvent::gammaAccessorGetter(
+v8::Handle<v8::Value> V8DeviceOrientationEvent::gammaAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   v8::Handle<v8::Object> holder = info.Holder();
@@ -65,7 +65,7 @@ v8::Handle<v8::Value> V8DeviceOrientationEvent::gammaAccessorGetter(
   return v8::Number::New(imp->orientation()->gamma());
 }
 
-v8::Handle<v8::Value> V8DeviceOrientationEvent::absoluteAccessorGetter(
+v8::Handle<v8::Value> V8DeviceOrientationEvent::absoluteAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   v8::Handle<v8::Object> holder = info.Holder();

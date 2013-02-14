@@ -45,9 +45,9 @@
 
 namespace WebCore {
 
-void V8Location::hashAccessorSetter(v8::Local<v8::String> name,
-                                    v8::Local<v8::Value> value,
-                                    const v8::AccessorInfo& info) {
+void V8Location::hashAttrSetterCustom(v8::Local<v8::String> name,
+                                      v8::Local<v8::Value> value,
+                                      const v8::AccessorInfo& info) {
   Location* impl = V8Location::toNative(info.Holder());
   BindingState* state = BindingState::instance();
 
@@ -57,9 +57,9 @@ void V8Location::hashAccessorSetter(v8::Local<v8::String> name,
   impl->setHash(hash, activeDOMWindow(state), firstDOMWindow(state));
 }
 
-void V8Location::hostAccessorSetter(v8::Local<v8::String> name,
-                                    v8::Local<v8::Value> value,
-                                    const v8::AccessorInfo& info) {
+void V8Location::hostAttrSetterCustom(v8::Local<v8::String> name,
+                                      v8::Local<v8::Value> value,
+                                      const v8::AccessorInfo& info) {
   Location* impl = V8Location::toNative(info.Holder());
   BindingState* state = BindingState::instance();
 
@@ -69,9 +69,9 @@ void V8Location::hostAccessorSetter(v8::Local<v8::String> name,
   impl->setHost(host, activeDOMWindow(state), firstDOMWindow(state));
 }
 
-void V8Location::hostnameAccessorSetter(v8::Local<v8::String> name,
-                                        v8::Local<v8::Value> value,
-                                        const v8::AccessorInfo& info) {
+void V8Location::hostnameAttrSetterCustom(v8::Local<v8::String> name,
+                                          v8::Local<v8::Value> value,
+                                          const v8::AccessorInfo& info) {
   Location* impl = V8Location::toNative(info.Holder());
   BindingState* state = BindingState::instance();
 
@@ -81,9 +81,9 @@ void V8Location::hostnameAccessorSetter(v8::Local<v8::String> name,
   impl->setHostname(hostname, activeDOMWindow(state), firstDOMWindow(state));
 }
 
-void V8Location::hrefAccessorSetter(v8::Local<v8::String> name,
-                                    v8::Local<v8::Value> value,
-                                    const v8::AccessorInfo& info) {
+void V8Location::hrefAttrSetterCustom(v8::Local<v8::String> name,
+                                      v8::Local<v8::Value> value,
+                                      const v8::AccessorInfo& info) {
   Location* impl = V8Location::toNative(info.Holder());
   BindingState* state = BindingState::instance();
 
@@ -93,9 +93,9 @@ void V8Location::hrefAccessorSetter(v8::Local<v8::String> name,
   impl->setHref(href, activeDOMWindow(state), firstDOMWindow(state));
 }
 
-void V8Location::pathnameAccessorSetter(v8::Local<v8::String> name,
-                                        v8::Local<v8::Value> value,
-                                        const v8::AccessorInfo& info) {
+void V8Location::pathnameAttrSetterCustom(v8::Local<v8::String> name,
+                                          v8::Local<v8::Value> value,
+                                          const v8::AccessorInfo& info) {
   Location* impl = V8Location::toNative(info.Holder());
   BindingState* state = BindingState::instance();
 
@@ -105,9 +105,9 @@ void V8Location::pathnameAccessorSetter(v8::Local<v8::String> name,
   impl->setPathname(pathname, activeDOMWindow(state), firstDOMWindow(state));
 }
 
-void V8Location::portAccessorSetter(v8::Local<v8::String> name,
-                                    v8::Local<v8::Value> value,
-                                    const v8::AccessorInfo& info) {
+void V8Location::portAttrSetterCustom(v8::Local<v8::String> name,
+                                      v8::Local<v8::Value> value,
+                                      const v8::AccessorInfo& info) {
   Location* impl = V8Location::toNative(info.Holder());
   BindingState* state = BindingState::instance();
 
@@ -117,9 +117,9 @@ void V8Location::portAccessorSetter(v8::Local<v8::String> name,
   impl->setPort(port, activeDOMWindow(state), firstDOMWindow(state));
 }
 
-void V8Location::protocolAccessorSetter(v8::Local<v8::String> name,
-                                        v8::Local<v8::Value> value,
-                                        const v8::AccessorInfo& info) {
+void V8Location::protocolAttrSetterCustom(v8::Local<v8::String> name,
+                                          v8::Local<v8::Value> value,
+                                          const v8::AccessorInfo& info) {
   Location* impl = V8Location::toNative(info.Holder());
   BindingState* state = BindingState::instance();
 
@@ -133,9 +133,9 @@ void V8Location::protocolAccessorSetter(v8::Local<v8::String> name,
     setDOMException(ec, info.GetIsolate());
 }
 
-void V8Location::searchAccessorSetter(v8::Local<v8::String> name,
-                                      v8::Local<v8::Value> value,
-                                      const v8::AccessorInfo& info) {
+void V8Location::searchAttrSetterCustom(v8::Local<v8::String> name,
+                                        v8::Local<v8::Value> value,
+                                        const v8::AccessorInfo& info) {
   Location* impl = V8Location::toNative(info.Holder());
   BindingState* state = BindingState::instance();
 
@@ -145,7 +145,7 @@ void V8Location::searchAccessorSetter(v8::Local<v8::String> name,
   impl->setSearch(search, activeDOMWindow(state), firstDOMWindow(state));
 }
 
-v8::Handle<v8::Value> V8Location::reloadAccessorGetter(
+v8::Handle<v8::Value> V8Location::reloadAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   v8::Isolate* isolate = info.GetIsolate();
@@ -176,7 +176,7 @@ v8::Handle<v8::Value> V8Location::reloadAccessorGetter(
   return privateTemplate->GetFunction();
 }
 
-v8::Handle<v8::Value> V8Location::replaceAccessorGetter(
+v8::Handle<v8::Value> V8Location::replaceAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   v8::Isolate* isolate = info.GetIsolate();
@@ -207,7 +207,7 @@ v8::Handle<v8::Value> V8Location::replaceAccessorGetter(
   return privateTemplate->GetFunction();
 }
 
-v8::Handle<v8::Value> V8Location::assignAccessorGetter(
+v8::Handle<v8::Value> V8Location::assignAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   v8::Isolate* isolate = info.GetIsolate();

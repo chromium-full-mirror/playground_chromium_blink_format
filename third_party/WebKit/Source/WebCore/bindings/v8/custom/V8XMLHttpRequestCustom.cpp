@@ -68,7 +68,7 @@ v8::Handle<v8::Value> V8XMLHttpRequest::constructorCallbackCustom(
   return wrapper;
 }
 
-v8::Handle<v8::Value> V8XMLHttpRequest::responseTextAccessorGetter(
+v8::Handle<v8::Value> V8XMLHttpRequest::responseTextAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   XMLHttpRequest* xmlHttpRequest = V8XMLHttpRequest::toNative(info.Holder());
@@ -79,7 +79,7 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseTextAccessorGetter(
   return v8String(text, info.GetIsolate());
 }
 
-v8::Handle<v8::Value> V8XMLHttpRequest::responseAccessorGetter(
+v8::Handle<v8::Value> V8XMLHttpRequest::responseAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   XMLHttpRequest* xmlHttpRequest = V8XMLHttpRequest::toNative(info.Holder());
@@ -87,7 +87,7 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseAccessorGetter(
   switch (xmlHttpRequest->responseTypeCode()) {
     case XMLHttpRequest::ResponseTypeDefault:
     case XMLHttpRequest::ResponseTypeText:
-      return responseTextAccessorGetter(name, info);
+      return responseTextAttrGetterCustom(name, info);
 
     case XMLHttpRequest::ResponseTypeDocument: {
       ExceptionCode ec = 0;

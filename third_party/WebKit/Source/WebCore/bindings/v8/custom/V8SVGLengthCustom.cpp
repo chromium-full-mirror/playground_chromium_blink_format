@@ -40,7 +40,7 @@
 
 namespace WebCore {
 
-v8::Handle<v8::Value> V8SVGLength::valueAccessorGetter(
+v8::Handle<v8::Value> V8SVGLength::valueAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   SVGPropertyTearOff<SVGLength>* wrapper = V8SVGLength::toNative(info.Holder());
@@ -53,9 +53,9 @@ v8::Handle<v8::Value> V8SVGLength::valueAccessorGetter(
   return v8::Number::New(value);
 }
 
-void V8SVGLength::valueAccessorSetter(v8::Local<v8::String> name,
-                                      v8::Local<v8::Value> value,
-                                      const v8::AccessorInfo& info) {
+void V8SVGLength::valueAttrSetterCustom(v8::Local<v8::String> name,
+                                        v8::Local<v8::Value> value,
+                                        const v8::AccessorInfo& info) {
   SVGPropertyTearOff<SVGLength>* wrapper = V8SVGLength::toNative(info.Holder());
   if (wrapper->isReadOnly()) {
     setDOMException(NO_MODIFICATION_ALLOWED_ERR, info.GetIsolate());

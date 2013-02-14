@@ -59,7 +59,7 @@ v8::Handle<v8::Value> V8JavaScriptCallFrame::setVariableValueCallback(
   return impl->setVariableValue(scopeIndex, variableName, newValue);
 }
 
-v8::Handle<v8::Value> V8JavaScriptCallFrame::scopeChainAccessorGetter(
+v8::Handle<v8::Value> V8JavaScriptCallFrame::scopeChainAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   JavaScriptCallFrame* impl = V8JavaScriptCallFrame::toNative(info.Holder());
@@ -73,14 +73,14 @@ v8::Handle<v8::Value> V8JavaScriptCallFrame::scopeTypeCallback(
   return v8::Int32::New(impl->scopeType(scopeIndex));
 }
 
-v8::Handle<v8::Value> V8JavaScriptCallFrame::thisObjectAccessorGetter(
+v8::Handle<v8::Value> V8JavaScriptCallFrame::thisObjectAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   JavaScriptCallFrame* impl = V8JavaScriptCallFrame::toNative(info.Holder());
   return impl->thisObject();
 }
 
-v8::Handle<v8::Value> V8JavaScriptCallFrame::typeAccessorGetter(
+v8::Handle<v8::Value> V8JavaScriptCallFrame::typeAttrGetterCustom(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   return v8::String::NewSymbol("function");
