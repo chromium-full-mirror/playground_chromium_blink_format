@@ -28,8 +28,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef PlatformMessagePortChannel_h
-#define PlatformMessagePortChannel_h
+#ifndef PlatformMessagePortChannelChromium_h
+#define PlatformMessagePortChannelChromium_h
 
 #include "MessagePortChannel.h"
 #include <public/WebMessagePortChannelClient.h>
@@ -61,7 +61,7 @@ class PlatformMessagePortChannel
   void postMessageToRemote(PassOwnPtr<MessagePortChannel::EventData>);
   bool tryGetMessageFromRemote(OwnPtr<MessagePortChannel::EventData>&);
   void close();
-  bool isConnectedTo(MessagePort* port);
+  bool isConnectedTo(MessagePort*);
   bool hasPendingActivity();
 
   // Releases ownership of the contained web channel.
@@ -93,4 +93,4 @@ class PlatformMessagePortChannel
 
 }  // namespace WebCore
 
-#endif  // PlatformMessagePortChannel_h
+#endif  // PlatformMessagePortChannelChromium_h
