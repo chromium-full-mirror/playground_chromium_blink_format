@@ -73,6 +73,8 @@ class ImageFrameGenerator : public ThreadSafeRefCounted<ImageFrameGenerator> {
     m_imageDecoderFactory = factory;
   }
 
+  bool hasAlpha();
+
  private:
   // These methods are called while m_decodeMutex is locked.
   const ScaledImageFragment* tryToLockCompleteCache(const SkISize& scaledSize);
@@ -90,12 +92,16 @@ class ImageFrameGenerator : public ThreadSafeRefCounted<ImageFrameGenerator> {
   SkISize m_fullSize;
   ThreadSafeDataTransport m_data;
   bool m_decodeFailedAndEmpty;
+  bool m_hasAlpha;
   DiscardablePixelRefAllocator m_allocator;
 
   OwnPtr<ImageDecoderFactory> m_imageDecoderFactory;
 
   // Prevents multiple decode operations on the same data.
   Mutex m_decodeMutex;
+
+  // Protect concurrent access to m_hasAlpha.
+  Mutex m_alphaMutex;
 };
 
 }  // namespace WebCore
