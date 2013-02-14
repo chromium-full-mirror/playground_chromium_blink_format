@@ -411,6 +411,7 @@ void CoordinatedGraphicsScene::prepareContentBackingStore(
   }
 
   createBackingStoreIfNeeded(graphicsLayer);
+  resetBackingStoreSizeToLayerSize(graphicsLayer);
 }
 
 void CoordinatedGraphicsScene::createBackingStoreIfNeeded(
@@ -420,7 +421,6 @@ void CoordinatedGraphicsScene::createBackingStoreIfNeeded(
 
   RefPtr<CoordinatedBackingStore> backingStore(
       CoordinatedBackingStore::create());
-  backingStore->setSize(graphicsLayer->size());
   m_backingStores.add(graphicsLayer, backingStore);
   toGraphicsLayerTextureMapper(graphicsLayer)->setBackingStore(backingStore);
 }
@@ -441,6 +441,7 @@ void CoordinatedGraphicsScene::resetBackingStoreSizeToLayerSize(
       m_backingStores.get(graphicsLayer);
   ASSERT(backingStore);
   backingStore->setSize(graphicsLayer->size());
+  m_backingStoresWithPendingBuffers.add(backingStore);
 }
 
 void CoordinatedGraphicsScene::createTile(CoordinatedLayerID layerID,
@@ -450,7 +451,6 @@ void CoordinatedGraphicsScene::createTile(CoordinatedLayerID layerID,
   RefPtr<CoordinatedBackingStore> backingStore = m_backingStores.get(layer);
   ASSERT(backingStore);
   backingStore->createTile(tileID, scale);
-  resetBackingStoreSizeToLayerSize(layer);
 }
 
 void CoordinatedGraphicsScene::removeTile(CoordinatedLayerID layerID,
@@ -461,7 +461,6 @@ void CoordinatedGraphicsScene::removeTile(CoordinatedLayerID layerID,
     return;
 
   backingStore->removeTile(tileID);
-  resetBackingStoreSizeToLayerSize(layer);
   m_backingStoresWithPendingBuffers.add(backingStore);
 }
 
@@ -477,7 +476,6 @@ void CoordinatedGraphicsScene::updateTile(CoordinatedLayerID layerID,
 
   backingStore->updateTile(tileID, update.sourceRect, update.tileRect,
                            it->value, update.offset);
-  resetBackingStoreSizeToLayerSize(layer);
   m_backingStoresWithPendingBuffers.add(backingStore);
 }
 

@@ -108,7 +108,7 @@ PassRefPtr<BitmapTexture> CoordinatedBackingStore::texture() const {
 }
 
 void CoordinatedBackingStore::setSize(const FloatSize& size) {
-  m_size = size;
+  m_pendingSize = size;
 }
 
 void CoordinatedBackingStore::paintTilesToTextureMapper(
@@ -210,6 +210,11 @@ void CoordinatedBackingStore::drawRepaintCounter(
 
 void CoordinatedBackingStore::commitTileOperations(
     TextureMapper* textureMapper) {
+  if (!m_pendingSize.isZero()) {
+    m_size = m_pendingSize;
+    m_pendingSize = FloatSize();
+  }
+
   HashSet<uint32_t>::iterator tilesToRemoveEnd = m_tilesToRemove.end();
   for (HashSet<uint32_t>::iterator it = m_tilesToRemove.begin();
        it != tilesToRemoveEnd; ++it)
