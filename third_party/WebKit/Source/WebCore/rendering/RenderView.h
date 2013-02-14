@@ -281,13 +281,6 @@ class RenderView : public RenderBlock {
   }
   bool hasRenderCounters() { return m_renderCounterCount; }
 
-  // FIXME: This is a hack until we have proper pre layout tasks to handle quote
-  // attachment.
-  // See RenderQuote::updateDepth for more details about what this is a
-  // workaround for.
-  // See: https://bugs.webkit.org/show_bug.cgi?id=109628
-  void markQuoteContainingBlocksForLayoutIfNeeded();
-
  protected:
   virtual void mapLocalToContainer(
       const RenderLayerModelObject* repaintContainer,
