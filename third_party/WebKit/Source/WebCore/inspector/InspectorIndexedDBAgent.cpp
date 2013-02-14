@@ -724,8 +724,8 @@ void InspectorIndexedDBAgent::requestDatabaseNamesForFrame(
   }
   idbRequest->addEventListener(
       eventNames().successEvent,
-      GetDatabaseNamesCallback::create(requestCallback,
-                                       document->securityOrigin()->toString()),
+      GetDatabaseNamesCallback::create(
+          requestCallback, document->securityOrigin()->toRawString()),
       false);
 }
 
