@@ -36,6 +36,8 @@ WebCredential::WebCredential(const WebCore::Credential& credential)
 WebCredential::WebCredential(WebCertificateInfo* certificateInfo)
     : m_certificateInfo(certificateInfo) {}
 
+WebCredential::~WebCredential() {}
+
 WebCertificateInfo* WebCredential::certificateInfo() {
   return m_certificateInfo.get();
 }
