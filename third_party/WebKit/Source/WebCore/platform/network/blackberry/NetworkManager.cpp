@@ -66,18 +66,11 @@ bool NetworkManager::startJob(int playerId,
                   frame, defersLoading ? 1 : 0);
 }
 
-static void setAuthCredentials(NetworkRequest& platformRequest,
-                               const AuthenticationChallenge& challenge) {
-  if (challenge.isNull())
-    return;
-
-  Credential credential = challenge.proposedCredential();
-  const ProtectionSpace& protectionSpace = challenge.protectionSpace();
-
-  String username = credential.user();
-  String password = credential.password();
-
-  NetworkRequest::AuthScheme authScheme = NetworkRequest::AuthSchemeNone;
+void protectionSpaceToPlatformAuth(const ProtectionSpace& protectionSpace,
+                                   NetworkRequest::AuthType& authType,
+                                   NetworkRequest::AuthProtocol& authProtocol,
+                                   NetworkRequest::AuthScheme& authScheme) {
+  authScheme = NetworkRequest::AuthSchemeNone;
   switch (protectionSpace.authenticationScheme()) {
     case ProtectionSpaceAuthenticationSchemeDefault:
       authScheme = NetworkRequest::AuthSchemeDefault;
@@ -99,8 +92,8 @@ static void setAuthCredentials(NetworkRequest& platformRequest,
       break;
   }
 
-  NetworkRequest::AuthType authType = NetworkRequest::AuthTypeNone;
-  NetworkRequest::AuthProtocol authProtocol = NetworkRequest::AuthProtocolNone;
+  authType = NetworkRequest::AuthTypeNone;
+  authProtocol = NetworkRequest::AuthProtocolNone;
   switch (protectionSpace.serverType()) {
     case ProtectionSpaceServerHTTP:
       authType = NetworkRequest::AuthTypeHost;
@@ -134,6 +127,24 @@ static void setAuthCredentials(NetworkRequest& platformRequest,
       ASSERT_NOT_REACHED();
       break;
   }
+}
+
+static void setAuthCredentials(NetworkRequest& platformRequest,
+                               const AuthenticationChallenge& challenge) {
+  if (challenge.isNull())
+    return;
+
+  Credential credential = challenge.proposedCredential();
+  const ProtectionSpace& protectionSpace = challenge.protectionSpace();
+
+  String username = credential.user();
+  String password = credential.password();
+
+  NetworkRequest::AuthType authType;
+  NetworkRequest::AuthProtocol authProtocol;
+  NetworkRequest::AuthScheme authScheme;
+  protectionSpaceToPlatformAuth(protectionSpace, authType, authProtocol,
+                                authScheme);
 
   if (authType != NetworkRequest::AuthTypeNone &&
       authProtocol != NetworkRequest::AuthProtocolNone &&

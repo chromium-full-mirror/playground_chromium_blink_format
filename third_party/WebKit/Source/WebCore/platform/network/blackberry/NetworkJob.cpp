@@ -384,9 +384,20 @@ void NetworkJob::notifyAuthReceived(NetworkRequest::AuthType authType,
     }
     storeCredentials();
   }
-  if (result != AuthResultSuccess)
-    m_newJobWithCredentialsStarted = sendRequestWithCredentials(
-        serverType, scheme, realm, requireCredentials);
+  if (result != AuthResultSuccess) {
+    switch (sendRequestWithCredentials(serverType, scheme, realm,
+                                       requireCredentials)) {
+      case SendRequestSucceeded:
+        m_newJobWithCredentialsStarted = true;
+        break;
+      case SendRequestCancelled:
+        streamFailedToGetCredentials(authType, authProtocol, authScheme);
+      // fall through
+      case SendRequestWaiting:
+        m_newJobWithCredentialsStarted = false;
+        break;
+    }
+  }
 }
 
 void NetworkJob::notifyStringHeaderReceived(const String& key,
@@ -841,18 +852,18 @@ bool NetworkJob::handleFTPHeader(const String& header) {
   return true;
 }
 
-bool NetworkJob::sendRequestWithCredentials(
+NetworkJob::SendRequestResult NetworkJob::sendRequestWithCredentials(
     ProtectionSpaceServerType type,
     ProtectionSpaceAuthenticationScheme scheme,
     const String& realm,
     bool requireCredentials) {
   ASSERT(m_handle);
   if (!m_handle)
-    return false;
+    return SendRequestCancelled;
 
   KURL newURL = m_response.url();
   if (!newURL.isValid())
-    return false;
+    return SendRequestCancelled;
 
   // IMPORTANT: if a new source of credentials is added to this method, be sure
   // to handle it in
@@ -926,7 +937,7 @@ bool NetworkJob::sendRequestWithCredentials(
       // resource, we should also cancel loading the favicon when it starts to
       // load. If not we will receive another challenge which may confuse the
       // user.
-      return false;
+      return SendRequestCancelled;
     }
 
     // CredentialStore is empty. Ask the user via dialog.
@@ -947,10 +958,10 @@ bool NetworkJob::sendRequestWithCredentials(
       if (m_handle->firstRequest().targetType() !=
               ResourceRequest::TargetIsMainFrame &&
           BlackBerry::Platform::Settings::instance()->isChromeProcess())
-        return false;
+        return SendRequestCancelled;
 
       if (!m_frame || !m_frame->page())
-        return false;
+        return SendRequestCancelled;
 
       // DO overwrite any existing credentials with the empty credential
       updateCurrentWebChallenge(AuthenticationChallenge(
@@ -962,7 +973,7 @@ bool NetworkJob::sendRequestWithCredentials(
       AuthenticationChallengeManager::instance()->authenticationChallenge(
           newURL, protectionSpace, Credential(), this,
           m_frame->page()->chrome()->client()->platformPageClient());
-      return false;
+      return SendRequestWaiting;
     }
 
     credential =
@@ -974,7 +985,8 @@ bool NetworkJob::sendRequestWithCredentials(
 
   notifyChallengeResult(newURL, protectionSpace, AuthenticationChallengeSuccess,
                         credential);
-  return m_newJobWithCredentialsStarted;
+  return m_newJobWithCredentialsStarted ? SendRequestSucceeded
+                                        : SendRequestCancelled;
 }
 
 void NetworkJob::storeCredentials() {
@@ -1107,8 +1119,15 @@ void NetworkJob::notifyChallengeResult(const KURL& url,
     updateDeferLoadingCount(-1);
   }
 
-  if (result != AuthenticationChallengeSuccess)
+  if (result != AuthenticationChallengeSuccess) {
+    NetworkRequest::AuthType authType;
+    NetworkRequest::AuthProtocol authProtocol;
+    NetworkRequest::AuthScheme authScheme;
+    protectionSpaceToPlatformAuth(protectionSpace, authType, authProtocol,
+                                  authScheme);
+    streamFailedToGetCredentials(authType, authProtocol, authScheme);
     return;
+  }
 
   updateCurrentWebChallenge(
       AuthenticationChallenge(protectionSpace, credential, 0, m_response,

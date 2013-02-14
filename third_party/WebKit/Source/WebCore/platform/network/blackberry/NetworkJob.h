@@ -156,10 +156,16 @@ class NetworkJob : public AuthenticationChallengeClient,
   // CredentialStorage
   // or prompt the user via dialog, then resend the request with the
   // credentials.
-  bool sendRequestWithCredentials(ProtectionSpaceServerType,
-                                  ProtectionSpaceAuthenticationScheme,
-                                  const String& realm,
-                                  bool requireCredentials = true);
+  enum SendRequestResult {
+    SendRequestSucceeded,
+    SendRequestCancelled,
+    SendRequestWaiting
+  };
+  SendRequestResult sendRequestWithCredentials(
+      ProtectionSpaceServerType,
+      ProtectionSpaceAuthenticationScheme,
+      const String& realm,
+      bool requireCredentials = true);
 
   void storeCredentials();
   void storeCredentials(AuthenticationChallenge&);
