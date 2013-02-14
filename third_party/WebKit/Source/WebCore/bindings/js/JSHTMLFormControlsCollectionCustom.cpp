@@ -44,7 +44,7 @@ static JSValue getNamedItems(ExecState* exec,
   collection->impl()->namedItems(name, namedItems);
 
   if (namedItems.isEmpty())
-    return jsNull();
+    return jsUndefined();
   if (namedItems.size() == 1)
     return toJS(exec, collection->globalObject(), namedItems[0].get());
 
@@ -69,9 +69,10 @@ JSValue JSHTMLFormControlsCollection::nameGetter(ExecState* exec,
 }
 
 JSValue JSHTMLFormControlsCollection::namedItem(ExecState* exec) {
-  return getNamedItems(
+  JSValue value = getNamedItems(
       exec, this,
       Identifier(exec, exec->argument(0).toString(exec)->value(exec)));
+  return value.isUndefined() ? jsNull() : value;
 }
 
 }  // namespace WebCore
