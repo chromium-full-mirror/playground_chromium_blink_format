@@ -2191,7 +2191,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       Length marginRight = style->marginRight();
       if (marginRight.isFixed() || !renderer || !renderer->isBox())
         return zoomAdjustedPixelValueForLength(marginRight, style.get());
-      int value;
+      float value;
       if (marginRight.isPercent() || marginRight.isViewportPercentage())
         // RenderBox gives a marginRight() that is the distance between the
         // right-edge of the child box
