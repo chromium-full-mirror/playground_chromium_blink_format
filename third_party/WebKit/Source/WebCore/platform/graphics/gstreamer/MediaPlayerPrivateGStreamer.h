@@ -109,7 +109,7 @@ class MediaPlayerPrivateGStreamer : public MediaPlayerPrivateGStreamerBase {
   void updateStates();
 
   void createGSTPlayBin();
-  bool changePipelineState(GstState state);
+  bool changePipelineState(GstState);
 
   bool loadNextLocation();
   void mediaLocationChanged(GstMessage*);
