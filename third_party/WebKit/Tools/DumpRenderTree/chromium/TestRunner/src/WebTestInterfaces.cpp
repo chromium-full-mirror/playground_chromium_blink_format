@@ -44,8 +44,8 @@ WebTestInterfaces::WebTestInterfaces() : m_interfaces(new TestInterfaces()) {}
 
 WebTestInterfaces::~WebTestInterfaces() {}
 
-void WebTestInterfaces::setWebView(WebView* webView) {
-  m_interfaces->setWebView(webView);
+void WebTestInterfaces::setWebView(WebView* webView, WebTestProxyBase* proxy) {
+  m_interfaces->setWebView(webView, proxy);
 }
 
 void WebTestInterfaces::setDelegate(WebTestDelegate* delegate) {

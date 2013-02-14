@@ -92,12 +92,6 @@ class WebViewHost : public WebKit::WebViewClient,
   void reset();
   void setPendingExtraData(PassOwnPtr<TestShellExtraData>);
 
-  void paintRect(const WebKit::WebRect&);
-  void paintInvalidatedRegion();
-  void paintPagesWithBoundaries();
-  SkCanvas* canvas();
-  void displayRepaintMask();
-
   TestNavigationController* navigationController() {
     return m_navigationController.get();
   }
@@ -176,8 +170,6 @@ class WebViewHost : public WebKit::WebViewClient,
                                              const std::string&) OVERRIDE;
   virtual bool wasMockSpeechRecognitionAborted() OVERRIDE;
 #endif
-  virtual void display() OVERRIDE;
-  virtual void displayInvalidatedRegion() OVERRIDE;
   virtual void testFinished() OVERRIDE;
   virtual void testTimedOut() OVERRIDE;
   virtual bool isBeingDebugged() OVERRIDE;
@@ -380,8 +372,6 @@ class WebViewHost : public WebKit::WebViewClient,
   void printFrameDescription(WebKit::WebFrame*);
 
   bool hasWindow() const { return m_hasWindow; }
-  void resetScrollRect();
-  void discardBackingStore();
 
 #if ENABLE(MEDIA_STREAM)
   webkit_support::TestMediaStreamClient* testMediaStreamClient();
@@ -416,11 +406,6 @@ class WebViewHost : public WebKit::WebViewClient,
   // Edit command associated to the current keyboard event.
   std::string m_editCommandName;
   std::string m_editCommandValue;
-
-  // Painting.
-  OwnPtr<SkCanvas> m_canvas;
-  WebKit::WebRect m_paintRect;
-  bool m_isPainting;
 
   OwnPtr<WebKit::WebContextMenuData> m_lastContextMenuData;
 
