@@ -28,8 +28,8 @@
 
 #include "HitTestResult.h"
 #include "PaintInfo.h"
-#include "RenderMultiColumnFlowThread.h"
 #include "RenderMultiColumnBlock.h"
+#include "RenderMultiColumnFlowThread.h"
 
 using std::min;
 using std::max;
@@ -249,8 +249,8 @@ LayoutRect RenderMultiColumnSet::flowThreadPortionOverflowRect(
                                           isLastRegion() && isLastColumn);
 }
 
-void RenderMultiColumnSet::paintReplaced(PaintInfo& paintInfo,
-                                         const LayoutPoint& paintOffset) {
+void RenderMultiColumnSet::paint(PaintInfo& paintInfo,
+                                 const LayoutPoint& paintOffset) {
   // FIXME: RenderRegions are replaced elements right now and so they only paint
   // in the foreground phase.
   // Columns should technically respect phases and allow for

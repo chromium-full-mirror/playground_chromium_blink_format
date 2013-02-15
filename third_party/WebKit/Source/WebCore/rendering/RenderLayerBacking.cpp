@@ -1523,6 +1523,9 @@ bool RenderLayerBacking::isSimpleContainerCompositingLayer() const {
   if (paintsBoxDecorations() || paintsChildren())
     return false;
 
+  if (renderObject->isRenderRegion())
+    return false;
+
   if (renderObject->node() && renderObject->node()->isDocumentNode()) {
     // Look to see if the root object has a non-simple background
     RenderObject* rootObject =
