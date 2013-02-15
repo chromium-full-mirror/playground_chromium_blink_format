@@ -768,8 +768,9 @@ String createMarkup(const Range* range,
   Frame* frame = document->frame();
   DeleteButtonControllerDisableScope deleteButtonControllerDisableScope(frame);
 
+  RefPtr<Range> updatedRangeRef;
   if (frame) {
-    RefPtr<Range> updatedRangeRef =
+    updatedRangeRef =
         frame->editor()->avoidIntersectionWithDeleteButtonController(range);
     updatedRange = updatedRangeRef.get();
     if (!updatedRange)
