@@ -41,6 +41,7 @@ class IDBKey;
 class IDBKeyPath;
 class IDBKeyRange;
 struct IDBDatabaseMetadata;
+class SharedBuffer;
 
 typedef int ExceptionCode;
 
@@ -100,7 +101,7 @@ class IDBDatabaseBackendInterface
   // Note that 'value' may be consumed/adopted by this call.
   virtual void put(int64_t transactionId,
                    int64_t objectStoreId,
-                   Vector<uint8_t>* value,
+                   PassRefPtr<SharedBuffer> value,
                    PassRefPtr<IDBKey>,
                    PutMode,
                    PassRefPtr<IDBCallbacks>,

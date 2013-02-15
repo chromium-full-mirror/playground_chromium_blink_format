@@ -77,7 +77,7 @@ class WebIDBDatabaseImpl : public WebIDBDatabase {
                    WebIDBCallbacks*) OVERRIDE;
   virtual void put(long long transactionId,
                    long long objectStoreId,
-                   WebVector<unsigned char>* value,
+                   const WebData& value,
                    const WebIDBKey&,
                    PutMode,
                    WebIDBCallbacks*,

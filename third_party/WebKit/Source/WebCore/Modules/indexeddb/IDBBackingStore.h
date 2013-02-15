@@ -43,6 +43,7 @@ class IDBFactoryBackendImpl;
 class IDBKey;
 class IDBKeyRange;
 class SecurityOrigin;
+class SharedBuffer;
 
 class IDBBackingStore : public RefCounted<IDBBackingStore> {
  public:
@@ -114,7 +115,7 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                          int64_t databaseId,
                          int64_t objectStoreId,
                          const IDBKey&,
-                         const Vector<uint8_t>& value,
+                         PassRefPtr<SharedBuffer> value,
                          RecordIdentifier*) WARN_UNUSED_RETURN;
   virtual void clearObjectStore(IDBBackingStore::Transaction*,
                                 int64_t databaseId,

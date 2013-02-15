@@ -43,6 +43,7 @@
 #include "LevelDBSlice.h"
 #include "LevelDBTransaction.h"
 #include "SecurityOrigin.h"
+#include "SharedBuffer.h"
 #include <wtf/Assertions.h>
 
 namespace WebCore {
@@ -991,7 +992,7 @@ bool IDBBackingStore::putRecord(IDBBackingStore::Transaction* transaction,
                                 int64_t databaseId,
                                 int64_t objectStoreId,
                                 const IDBKey& key,
-                                const Vector<uint8_t>& value,
+                                PassRefPtr<SharedBuffer> prpValue,
                                 RecordIdentifier* recordIdentifier) {
   IDB_TRACE("IDBBackingStore::putRecord");
   ASSERT(key.isValid());
@@ -1008,7 +1009,9 @@ bool IDBBackingStore::putRecord(IDBBackingStore::Transaction* transaction,
 
   Vector<char> v;
   v.append(encodeVarInt(version));
-  v.appendVector(value);
+  RefPtr<SharedBuffer> value = prpValue;
+  ASSERT(value);
+  v.append(value->data(), value->size());
 
   levelDBTransaction->put(objectStoredataKey, v);
 

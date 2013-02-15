@@ -41,6 +41,7 @@
 #include "WebIDBDatabaseCallbacksImpl.h"
 #include "WebIDBDatabaseError.h"
 #include "WebIDBKeyRange.h"
+#include "public/WebData.h"
 
 using namespace WebCore;
 
@@ -133,16 +134,14 @@ void IDBDatabaseBackendProxy::get(int64_t transactionId,
 
 void IDBDatabaseBackendProxy::put(int64_t transactionId,
                                   int64_t objectStoreId,
-                                  Vector<uint8_t>* buffer,
+                                  PassRefPtr<SharedBuffer> value,
                                   PassRefPtr<IDBKey> key,
                                   PutMode putMode,
                                   PassRefPtr<IDBCallbacks> callbacks,
                                   const Vector<int64_t>& indexIds,
                                   const Vector<IndexKeys>& indexKeys) {
   if (m_webIDBDatabase) {
-    WebVector<unsigned char> webBuffer(buffer->size());
-    webBuffer.assign(buffer->data(), buffer->size());
-    m_webIDBDatabase->put(transactionId, objectStoreId, &webBuffer, key,
+    m_webIDBDatabase->put(transactionId, objectStoreId, WebData(value), key,
                           static_cast<WebIDBDatabase::PutMode>(putMode),
                           new WebIDBCallbacksImpl(callbacks), indexIds,
                           indexKeys);

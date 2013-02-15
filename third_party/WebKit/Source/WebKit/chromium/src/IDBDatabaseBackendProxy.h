@@ -67,7 +67,7 @@ class IDBDatabaseBackendProxy : public WebCore::IDBDatabaseBackendInterface {
                    PassRefPtr<WebCore::IDBCallbacks>) OVERRIDE;
   virtual void put(int64_t transactionId,
                    int64_t objectStoreId,
-                   Vector<uint8_t>* value,
+                   PassRefPtr<WebCore::SharedBuffer> value,
                    PassRefPtr<WebCore::IDBKey>,
                    PutMode,
                    PassRefPtr<WebCore::IDBCallbacks>,

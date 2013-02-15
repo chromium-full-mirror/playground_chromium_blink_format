@@ -196,7 +196,7 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
                    PassRefPtr<IDBCallbacks>) OVERRIDE {}
   virtual void put(int64_t transactionId,
                    int64_t objectStoreId,
-                   Vector<uint8_t>*,
+                   PassRefPtr<SharedBuffer>,
                    PassRefPtr<IDBKey>,
                    PutMode,
                    PassRefPtr<IDBCallbacks>,
