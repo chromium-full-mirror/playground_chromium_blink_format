@@ -103,9 +103,7 @@ class SourceCodeKey {
         m_flags((codeType << 1) | jsParserStrictness) {}
 
   SourceCodeKey(WTF::HashTableDeletedValueType)
-      : m_sourceString(WTF::HashTableDeletedValue),
-        m_name(WTF::HashTableDeletedValue),
-        m_flags(0) {}
+      : m_sourceString(WTF::HashTableDeletedValue) {}
 
   bool isHashTableDeletedValue() const {
     return m_sourceString.isHashTableDeletedValue();
@@ -134,7 +132,7 @@ struct SourceCodeKeyHash {
   static const bool safeToCompareToEmptyOrDeleted = false;
 };
 
-struct SourceCodeKeyHashTraits : WTF::SimpleClassHashTraits<SourceCodeKey> {
+struct SourceCodeKeyHashTraits : SimpleClassHashTraits<SourceCodeKey> {
   static const bool hasIsEmptyValueFunction = true;
   static bool isEmptyValue(const SourceCodeKey& sourceCodeKey) {
     return sourceCodeKey.isNull();
