@@ -59,7 +59,7 @@ StorageAreaProxy::StorageAreaProxy(WebKit::WebStorageArea* storageArea,
 
 StorageAreaProxy::~StorageAreaProxy() {}
 
-unsigned StorageAreaProxy::length(ExceptionCode& ec, Frame* frame) const {
+unsigned StorageAreaProxy::length(ExceptionCode& ec, Frame* frame) {
   if (!canAccessStorage(frame)) {
     ec = SECURITY_ERR;
     return 0;
@@ -68,9 +68,7 @@ unsigned StorageAreaProxy::length(ExceptionCode& ec, Frame* frame) const {
   return m_storageArea->length();
 }
 
-String StorageAreaProxy::key(unsigned index,
-                             ExceptionCode& ec,
-                             Frame* frame) const {
+String StorageAreaProxy::key(unsigned index, ExceptionCode& ec, Frame* frame) {
   if (!canAccessStorage(frame)) {
     ec = SECURITY_ERR;
     return String();
@@ -81,7 +79,7 @@ String StorageAreaProxy::key(unsigned index,
 
 String StorageAreaProxy::getItem(const String& key,
                                  ExceptionCode& ec,
-                                 Frame* frame) const {
+                                 Frame* frame) {
   if (!canAccessStorage(frame)) {
     ec = SECURITY_ERR;
     return String();
@@ -125,7 +123,7 @@ void StorageAreaProxy::clear(ExceptionCode& ec, Frame* frame) {
 
 bool StorageAreaProxy::contains(const String& key,
                                 ExceptionCode& ec,
-                                Frame* frame) const {
+                                Frame* frame) {
   if (!canAccessStorage(frame)) {
     ec = SECURITY_ERR;
     return false;
@@ -133,7 +131,7 @@ bool StorageAreaProxy::contains(const String& key,
   return !getItem(key, ec, frame).isNull();
 }
 
-bool StorageAreaProxy::canAccessStorage(Frame* frame) const {
+bool StorageAreaProxy::canAccessStorage(Frame* frame) {
   if (!frame || !frame->page())
     return false;
   if (m_canAccessStorageCachedFrame == frame)
@@ -148,7 +146,7 @@ bool StorageAreaProxy::canAccessStorage(Frame* frame) const {
   return result;
 }
 
-size_t StorageAreaProxy::memoryBytesUsedByCache() const {
+size_t StorageAreaProxy::memoryBytesUsedByCache() {
   return m_storageArea->memoryBytesUsedByCache();
 }
 

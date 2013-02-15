@@ -116,7 +116,7 @@ StorageAreaImpl::StorageAreaImpl(StorageAreaImpl* area)
   ASSERT(!m_isShutdown);
 }
 
-bool StorageAreaImpl::canAccessStorage(Frame* frame) const {
+bool StorageAreaImpl::canAccessStorage(Frame* frame) {
   return frame && frame->page();
 }
 
@@ -130,7 +130,7 @@ bool StorageAreaImpl::disabledByPrivateBrowsingInFrame(
       frame->document()->securityOrigin()->protocol());
 }
 
-unsigned StorageAreaImpl::length(ExceptionCode& ec, Frame* frame) const {
+unsigned StorageAreaImpl::length(ExceptionCode& ec, Frame* frame) {
   ec = 0;
   if (!canAccessStorage(frame)) {
     ec = SECURITY_ERR;
@@ -145,9 +145,7 @@ unsigned StorageAreaImpl::length(ExceptionCode& ec, Frame* frame) const {
   return m_storageMap->length();
 }
 
-String StorageAreaImpl::key(unsigned index,
-                            ExceptionCode& ec,
-                            Frame* frame) const {
+String StorageAreaImpl::key(unsigned index, ExceptionCode& ec, Frame* frame) {
   ec = 0;
   if (!canAccessStorage(frame)) {
     ec = SECURITY_ERR;
@@ -164,7 +162,7 @@ String StorageAreaImpl::key(unsigned index,
 
 String StorageAreaImpl::getItem(const String& key,
                                 ExceptionCode& ec,
-                                Frame* frame) const {
+                                Frame* frame) {
   ec = 0;
   if (!canAccessStorage(frame)) {
     ec = SECURITY_ERR;
@@ -275,7 +273,7 @@ void StorageAreaImpl::clear(ExceptionCode& ec, Frame* frame) {
 
 bool StorageAreaImpl::contains(const String& key,
                                ExceptionCode& ec,
-                               Frame* frame) const {
+                               Frame* frame) {
   ec = 0;
   if (!canAccessStorage(frame)) {
     ec = SECURITY_ERR;
@@ -332,7 +330,7 @@ void StorageAreaImpl::blockUntilImportComplete() const {
     m_storageAreaSync->blockUntilImportComplete();
 }
 
-size_t StorageAreaImpl::memoryBytesUsedByCache() const {
+size_t StorageAreaImpl::memoryBytesUsedByCache() {
   return 0;
 }
 
