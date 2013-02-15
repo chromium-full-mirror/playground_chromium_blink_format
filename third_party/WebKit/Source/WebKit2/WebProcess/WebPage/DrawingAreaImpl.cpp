@@ -110,7 +110,7 @@ void DrawingAreaImpl::setNeedsDisplay(const IntRect& rect) {
 }
 
 void DrawingAreaImpl::scroll(const IntRect& scrollRect,
-                             const IntSize& scrollOffset) {
+                             const IntSize& scrollDelta) {
   if (!m_isPaintingEnabled)
     return;
 
@@ -119,7 +119,7 @@ void DrawingAreaImpl::scroll(const IntRect& scrollRect,
     ASSERT(m_scrollOffset.isEmpty());
     ASSERT(m_dirtyRegion.isEmpty());
 
-    m_layerTreeHost->scrollNonCompositedContents(scrollRect, scrollOffset);
+    m_layerTreeHost->scrollNonCompositedContents(scrollRect);
     return;
   }
 
@@ -157,7 +157,7 @@ void DrawingAreaImpl::scroll(const IntRect& scrollRect,
 
     // Move the dirty parts.
     Region movedDirtyRegionInScrollRect =
-        intersect(translate(dirtyRegionInScrollRect, scrollOffset), scrollRect);
+        intersect(translate(dirtyRegionInScrollRect, scrollDelta), scrollRect);
 
     // And add them back.
     m_dirtyRegion.unite(movedDirtyRegionInScrollRect);
@@ -165,13 +165,13 @@ void DrawingAreaImpl::scroll(const IntRect& scrollRect,
 
   // Compute the scroll repaint region.
   Region scrollRepaintRegion =
-      subtract(scrollRect, translate(scrollRect, scrollOffset));
+      subtract(scrollRect, translate(scrollRect, scrollDelta));
 
   m_dirtyRegion.unite(scrollRepaintRegion);
   scheduleDisplay();
 
   m_scrollRect = scrollRect;
-  m_scrollOffset += scrollOffset;
+  m_scrollOffset += scrollDelta;
 }
 
 void DrawingAreaImpl::setLayerTreeStateIsFrozen(bool isFrozen) {

@@ -193,8 +193,7 @@ void CoordinatedLayerTreeHost::setNonCompositedContentsNeedDisplay(
 }
 
 void CoordinatedLayerTreeHost::scrollNonCompositedContents(
-    const WebCore::IntRect& scrollRect,
-    const WebCore::IntSize& /* scrollOffset */) {
+    const WebCore::IntRect& scrollRect) {
   setNonCompositedContentsNeedDisplay(scrollRect);
 }
 

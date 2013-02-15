@@ -64,7 +64,7 @@ class DrawingArea {
 
   virtual void setNeedsDisplay(const WebCore::IntRect&) = 0;
   virtual void scroll(const WebCore::IntRect& scrollRect,
-                      const WebCore::IntSize& scrollOffset) = 0;
+                      const WebCore::IntSize& scrollDelta) = 0;
 
   // FIXME: These should be pure virtual.
   virtual void pageBackgroundTransparencyChanged() {}

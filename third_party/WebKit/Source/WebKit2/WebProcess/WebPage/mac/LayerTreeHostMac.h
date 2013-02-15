@@ -55,8 +55,7 @@ class LayerTreeHostMac : public LayerTreeHost,
   virtual void setNonCompositedContentsNeedDisplay(
       const WebCore::IntRect&) OVERRIDE;
   virtual void scrollNonCompositedContents(
-      const WebCore::IntRect& scrollRect,
-      const WebCore::IntSize& scrollOffset) OVERRIDE;
+      const WebCore::IntRect& scrollRect) OVERRIDE;
   virtual void forceRepaint() OVERRIDE;
   virtual void sizeDidChange(const WebCore::IntSize& newSize) OVERRIDE;
   virtual void deviceOrPageScaleFactorChanged() OVERRIDE;

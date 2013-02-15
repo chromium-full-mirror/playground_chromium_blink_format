@@ -54,7 +54,7 @@ class DrawingAreaImpl : public DrawingArea {
   // DrawingArea
   virtual void setNeedsDisplay(const WebCore::IntRect&);
   virtual void scroll(const WebCore::IntRect& scrollRect,
-                      const WebCore::IntSize& scrollOffset);
+                      const WebCore::IntSize& scrollDelta);
   virtual void setLayerTreeStateIsFrozen(bool);
   virtual bool layerTreeStateIsFrozen() const {
     return m_layerTreeStateIsFrozen;

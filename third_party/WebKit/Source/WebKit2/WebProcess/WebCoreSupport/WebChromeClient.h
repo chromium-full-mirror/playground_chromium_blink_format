@@ -123,7 +123,7 @@ class WebChromeClient : public WebCore::ChromeClient {
                                              bool) OVERRIDE;
   virtual void invalidateContentsForSlowScroll(const WebCore::IntRect&,
                                                bool) OVERRIDE;
-  virtual void scroll(const WebCore::IntSize& scrollOffset,
+  virtual void scroll(const WebCore::IntSize& scrollDelta,
                       const WebCore::IntRect& scrollRect,
                       const WebCore::IntRect& clipRect) OVERRIDE;
 #if USE(TILED_BACKING_STORE)

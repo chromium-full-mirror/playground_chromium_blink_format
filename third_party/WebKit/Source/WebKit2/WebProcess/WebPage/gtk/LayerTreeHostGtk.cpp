@@ -173,9 +173,7 @@ void LayerTreeHostGtk::setNonCompositedContentsNeedDisplay(
   scheduleLayerFlush();
 }
 
-void LayerTreeHostGtk::scrollNonCompositedContents(
-    const IntRect& scrollRect,
-    const IntSize& scrollOffset) {
+void LayerTreeHostGtk::scrollNonCompositedContents(const IntRect& scrollRect) {
   setNonCompositedContentsNeedDisplay(scrollRect);
 }
 

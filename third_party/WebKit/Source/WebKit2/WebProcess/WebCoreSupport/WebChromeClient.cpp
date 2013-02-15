@@ -449,12 +449,12 @@ void WebChromeClient::invalidateContentsForSlowScroll(const IntRect& rect,
   m_page->drawingArea()->setNeedsDisplay(rect);
 }
 
-void WebChromeClient::scroll(const IntSize& scrollOffset,
+void WebChromeClient::scroll(const IntSize& scrollDelta,
                              const IntRect& scrollRect,
                              const IntRect& clipRect) {
   m_page->pageDidScroll();
   m_page->drawingArea()->scroll(intersection(scrollRect, clipRect),
-                                scrollOffset);
+                                scrollDelta);
 }
 
 #if USE(TILED_BACKING_STORE)
