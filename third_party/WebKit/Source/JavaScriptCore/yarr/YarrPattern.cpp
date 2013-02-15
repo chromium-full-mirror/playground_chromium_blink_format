@@ -175,15 +175,15 @@ class CharacterClassConstructor {
     };
   }
 
-  CharacterClass* charClass() {
-    CharacterClass* characterClass = new CharacterClass(0);
+  PassOwnPtr<CharacterClass> charClass() {
+    OwnPtr<CharacterClass> characterClass = adoptPtr(new CharacterClass(0));
 
     characterClass->m_matches.swap(m_matches);
     characterClass->m_ranges.swap(m_ranges);
     characterClass->m_matchesUnicode.swap(m_matchesUnicode);
     characterClass->m_rangesUnicode.swap(m_rangesUnicode);
 
-    return characterClass;
+    return characterClass.release();
   }
 
  private:
@@ -274,9 +274,10 @@ class YarrPatternConstructor {
       : m_pattern(pattern),
         m_characterClassConstructor(pattern.m_ignoreCase),
         m_invertParentheticalAssertion(false) {
-    m_pattern.m_body = new PatternDisjunction();
-    m_alternative = m_pattern.m_body->addNewAlternative();
-    m_pattern.m_disjunctions.append(m_pattern.m_body);
+    OwnPtr<PatternDisjunction> body = adoptPtr(new PatternDisjunction);
+    m_pattern.m_body = body.get();
+    m_alternative = body->addNewAlternative();
+    m_pattern.m_disjunctions.append(body.release());
   }
 
   ~YarrPatternConstructor() {}
@@ -285,9 +286,10 @@ class YarrPatternConstructor {
     m_pattern.reset();
     m_characterClassConstructor.reset();
 
-    m_pattern.m_body = new PatternDisjunction();
-    m_alternative = m_pattern.m_body->addNewAlternative();
-    m_pattern.m_disjunctions.append(m_pattern.m_body);
+    OwnPtr<PatternDisjunction> body = adoptPtr(new PatternDisjunction);
+    m_pattern.m_body = body.get();
+    m_alternative = body->addNewAlternative();
+    m_pattern.m_disjunctions.append(body.release());
   }
 
   void assertionBOL() {
@@ -319,9 +321,10 @@ class YarrPatternConstructor {
     }
 
     m_characterClassConstructor.putUnicodeIgnoreCase(ch, info);
-    CharacterClass* newCharacterClass = m_characterClassConstructor.charClass();
-    m_pattern.m_userCharacterClasses.append(newCharacterClass);
-    m_alternative->m_terms.append(PatternTerm(newCharacterClass, false));
+    OwnPtr<CharacterClass> newCharacterClass =
+        m_characterClassConstructor.charClass();
+    m_alternative->m_terms.append(PatternTerm(newCharacterClass.get(), false));
+    m_pattern.m_userCharacterClasses.append(newCharacterClass.release());
   }
 
   void atomBuiltInCharacterClass(BuiltInCharacterClassID classID, bool invert) {
@@ -385,10 +388,11 @@ class YarrPatternConstructor {
   }
 
   void atomCharacterClassEnd() {
-    CharacterClass* newCharacterClass = m_characterClassConstructor.charClass();
-    m_pattern.m_userCharacterClasses.append(newCharacterClass);
+    OwnPtr<CharacterClass> newCharacterClass =
+        m_characterClassConstructor.charClass();
     m_alternative->m_terms.append(
-        PatternTerm(newCharacterClass, m_invertCharacterClass));
+        PatternTerm(newCharacterClass.get(), m_invertCharacterClass));
+    m_pattern.m_userCharacterClasses.append(newCharacterClass.release());
   }
 
   void atomParenthesesSubpatternBegin(bool capture = true) {
@@ -396,24 +400,24 @@ class YarrPatternConstructor {
     if (capture)
       m_pattern.m_numSubpatterns++;
 
-    PatternDisjunction* parenthesesDisjunction =
-        new PatternDisjunction(m_alternative);
-    m_pattern.m_disjunctions.append(parenthesesDisjunction);
+    OwnPtr<PatternDisjunction> parenthesesDisjunction =
+        adoptPtr(new PatternDisjunction(m_alternative));
     m_alternative->m_terms.append(
         PatternTerm(PatternTerm::TypeParenthesesSubpattern, subpatternId,
-                    parenthesesDisjunction, capture, false));
+                    parenthesesDisjunction.get(), capture, false));
     m_alternative = parenthesesDisjunction->addNewAlternative();
+    m_pattern.m_disjunctions.append(parenthesesDisjunction.release());
   }
 
   void atomParentheticalAssertionBegin(bool invert = false) {
-    PatternDisjunction* parenthesesDisjunction =
-        new PatternDisjunction(m_alternative);
-    m_pattern.m_disjunctions.append(parenthesesDisjunction);
+    OwnPtr<PatternDisjunction> parenthesesDisjunction =
+        adoptPtr(new PatternDisjunction(m_alternative));
     m_alternative->m_terms.append(PatternTerm(
         PatternTerm::TypeParentheticalAssertion, m_pattern.m_numSubpatterns + 1,
-        parenthesesDisjunction, false, invert));
+        parenthesesDisjunction.get(), false, invert));
     m_alternative = parenthesesDisjunction->addNewAlternative();
     m_invertParentheticalAssertion = invert;
+    m_pattern.m_disjunctions.append(parenthesesDisjunction.release());
   }
 
   void atomParenthesesEnd() {
@@ -481,25 +485,30 @@ class YarrPatternConstructor {
   // skip alternatives with m_startsWithBOL set true.
   PatternDisjunction* copyDisjunction(PatternDisjunction* disjunction,
                                       bool filterStartsWithBOL = false) {
-    PatternDisjunction* newDisjunction = 0;
+    OwnPtr<PatternDisjunction> newDisjunction;
     for (unsigned alt = 0; alt < disjunction->m_alternatives.size(); ++alt) {
-      PatternAlternative* alternative = disjunction->m_alternatives[alt];
+      PatternAlternative* alternative = disjunction->m_alternatives[alt].get();
       if (!filterStartsWithBOL || !alternative->m_startsWithBOL) {
         if (!newDisjunction) {
-          newDisjunction = new PatternDisjunction();
+          newDisjunction = adoptPtr(new PatternDisjunction());
           newDisjunction->m_parent = disjunction->m_parent;
         }
         PatternAlternative* newAlternative =
             newDisjunction->addNewAlternative();
+        newAlternative->m_terms.reserveInitialCapacity(
+            alternative->m_terms.size());
         for (unsigned i = 0; i < alternative->m_terms.size(); ++i)
           newAlternative->m_terms.append(
               copyTerm(alternative->m_terms[i], filterStartsWithBOL));
       }
     }
 
-    if (newDisjunction)
-      m_pattern.m_disjunctions.append(newDisjunction);
-    return newDisjunction;
+    if (!newDisjunction)
+      return 0;
+
+    PatternDisjunction* copiedDisjunction = newDisjunction.get();
+    m_pattern.m_disjunctions.append(newDisjunction.release());
+    return copiedDisjunction;
   }
 
   PatternTerm copyTerm(PatternTerm& term, bool filterStartsWithBOL = false) {
@@ -698,7 +707,7 @@ class YarrPatternConstructor {
     bool hasFixedSize = true;
 
     for (unsigned alt = 0; alt < disjunction->m_alternatives.size(); ++alt) {
-      PatternAlternative* alternative = disjunction->m_alternatives[alt];
+      PatternAlternative* alternative = disjunction->m_alternatives[alt].get();
       unsigned currentAlternativeCallFrameSize = setupAlternativeOffsets(
           alternative, initialCallFrameSize, initialInputPosition);
       minimumInputSize = std::min(minimumInputSize, alternative->m_minimumSize);
@@ -735,7 +744,7 @@ class YarrPatternConstructor {
     if (m_pattern.m_numSubpatterns)
       return;
 
-    Vector<PatternAlternative*>& alternatives =
+    Vector<OwnPtr<PatternAlternative>>& alternatives =
         m_pattern.m_body->m_alternatives;
     for (size_t i = 0; i < alternatives.size(); ++i) {
       Vector<PatternTerm>& terms = alternatives[i]->m_terms;
@@ -774,7 +783,7 @@ class YarrPatternConstructor {
       for (unsigned alt = 0; alt < loopDisjunction->m_alternatives.size();
            ++alt)
         disjunction->m_alternatives.append(
-            loopDisjunction->m_alternatives[alt]);
+            loopDisjunction->m_alternatives[alt].release());
 
       loopDisjunction->m_alternatives.clear();
     }
@@ -797,7 +806,7 @@ class YarrPatternConstructor {
         for (unsigned alt = 0; alt < nestedDisjunction->m_alternatives.size();
              ++alt) {
           if (containsCapturingTerms(
-                  nestedDisjunction->m_alternatives[alt], 0,
+                  nestedDisjunction->m_alternatives[alt].get(), 0,
                   nestedDisjunction->m_alternatives[alt]->m_terms.size() - 1))
             return true;
         }
@@ -813,12 +822,12 @@ class YarrPatternConstructor {
   // followed by processing of the dot stars to find and adjust the
   // beginning and the end of the match.
   void optimizeDotStarWrappedExpressions() {
-    Vector<PatternAlternative*>& alternatives =
+    Vector<OwnPtr<PatternAlternative>>& alternatives =
         m_pattern.m_body->m_alternatives;
     if (alternatives.size() != 1)
       return;
 
-    PatternAlternative* alternative = alternatives[0];
+    PatternAlternative* alternative = alternatives[0].get();
     Vector<PatternTerm>& terms = alternative->m_terms;
     if (terms.size() >= 3) {
       bool startsWithBOL = false;
