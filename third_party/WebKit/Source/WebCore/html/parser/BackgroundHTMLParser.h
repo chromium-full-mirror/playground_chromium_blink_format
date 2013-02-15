@@ -31,6 +31,7 @@
 #include "BackgroundHTMLInputStream.h"
 #include "CompactHTMLToken.h"
 #include "HTMLParserOptions.h"
+#include "HTMLPreloadScanner.h"
 #include "HTMLSourceTracker.h"
 #include "HTMLToken.h"
 #include "HTMLTokenizer.h"
@@ -49,11 +50,16 @@ class BackgroundHTMLParser {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
+  struct Configuration {
+    HTMLParserOptions options;
+    WeakPtr<HTMLDocumentParser> parser;
+    OwnPtr<XSSAuditor> xssAuditor;
+    OwnPtr<TokenPreloadScanner> preloadScanner;
+  };
+
   static void create(PassRefPtr<WeakReference<BackgroundHTMLParser>> reference,
-                     const HTMLParserOptions& options,
-                     const WeakPtr<HTMLDocumentParser>& parser,
-                     PassOwnPtr<XSSAuditor> xssAuditor) {
-    new BackgroundHTMLParser(reference, options, parser, xssAuditor);
+                     PassOwnPtr<Configuration> config) {
+    new BackgroundHTMLParser(reference, config);
     // Caller must free by calling stop().
   }
 
@@ -76,9 +82,7 @@ class BackgroundHTMLParser {
   enum Namespace { HTML, SVG, MathML };
 
   BackgroundHTMLParser(PassRefPtr<WeakReference<BackgroundHTMLParser>>,
-                       const HTMLParserOptions&,
-                       const WeakPtr<HTMLDocumentParser>&,
-                       PassOwnPtr<XSSAuditor>);
+                       PassOwnPtr<Configuration>);
 
   void markEndOfFile();
   void pumpTokenizer();
@@ -95,8 +99,12 @@ class BackgroundHTMLParser {
   OwnPtr<HTMLTokenizer> m_tokenizer;
   HTMLParserOptions m_options;
   WeakPtr<HTMLDocumentParser> m_parser;
+
   OwnPtr<CompactHTMLTokenStream> m_pendingTokens;
+  PreloadRequestStream m_pendingPreloads;
+
   OwnPtr<XSSAuditor> m_xssAuditor;
+  OwnPtr<TokenPreloadScanner> m_preloadScanner;
 };
 }
 

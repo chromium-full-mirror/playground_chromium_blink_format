@@ -58,8 +58,8 @@ class PreloadRequest {
                  const KURL& baseURL,
                  CachedResource::Type resourceType)
       : m_initiator(initiator),
-        m_resourceURL(resourceURL),
-        m_baseURL(baseURL),
+        m_resourceURL(resourceURL.isolatedCopy()),
+        m_baseURL(baseURL.copy()),
         m_resourceType(resourceType),
         m_crossOriginModeAllowsCookies(false) {}
 
@@ -73,6 +73,8 @@ class PreloadRequest {
   bool m_crossOriginModeAllowsCookies;
 };
 
+typedef Vector<OwnPtr<PreloadRequest>> PreloadRequestStream;
+
 class HTMLResourcePreloader {
   WTF_MAKE_NONCOPYABLE(HTMLResourcePreloader);
   WTF_MAKE_FAST_ALLOCATED;
@@ -81,6 +83,7 @@ class HTMLResourcePreloader {
   explicit HTMLResourcePreloader(Document* document)
       : m_document(document), m_weakFactory(this) {}
 
+  void takeAndPreload(PreloadRequestStream&);
   void preload(PassOwnPtr<PreloadRequest>);
 
   WeakPtr<HTMLResourcePreloader> createWeakPtr() {
