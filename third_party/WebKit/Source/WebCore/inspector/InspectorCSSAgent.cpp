@@ -57,6 +57,7 @@
 #include "StylePropertyShorthand.h"
 #include "StyleResolver.h"
 #include "StyleRule.h"
+#include "StyleSheet.h"
 #include "StyleSheetList.h"
 #include "WebKitNamedFlow.h"
 
@@ -520,7 +521,8 @@ InspectorCSSAgent::InspectorCSSAgent(InstrumentingAgents* instrumentingAgents,
     : InspectorBaseAgent<InspectorCSSAgent>("CSS", instrumentingAgents, state),
       m_frontend(0),
       m_domAgent(domAgent),
-      m_lastStyleSheetId(1) {
+      m_lastStyleSheetId(1),
+      m_creatingViaInspectorStyleSheet(false) {
   m_domAgent->setDOMListener(this);
 }
 
@@ -538,8 +540,7 @@ void InspectorCSSAgent::clearFrontend() {
   ASSERT(m_frontend);
   m_frontend = 0;
   resetNonPersistentData();
-  String errorString;
-  stopSelectorProfilerImpl(&errorString, false);
+  stopSelectorProfilerImpl(0, false);
 }
 
 void InspectorCSSAgent::discardAgent() {
@@ -576,6 +577,14 @@ void InspectorCSSAgent::resetNonPersistentData() {
 void InspectorCSSAgent::enable(ErrorString*) {
   m_state->setBoolean(CSSAgentState::cssAgentEnabled, true);
   m_instrumentingAgents->setInspectorCSSAgent(this);
+
+  RefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSStyleSheetHeader>> styleInfos =
+      TypeBuilder::Array<TypeBuilder::CSS::CSSStyleSheetHeader>::create();
+  Vector<InspectorStyleSheet*> styleSheets;
+  collectAllStyleSheets(styleSheets);
+  for (size_t i = 0; i < styleSheets.size(); ++i)
+    m_frontend->styleSheetAdded(
+        styleSheets.at(i)->buildObjectForStyleSheetInfo());
 }
 
 void InspectorCSSAgent::disable(ErrorString*) {
@@ -632,6 +641,46 @@ void InspectorCSSAgent::regionLayoutUpdated(WebKitNamedFlow* namedFlow,
 
   m_frontend->regionLayoutUpdated(
       buildObjectForNamedFlow(&errorString, namedFlow, documentNodeId));
+}
+
+void InspectorCSSAgent::activeStyleSheetsUpdated(
+    const Vector<RefPtr<StyleSheet>>& oldSheets,
+    const Vector<RefPtr<StyleSheet>>& newSheets) {
+  HashSet<CSSStyleSheet*> removedSheets;
+  for (size_t i = 0, size = oldSheets.size(); i < size; ++i) {
+    StyleSheet* oldSheet = oldSheets.at(i).get();
+    if (oldSheet->isCSSStyleSheet())
+      removedSheets.add(static_cast<CSSStyleSheet*>(oldSheet));
+  }
+
+  HashSet<CSSStyleSheet*> addedSheets;
+  for (size_t i = 0, size = newSheets.size(); i < size; ++i) {
+    StyleSheet* newSheet = newSheets.at(i).get();
+    if (!newSheet->isCSSStyleSheet())
+      continue;
+    CSSStyleSheet* newCSSSheet = static_cast<CSSStyleSheet*>(newSheet);
+    if (removedSheets.contains(newCSSSheet))
+      removedSheets.remove(newCSSSheet);
+    else
+      addedSheets.add(newCSSSheet);
+  }
+
+  RefPtr<TypeBuilder::Array<TypeBuilder::CSS::StyleSheetId>> removedIds =
+      TypeBuilder::Array<TypeBuilder::CSS::StyleSheetId>::create();
+  for (HashSet<CSSStyleSheet*>::iterator it = removedSheets.begin();
+       it != removedSheets.end(); ++it) {
+    RefPtr<InspectorStyleSheet> inspectorStyleSheet =
+        m_cssStyleSheetToInspectorStyleSheet.get(*it);
+    ASSERT(inspectorStyleSheet);
+    m_frontend->styleSheetRemoved(unbindStyleSheet(inspectorStyleSheet.get()));
+  }
+  RefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSStyleSheetHeader>>
+      addedHeaders =
+          TypeBuilder::Array<TypeBuilder::CSS::CSSStyleSheetHeader>::create();
+  for (HashSet<CSSStyleSheet*>::iterator it = addedSheets.begin();
+       it != addedSheets.end(); ++it)
+    m_frontend->styleSheetAdded(bindStyleSheet(static_cast<CSSStyleSheet*>(*it))
+                                    ->buildObjectForStyleSheetInfo());
 }
 
 bool InspectorCSSAgent::forcePseudoState(Element* element,
@@ -781,17 +830,10 @@ void InspectorCSSAgent::getAllStyleSheets(
         styleInfos) {
   styleInfos =
       TypeBuilder::Array<TypeBuilder::CSS::CSSStyleSheetHeader>::create();
-  Vector<Document*> documents = m_domAgent->documents();
-  for (Vector<Document*>::iterator it = documents.begin();
-       it != documents.end(); ++it) {
-    StyleSheetList* list = (*it)->styleSheets();
-    for (unsigned i = 0; i < list->length(); ++i) {
-      StyleSheet* styleSheet = list->item(i);
-      if (styleSheet->isCSSStyleSheet())
-        collectStyleSheets(static_cast<CSSStyleSheet*>(styleSheet),
-                           styleInfos.get());
-    }
-  }
+  Vector<InspectorStyleSheet*> styleSheets;
+  collectAllStyleSheets(styleSheets);
+  for (size_t i = 0; i < styleSheets.size(); ++i)
+    styleInfos->addItem(styleSheets.at(i)->buildObjectForStyleSheetInfo());
 }
 
 void InspectorCSSAgent::getStyleSheet(
@@ -1110,12 +1152,26 @@ int InspectorCSSAgent::documentNodeWithRequestedFlowsId(Document* document) {
   return documentNodeId;
 }
 
+void InspectorCSSAgent::collectAllStyleSheets(
+    Vector<InspectorStyleSheet*>& result) {
+  Vector<Document*> documents = m_domAgent->documents();
+  for (Vector<Document*>::iterator it = documents.begin();
+       it != documents.end(); ++it) {
+    StyleSheetList* list = (*it)->styleSheets();
+    for (unsigned i = 0; i < list->length(); ++i) {
+      StyleSheet* styleSheet = list->item(i);
+      if (styleSheet->isCSSStyleSheet())
+        collectStyleSheets(static_cast<CSSStyleSheet*>(styleSheet), result);
+    }
+  }
+}
+
 void InspectorCSSAgent::collectStyleSheets(
     CSSStyleSheet* styleSheet,
-    TypeBuilder::Array<TypeBuilder::CSS::CSSStyleSheetHeader>* result) {
+    Vector<InspectorStyleSheet*>& result) {
   InspectorStyleSheet* inspectorStyleSheet =
       bindStyleSheet(static_cast<CSSStyleSheet*>(styleSheet));
-  result->addItem(inspectorStyleSheet->buildObjectForStyleSheetInfo());
+  result.append(inspectorStyleSheet);
   for (unsigned i = 0, size = styleSheet->length(); i < size; ++i) {
     CSSRule* rule = styleSheet->item(i);
     if (rule->type() == CSSRule::IMPORT_RULE) {
@@ -1140,8 +1196,19 @@ InspectorStyleSheet* InspectorCSSAgent::bindStyleSheet(
         InspectorDOMAgent::documentURLString(document), this);
     m_idToInspectorStyleSheet.set(id, inspectorStyleSheet);
     m_cssStyleSheetToInspectorStyleSheet.set(styleSheet, inspectorStyleSheet);
+    if (m_creatingViaInspectorStyleSheet)
+      m_documentToInspectorStyleSheet.add(document, inspectorStyleSheet);
   }
   return inspectorStyleSheet.get();
+}
+
+String InspectorCSSAgent::unbindStyleSheet(
+    InspectorStyleSheet* inspectorStyleSheet) {
+  String id = inspectorStyleSheet->id();
+  m_idToInspectorStyleSheet.remove(id);
+  m_cssStyleSheetToInspectorStyleSheet.remove(
+      inspectorStyleSheet->pageStyleSheet());
+  return id;
 }
 
 InspectorStyleSheet* InspectorCSSAgent::viaInspectorStyleSheet(
@@ -1172,24 +1239,17 @@ InspectorStyleSheet* InspectorCSSAgent::viaInspectorStyleSheet(
       return 0;
 
     InlineStyleOverrideScope overrideScope(document);
+    m_creatingViaInspectorStyleSheet = true;
     targetNode->appendChild(styleElement, ec);
+    // At this point the added stylesheet will get bound through the
+    // updateActiveStyleSheets() invocation.
+    // We just need to pick the respective InspectorStyleSheet from
+    // m_documentToInspectorStyleSheet.
+    m_creatingViaInspectorStyleSheet = false;
   }
   if (ec)
     return 0;
-  StyleSheetList* styleSheets = document->styleSheets();
-  StyleSheet* styleSheet = styleSheets->item(styleSheets->length() - 1);
-  if (!styleSheet || !styleSheet->isCSSStyleSheet())
-    return 0;
-  CSSStyleSheet* cssStyleSheet = static_cast<CSSStyleSheet*>(styleSheet);
-  String id = String::number(m_lastStyleSheetId++);
-  inspectorStyleSheet = InspectorStyleSheet::create(
-      m_domAgent->pageAgent(), id, cssStyleSheet,
-      TypeBuilder::CSS::StyleSheetOrigin::Inspector,
-      InspectorDOMAgent::documentURLString(document), this);
-  m_idToInspectorStyleSheet.set(id, inspectorStyleSheet);
-  m_cssStyleSheetToInspectorStyleSheet.set(cssStyleSheet, inspectorStyleSheet);
-  m_documentToInspectorStyleSheet.set(document, inspectorStyleSheet);
-  return inspectorStyleSheet.get();
+  return m_documentToInspectorStyleSheet.get(document).get();
 }
 
 InspectorStyleSheet* InspectorCSSAgent::assertStyleSheetForId(
@@ -1207,6 +1267,9 @@ InspectorStyleSheet* InspectorCSSAgent::assertStyleSheetForId(
 TypeBuilder::CSS::StyleSheetOrigin::Enum InspectorCSSAgent::detectOrigin(
     CSSStyleSheet* pageStyleSheet,
     Document* ownerDocument) {
+  if (m_creatingViaInspectorStyleSheet)
+    return TypeBuilder::CSS::StyleSheetOrigin::Inspector;
+
   TypeBuilder::CSS::StyleSheetOrigin::Enum origin =
       TypeBuilder::CSS::StyleSheetOrigin::Regular;
   if (pageStyleSheet && !pageStyleSheet->ownerNode() &&
@@ -1243,10 +1306,7 @@ PassRefPtr<TypeBuilder::CSS::CSSRule> InspectorCSSAgent::buildObjectForRule(
     if (!rule)
       return 0;
   }
-  InspectorStyleSheet* inspectorStyleSheet =
-      bindStyleSheet(rule->parentStyleSheet());
-  return inspectorStyleSheet ? inspectorStyleSheet->buildObjectForRule(rule)
-                             : 0;
+  return bindStyleSheet(rule->parentStyleSheet())->buildObjectForRule(rule);
 }
 
 PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>>
