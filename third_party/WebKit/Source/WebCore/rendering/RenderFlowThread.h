@@ -176,7 +176,7 @@ class RenderFlowThread : public RenderBlock {
                             bool isBefore,
                             LayoutUnit* offsetBreakAdjustment = 0);
 
-  bool pageLogicalHeightChanged() const { return m_pageLogicalHeightChanged; }
+  bool pageLogicalSizeChanged() const { return m_pageLogicalSizeChanged; }
 
   bool hasAutoLogicalHeightRegions() const {
     ASSERT(isAutoLogicalHeightRegionsCountConsistent());
@@ -256,7 +256,7 @@ class RenderFlowThread : public RenderBlock {
   bool m_overset : 1;
   bool m_hasRegionsWithStyling : 1;
   bool m_dispatchRegionLayoutUpdateEvent : 1;
-  bool m_pageLogicalHeightChanged : 1;
+  bool m_pageLogicalSizeChanged : 1;
 };
 
 inline RenderFlowThread* toRenderFlowThread(RenderObject* object) {

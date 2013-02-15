@@ -1675,7 +1675,7 @@ void RenderBlock::checkForPaginationLogicalHeightChange(
     pageLogicalHeight = 1;  // This is just a hack to always make sure we have a
                             // page logical height.
     pageLogicalHeightChanged =
-        toRenderFlowThread(this)->pageLogicalHeightChanged();
+        toRenderFlowThread(this)->pageLogicalSizeChanged();
   }
 }
 
