@@ -446,7 +446,6 @@ static void updateWebMouseEventFromWebCoreMouseEvent(
     const Widget& widget,
     const WebCore::RenderObject& renderObject,
     WebMouseEvent& webEvent) {
-  float scale = widgetScaleFactor(&widget);
   webEvent.timeStampSeconds = event.timeStamp() / millisPerSecond;
   webEvent.modifiers = getWebInputModifiers(event);
 
@@ -455,12 +454,12 @@ static void updateWebMouseEventFromWebCoreMouseEvent(
       IntPoint(event.absoluteLocation().x(), event.absoluteLocation().y()));
   webEvent.globalX = event.screenX();
   webEvent.globalY = event.screenY();
-  webEvent.windowX = windowPoint.x() * scale;
-  webEvent.windowY = windowPoint.y() * scale;
+  webEvent.windowX = windowPoint.x();
+  webEvent.windowY = windowPoint.y();
   IntPoint localPoint = convertAbsoluteLocationForRenderObject(
       event.absoluteLocation(), renderObject);
-  webEvent.x = localPoint.x() * scale;
-  webEvent.y = localPoint.y() * scale;
+  webEvent.x = localPoint.x();
+  webEvent.y = localPoint.y();
 }
 
 WebMouseEventBuilder::WebMouseEventBuilder(
@@ -510,9 +509,8 @@ WebMouseEventBuilder::WebMouseEventBuilder(
     }
   }
 #if ENABLE(POINTER_LOCK)
-  float scale = widgetScaleFactor(widget);
-  movementX = event.webkitMovementX() * scale;
-  movementY = event.webkitMovementY() * scale;
+  movementX = event.webkitMovementX();
+  movementY = event.webkitMovementY();
 #endif
   clickCount = event.detail();
 }
@@ -521,7 +519,6 @@ WebMouseEventBuilder::WebMouseEventBuilder(
     const Widget* widget,
     const WebCore::RenderObject* renderObject,
     const TouchEvent& event) {
-  float scale = widgetScaleFactor(widget);
   if (!event.touches())
     return;
   if (event.touches()->length() != 1) {
@@ -555,8 +552,8 @@ WebMouseEventBuilder::WebMouseEventBuilder(
 
   IntPoint localPoint = convertAbsoluteLocationForRenderObject(
       touch->absoluteLocation(), *renderObject);
-  x = localPoint.x() * scale;
-  y = localPoint.y() * scale;
+  x = localPoint.x();
+  y = localPoint.y();
 }
 
 WebMouseWheelEventBuilder::WebMouseWheelEventBuilder(
@@ -620,7 +617,6 @@ static void addTouchPoints(const Widget* widget,
                            WebTouchPoint* touchPoints,
                            unsigned* touchPointsLength,
                            const WebCore::RenderObject* renderObject) {
-  float scale = widgetScaleFactor(widget);
   unsigned numberOfTouches =
       std::min(touches->length(),
                static_cast<unsigned>(WebTouchEvent::touchesLengthCap));
@@ -632,10 +628,8 @@ static void addTouchPoints(const Widget* widget,
     point.screenPosition = WebPoint(touch->screenX(), touch->screenY());
     point.position = convertAbsoluteLocationForRenderObject(
         touch->absoluteLocation(), *renderObject);
-    point.position.x *= scale;
-    point.position.y *= scale;
-    point.radiusX = touch->webkitRadiusX() * scale;
-    point.radiusY = touch->webkitRadiusY() * scale;
+    point.radiusX = touch->webkitRadiusX();
+    point.radiusY = touch->webkitRadiusY();
     point.rotationAngle = touch->webkitRotationAngle();
     point.force = touch->webkitForce();
     point.state = toWebTouchPointState(touchType);
@@ -681,7 +675,6 @@ WebGestureEventBuilder::WebGestureEventBuilder(
     const Widget* widget,
     const WebCore::RenderObject* renderObject,
     const GestureEvent& event) {
-  float scale = widgetScaleFactor(widget);
   if (event.type() == eventNames().gesturetapEvent)
     type = GestureTap;
   else if (event.type() == eventNames().gesturetapdownEvent)
@@ -692,8 +685,8 @@ WebGestureEventBuilder::WebGestureEventBuilder(
     type = GestureScrollEnd;
   else if (event.type() == eventNames().gesturescrollupdateEvent) {
     type = GestureScrollUpdate;
-    data.scrollUpdate.deltaX = event.deltaX() * scale;
-    data.scrollUpdate.deltaY = event.deltaY() * scale;
+    data.scrollUpdate.deltaX = event.deltaX();
+    data.scrollUpdate.deltaY = event.deltaY();
   }
 
   timeStampSeconds = event.timeStamp() / millisPerSecond;
@@ -703,8 +696,8 @@ WebGestureEventBuilder::WebGestureEventBuilder(
   globalY = event.screenY();
   IntPoint localPoint = convertAbsoluteLocationForRenderObject(
       event.absoluteLocation(), *renderObject);
-  x = localPoint.x() * scale;
-  y = localPoint.y() * scale;
+  x = localPoint.x();
+  y = localPoint.y();
 }
 #endif  // ENABLE(GESTURE_EVENTS)
 
