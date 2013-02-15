@@ -130,27 +130,21 @@ class ElementData : public RefCounted<ElementData> {
   PassRefPtr<UniqueElementData> makeUniqueCopy() const;
 };
 
-#if COMPILER(MSVC)
-#pragma warning(push)
-#pragma warning( \
-    disable : 4200)  // Disable "zero-sized array in struct/union" warning
-#endif
-
 class ShareableElementData : public ElementData {
  public:
   static PassRefPtr<ShareableElementData> createWithAttributes(
       const Vector<Attribute>&);
 
+  const Attribute* immutableAttributeArray() const {
+    return reinterpret_cast<const Attribute*>(&m_attributeArray);
+  }
+
   explicit ShareableElementData(const Vector<Attribute>&);
   explicit ShareableElementData(const UniqueElementData&);
   ~ShareableElementData();
 
-  Attribute m_attributeArray[0];
+  void* m_attributeArray;
 };
-
-#if COMPILER(MSVC)
-#pragma warning(pop)
-#endif
 
 class UniqueElementData : public ElementData {
  public:
@@ -1130,7 +1124,7 @@ inline const Attribute* ElementData::attributeItem(unsigned index) const {
     return &static_cast<const UniqueElementData*>(this)->m_attributeVector.at(
         index);
   return &static_cast<const ShareableElementData*>(this)
-              ->m_attributeArray[index];
+              ->immutableAttributeArray()[index];
 }
 
 }  // namespace

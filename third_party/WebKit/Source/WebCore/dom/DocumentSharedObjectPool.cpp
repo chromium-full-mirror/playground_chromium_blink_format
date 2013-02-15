@@ -87,7 +87,7 @@ DocumentSharedObjectPool::cachedShareableElementDataWithAttributes(
     return elementData.release();
 
   cacheIterator->value = adoptPtr(new ShareableElementDataCacheEntry(
-      ShareableElementDataCacheKey(elementData->m_attributeArray,
+      ShareableElementDataCacheKey(elementData->immutableAttributeArray(),
                                    elementData->length()),
       elementData));
 
