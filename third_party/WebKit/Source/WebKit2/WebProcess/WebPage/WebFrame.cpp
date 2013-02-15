@@ -550,7 +550,9 @@ PassRefPtr<InjectedBundleHitTestResult> WebFrame::hitTest(
     return 0;
 
   return InjectedBundleHitTestResult::create(
-      m_coreFrame->eventHandler()->hitTestResultAtPoint(point, false, true));
+      m_coreFrame->eventHandler()->hitTestResultAtPoint(
+          point, HitTestRequest::ReadOnly | HitTestRequest::Active |
+                     HitTestRequest::IgnoreClipping));
 }
 
 bool WebFrame::getDocumentBackgroundColor(double* red,

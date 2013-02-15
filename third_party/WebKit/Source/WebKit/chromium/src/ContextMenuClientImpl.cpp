@@ -127,7 +127,8 @@ static String selectMisspelledWord(const ContextMenu* defaultMenu,
               ->contextMenuController()
               ->hitTestResult()
               .pointInInnerNodeFrame(),
-          true);
+          HitTestRequest::ReadOnly | HitTestRequest::Active |
+              HitTestRequest::AllowShadowContent);
   Node* innerNode = hitTestResult.innerNode();
   VisiblePosition pos(
       innerNode->renderer()->positionForPoint(hitTestResult.localPoint()));

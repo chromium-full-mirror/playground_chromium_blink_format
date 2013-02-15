@@ -1077,9 +1077,6 @@ DragSourceAction EventHandler::updateDragSourceActionsAllowed() const {
 
 HitTestResult EventHandler::hitTestResultAtPoint(
     const LayoutPoint& point,
-    bool allowShadowContent,
-    bool ignoreClipping,
-    HitTestScrollbars testScrollbars,
     HitTestRequest::HitTestRequestType hitType,
     const LayoutSize& padding) {
   // We always send hitTestResultAtPoint to the main frame if we have one,
@@ -1093,8 +1090,7 @@ HitTestResult EventHandler::hitTestResultAtPoint(
         IntPoint mainFramePoint = mainView->rootViewToContents(
             frameView->contentsToRootView(roundedIntPoint(point)));
         return mainFrame->eventHandler()->hitTestResultAtPoint(
-            mainFramePoint, allowShadowContent, ignoreClipping, testScrollbars,
-            hitType, padding);
+            mainFramePoint, hitType, padding);
       }
     }
   }
@@ -1104,10 +1100,7 @@ HitTestResult EventHandler::hitTestResultAtPoint(
 
   if (!m_frame->contentRenderer())
     return result;
-  if (ignoreClipping)
-    hitType |= HitTestRequest::IgnoreClipping;
-  if (allowShadowContent)
-    hitType |= HitTestRequest::AllowShadowContent;
+
   HitTestRequest request(hitType);
   m_frame->contentRenderer()->hitTest(request, result);
 
@@ -1136,7 +1129,7 @@ HitTestResult EventHandler::hitTestResultAtPoint(
     frame->contentRenderer()->hitTest(request, widgetHitTestResult);
     result = widgetHitTestResult;
 
-    if (testScrollbars == ShouldHitTestScrollbars) {
+    if (request.allowsFrameScrollbars()) {
       Scrollbar* eventScrollbar =
           view->scrollbarAtPoint(roundedIntPoint(point));
       if (eventScrollbar)
@@ -1144,7 +1137,7 @@ HitTestResult EventHandler::hitTestResultAtPoint(
     }
   }
 
-  if (!allowShadowContent)
+  if (!request.allowsShadowContent())
     result.setToNonShadowAncestor();
 
   return result;
@@ -2696,7 +2689,7 @@ bool EventHandler::handleGestureEvent(
   if ((!scrollbar && !eventTarget) || !(hitType & HitTestRequest::ReadOnly)) {
     IntPoint hitTestPoint = m_frame->view()->windowToContents(adjustedPoint);
     HitTestResult result = hitTestResultAtPoint(
-        hitTestPoint, false, false, ShouldHitTestScrollbars, hitType);
+        hitTestPoint, hitType | HitTestRequest::AllowFrameScrollbars);
     eventTarget = result.targetNode();
     if (!scrollbar) {
       FrameView* view = m_frame->view();
@@ -2856,7 +2849,9 @@ bool EventHandler::handleGestureForTextSelectionOrContextMenu(
 #if OS(ANDROID)
   IntPoint hitTestPoint =
       m_frame->view()->windowToContents(gestureEvent.position());
-  HitTestResult result = hitTestResultAtPoint(hitTestPoint, true);
+  HitTestResult result = hitTestResultAtPoint(
+      hitTestPoint, HitTestRequest::ReadOnly | HitTestRequest::Active |
+                        HitTestRequest::AllowShadowContent);
   Node* innerNode = result.targetNode();
   if (!result.isLiveLink() && innerNode &&
       (innerNode->isContentEditable() || innerNode->isTextNode())) {
@@ -3013,12 +3008,11 @@ bool EventHandler::bestClickableNodeForTouchPoint(const IntPoint& touchCenter,
                                                   const IntSize& touchRadius,
                                                   IntPoint& targetPoint,
                                                   Node*& targetNode) {
-  HitTestRequest::HitTestRequestType hitType =
-      HitTestRequest::ReadOnly | HitTestRequest::Active;
   IntPoint hitTestPoint = m_frame->view()->windowToContents(touchCenter);
   HitTestResult result = hitTestResultAtPoint(
-      hitTestPoint, /*allowShadowContent*/ true, /*ignoreClipping*/ false,
-      DontHitTestScrollbars, hitType, touchRadius);
+      hitTestPoint, HitTestRequest::ReadOnly | HitTestRequest::Active |
+                        HitTestRequest::AllowShadowContent,
+      touchRadius);
 
   IntRect touchRect(touchCenter - touchRadius, touchRadius + touchRadius);
   RefPtr<StaticHashSetNodeList> nodeList =
@@ -3042,12 +3036,11 @@ bool EventHandler::bestContextMenuNodeForTouchPoint(const IntPoint& touchCenter,
                                                     const IntSize& touchRadius,
                                                     IntPoint& targetPoint,
                                                     Node*& targetNode) {
-  HitTestRequest::HitTestRequestType hitType =
-      HitTestRequest::ReadOnly | HitTestRequest::Active;
   IntPoint hitTestPoint = m_frame->view()->windowToContents(touchCenter);
   HitTestResult result = hitTestResultAtPoint(
-      hitTestPoint, /*allowShadowContent*/ true, /*ignoreClipping*/ false,
-      DontHitTestScrollbars, hitType, touchRadius);
+      hitTestPoint, HitTestRequest::ReadOnly | HitTestRequest::Active |
+                        HitTestRequest::AllowShadowContent,
+      touchRadius);
 
   IntRect touchRect(touchCenter - touchRadius, touchRadius + touchRadius);
   RefPtr<StaticHashSetNodeList> nodeList =
@@ -3060,12 +3053,10 @@ bool EventHandler::bestZoomableAreaForTouchPoint(const IntPoint& touchCenter,
                                                  const IntSize& touchRadius,
                                                  IntRect& targetArea,
                                                  Node*& targetNode) {
-  HitTestRequest::HitTestRequestType hitType =
-      HitTestRequest::ReadOnly | HitTestRequest::Active;
   IntPoint hitTestPoint = m_frame->view()->windowToContents(touchCenter);
   HitTestResult result = hitTestResultAtPoint(
-      hitTestPoint, /*allowShadowContent*/ false, /*ignoreClipping*/ false,
-      DontHitTestScrollbars, hitType, touchRadius);
+      hitTestPoint, HitTestRequest::ReadOnly | HitTestRequest::Active,
+      touchRadius);
 
   IntRect touchRect(touchCenter - touchRadius, touchRadius + touchRadius);
   RefPtr<StaticHashSetNodeList> nodeList =
@@ -4272,8 +4263,8 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
     if (pointState == PlatformTouchPoint::TouchPressed) {
       HitTestResult result;
       if (freshTouchEvents) {
-        result = hitTestResultAtPoint(pagePoint, /*allowShadowContent*/ true,
-                                      false, DontHitTestScrollbars, hitType);
+        result = hitTestResultAtPoint(
+            pagePoint, hitType | HitTestRequest::AllowShadowContent);
         m_originatingTouchPointTargetKey = touchPointTargetKey;
       } else if (m_originatingTouchPointDocument.get() &&
                  m_originatingTouchPointDocument->frame()) {
@@ -4314,8 +4305,8 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
       // We only perform a hittest on release or cancel to unset :active or
       // :hover state.
       if (touchPointTargetKey == m_originatingTouchPointTargetKey) {
-        hitTestResultAtPoint(pagePoint, /*allowShadowContent*/ true, false,
-                             DontHitTestScrollbars, hitType);
+        hitTestResultAtPoint(pagePoint,
+                             hitType | HitTestRequest::AllowShadowContent);
         m_originatingTouchPointTargetKey = 0;
       } else if (m_originatingTouchPointDocument.get() &&
                  m_originatingTouchPointDocument->frame()) {
