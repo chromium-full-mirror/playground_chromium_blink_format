@@ -384,7 +384,7 @@ PassOwnPtr<MessageEncoder> Connection::createSyncMessageEncoder(
                  CanUseAtomicIncrement);
   syncRequestID =
       atomicIncrement(reinterpret_cast<int64_t volatile*>(&m_syncRequestID));
-  encoder->encode(syncRequestID);
+  *encoder << syncRequestID;
 
   return encoder.release();
 }
