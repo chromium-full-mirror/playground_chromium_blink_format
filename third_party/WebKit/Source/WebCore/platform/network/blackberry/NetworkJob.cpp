@@ -290,8 +290,7 @@ void NetworkJob::notifyAuthReceived(NetworkRequest::AuthType authType,
                                     NetworkRequest::AuthProtocol authProtocol,
                                     NetworkRequest::AuthScheme authScheme,
                                     const char* realm,
-                                    AuthResult result,
-                                    bool requireCredentials) {
+                                    AuthResult result) {
   ProtectionSpaceServerType serverType;
   switch (authType) {
     case NetworkRequest::AuthTypeHost:
@@ -386,7 +385,7 @@ void NetworkJob::notifyAuthReceived(NetworkRequest::AuthType authType,
   }
   if (result != AuthResultSuccess) {
     switch (sendRequestWithCredentials(serverType, scheme, realm,
-                                       requireCredentials)) {
+                                       result != AuthResultRetry)) {
       case SendRequestSucceeded:
         m_newJobWithCredentialsStarted = true;
         break;
