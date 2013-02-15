@@ -138,6 +138,8 @@ CSSStyleRule* InspectorCSSOMWrappers::getWrapperForRuleInSheets(
         CSSDefaultStyleSheets::mediaControlsStyleSheet);
     collectFromStyleSheetContents(m_styleSheetCSSOMWrapperSet,
                                   CSSDefaultStyleSheets::fullscreenStyleSheet);
+    collectFromStyleSheetContents(m_styleSheetCSSOMWrapperSet,
+                                  CSSDefaultStyleSheets::plugInsStyleSheet);
 
     collectFromDocumentStyleSheetCollection(styleSheetCollection);
   }
