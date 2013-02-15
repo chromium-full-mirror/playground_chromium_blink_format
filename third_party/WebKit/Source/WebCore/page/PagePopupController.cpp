@@ -54,6 +54,16 @@ void PagePopupController::setValueAndClosePopup(int numValue,
     m_popupClient->setValueAndClosePopup(numValue, stringValue);
 }
 
+void PagePopupController::setValue(const String& value) {
+  if (m_popupClient)
+    m_popupClient->setValue(value);
+}
+
+void PagePopupController::closePopup() {
+  if (m_popupClient)
+    m_popupClient->closePopup();
+}
+
 String PagePopupController::localizeNumberString(const String& numberString) {
   if (m_popupClient)
     return m_popupClient->locale().convertToLocalizedNumber(numberString);

@@ -123,6 +123,11 @@ void ColorChooserPopupUIController::setValueAndClosePopup(
   closePopup();
 }
 
+void ColorChooserPopupUIController::setValue(const String& value) {
+  ASSERT(m_client);
+  m_client->didChooseColor(Color(value));
+}
+
 void ColorChooserPopupUIController::didClosePopup() {
   m_popup = 0;
 

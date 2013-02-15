@@ -58,6 +58,7 @@ class DatePickerClient : public PagePopupClient {
   virtual String htmlSource();
   virtual Localizer& localizer();
   void setValueAndClosePopup(int, const String&);
+  void setValue(const String&);
   void didClosePopup();
   void closePopup();
 
