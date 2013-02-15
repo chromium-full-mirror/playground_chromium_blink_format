@@ -62,4 +62,8 @@ void StorageManager::createStorageArea(uint64_t storageAreaID,
 
 void StorageManager::destroyStorageArea(uint64_t) {}
 
+void StorageManager::getValues(uint64_t, HashMap<String, String>&) {
+  // FIXME: Implement this.
+}
+
 }  // namespace WebKit
