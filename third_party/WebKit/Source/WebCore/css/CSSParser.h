@@ -70,6 +70,7 @@ class StyledElement;
 #if ENABLE(CSS_SHADERS)
 class WebKitCSSArrayFunctionValue;
 class WebKitCSSMixFunctionValue;
+class WebKitCSSShaderValue;
 #endif
 
 class CSSParser {
@@ -329,6 +330,9 @@ class CSSParser {
   PassRefPtr<WebKitCSSFilterValue> parseCustomFilterFunctionWithInlineSyntax(
       CSSParserValue*);
   PassRefPtr<WebKitCSSFilterValue> parseCustomFilterFunction(CSSParserValue*);
+  bool parseFilterRuleSrc();
+  PassRefPtr<WebKitCSSShaderValue> parseFilterRuleSrcUriAndFormat(
+      CSSParserValueList*);
 #endif
 #endif
 
@@ -493,6 +497,10 @@ class CSSParser {
 
   bool m_hasFontFaceOnlyValues;
   bool m_hadSyntacticallyValidCSSRule;
+
+#if ENABLE(CSS_SHADERS)
+  bool m_inFilterRule;
+#endif
 
   AtomicString m_defaultNamespace;
 

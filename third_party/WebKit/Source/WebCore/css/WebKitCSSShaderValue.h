@@ -47,6 +47,9 @@ class WebKitCSSShaderValue : public CSSValue {
   }
   ~WebKitCSSShaderValue();
 
+  const String& format() const { return m_format; }
+  void setFormat(const String& format) { m_format = format; }
+
   StyleCachedShader* cachedShader(CachedResourceLoader*);
   StyleShader* cachedOrPendingShader();
 
@@ -60,6 +63,7 @@ class WebKitCSSShaderValue : public CSSValue {
   WebKitCSSShaderValue(const String& url);
 
   String m_url;
+  String m_format;
   RefPtr<StyleShader> m_shader;
   bool m_accessedShader;
 };
