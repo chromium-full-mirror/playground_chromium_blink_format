@@ -59,6 +59,7 @@ struct FilterData {
   GraphicsContext* savedContext;
   AffineTransform shearFreeAbsoluteTransform;
   FloatRect boundaries;
+  FloatRect drawingRegion;
   FloatSize scale;
   FilterDataState state;
 };
@@ -102,6 +103,8 @@ class RenderSVGResourceFilter : public RenderSVGResourceContainer {
 
   virtual RenderSVGResourceType resourceType() const { return s_resourceType; }
   static RenderSVGResourceType s_resourceType;
+
+  FloatRect drawingRegion(RenderObject*) const;
 
  private:
   bool fitsInMaximumImageSize(const FloatSize&, FloatSize&);
