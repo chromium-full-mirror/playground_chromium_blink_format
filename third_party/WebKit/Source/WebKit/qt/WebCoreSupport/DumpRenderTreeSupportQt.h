@@ -29,6 +29,7 @@
 #include <QVector>
 
 typedef const struct OpaqueJSContext* JSContextRef;
+typedef struct OpaqueJSValue* JSObjectRef;
 
 namespace WebCore {
 class Text;
@@ -249,6 +250,8 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
 
   static QString frameRenderTreeDump(QWebFrameAdapter*);
   static void clearNotificationPermissions();
+
+  static void getJSWindowObject(QWebFrameAdapter*, JSContextRef*, JSObjectRef*);
 };
 
 #endif

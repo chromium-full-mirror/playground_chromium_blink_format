@@ -28,12 +28,9 @@
  */
 
 #include "config.h"
-#include "GCControllerQt.h"
+#include "GCController.h"
+
 #include "DumpRenderTreeSupportQt.h"
-
-#include <qwebpage.h>
-
-GCController::GCController(QWebPage* parent) : QObject(parent) {}
 
 void GCController::collect() const {
   DumpRenderTreeSupportQt::garbageCollectorCollect();
@@ -44,6 +41,6 @@ void GCController::collectOnAlternateThread(bool waitUntilDone) const {
       waitUntilDone);
 }
 
-unsigned int GCController::getJSObjectCount() const {
+size_t GCController::getJSObjectCount() const {
   return DumpRenderTreeSupportQt::javaScriptObjectsCount();
 }
