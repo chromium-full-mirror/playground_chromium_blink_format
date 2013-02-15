@@ -359,7 +359,8 @@ String Locale::formatDateTime(const DateComponents& date,
       builder.build(dateFormat());
       break;
     case DateComponents::Month:
-      builder.build(monthFormat());
+      builder.build(formatType == FormatTypeShort ? shortMonthFormat()
+                                                  : monthFormat());
       break;
     case DateComponents::Week:
 #if ENABLE(INPUT_TYPE_WEEK)
