@@ -1006,7 +1006,7 @@ bool Position::isCandidate() const {
     return false;
 
   if (renderer->isBlockFlow()) {
-    if (toRenderBlock(renderer)->height() ||
+    if (toRenderBlock(renderer)->logicalHeight() ||
         m_anchorNode->hasTagName(bodyTag)) {
       if (!Position::hasRenderedNonAnonymousDescendantsWithHeight(renderer))
         return atFirstEditingPositionForNode() &&

@@ -167,7 +167,7 @@ bool PositionIterator::isCandidate() const {
            !Position::nodeIsUserSelectNone(m_anchorNode->parentNode());
 
   if (!m_anchorNode->hasTagName(htmlTag) && renderer->isBlockFlow()) {
-    if (toRenderBlock(renderer)->height() ||
+    if (toRenderBlock(renderer)->logicalHeight() ||
         m_anchorNode->hasTagName(bodyTag)) {
       if (!Position::hasRenderedNonAnonymousDescendantsWithHeight(renderer))
         return atStartOfNode() && !Position::nodeIsUserSelectNone(m_anchorNode);
