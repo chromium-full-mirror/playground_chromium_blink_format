@@ -29,17 +29,17 @@
 #include "EwkView.h"
 #include "NativeWebKeyboardEvent.h"
 #include "NotImplemented.h"
-#include "PageClientBase.h"
 #include "WebKitVersion.h"
 #include "WebPageMessages.h"
 #include "WebProcessProxy.h"
+#include "WebView.h"
 
 #include <sys/utsname.h>
 
 namespace WebKit {
 
 Evas_Object* WebPageProxy::viewWidget() {
-  return static_cast<PageClientBase*>(m_pageClient)->view()->evasObject();
+  return static_cast<WebView*>(m_pageClient)->evasObject();
 }
 
 String WebPageProxy::standardUserAgent(

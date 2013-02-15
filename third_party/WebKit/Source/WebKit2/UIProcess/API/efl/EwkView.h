@@ -58,7 +58,6 @@ class ContextMenuClientEfl;
 class FindClientEfl;
 class FormClientEfl;
 class InputMethodContextEfl;
-class PageClientBase;
 class PageLoadClientEfl;
 class PagePolicyClientEfl;
 class PageUIClientEfl;
@@ -235,7 +234,8 @@ class EwkView {
       unsigned long long currentDatabaseUsage,
       unsigned long long expectedUsage);
 
-  WebKit::PageClientBase* pageClient() { return m_pageClient.get(); }
+  // FIXME: Remove when possible.
+  WebKit::WebView* webView() { return m_webView.get(); }
 
   void setPageScaleFactor(float scaleFactor) {
     m_pageScaleFactor = scaleFactor;
@@ -320,7 +320,6 @@ class EwkView {
   WebCore::IntSize m_size;
   WebCore::TransformationMatrix m_userViewportTransform;
   bool m_pendingSurfaceResize;
-  OwnPtr<WebKit::PageClientBase> m_pageClient;
   RefPtr<WebKit::WebView> m_webView;
   OwnPtr<WebKit::PageLoadClientEfl> m_pageLoadClient;
   OwnPtr<WebKit::PagePolicyClientEfl> m_pagePolicyClient;
