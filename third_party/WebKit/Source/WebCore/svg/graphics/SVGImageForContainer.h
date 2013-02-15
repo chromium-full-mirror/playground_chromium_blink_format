@@ -79,7 +79,8 @@ class SVGImageForContainer : public Image {
                            const FloatPoint&,
                            ColorSpace,
                            CompositeOperator,
-                           const FloatRect&) OVERRIDE;
+                           const FloatRect&,
+                           BlendMode) OVERRIDE;
 
   // FIXME: Implement this to be less conservative.
   virtual bool currentFrameKnownToBeOpaque() OVERRIDE { return false; }

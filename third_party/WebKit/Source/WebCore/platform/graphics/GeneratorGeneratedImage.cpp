@@ -57,7 +57,8 @@ void GeneratorGeneratedImage::drawPattern(
     const FloatPoint& phase,
     ColorSpace styleColorSpace,
     CompositeOperator compositeOp,
-    const FloatRect& destRect) {
+    const FloatRect& destRect,
+    BlendMode) {
   // Allow the generator to provide visually-equivalent tiling parameters for
   // better performance.
   IntSize adjustedSize = m_size;

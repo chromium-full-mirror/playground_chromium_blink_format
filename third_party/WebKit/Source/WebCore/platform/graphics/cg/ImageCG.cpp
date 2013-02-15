@@ -86,7 +86,8 @@ void Image::drawPattern(GraphicsContext* ctxt,
                         const FloatPoint& phase,
                         ColorSpace styleColorSpace,
                         CompositeOperator op,
-                        const FloatRect& destRect) {
+                        const FloatRect& destRect,
+                        BlendMode blendMode) {
   if (!nativeImageForCurrentFrame())
     return;
 
@@ -96,7 +97,7 @@ void Image::drawPattern(GraphicsContext* ctxt,
   CGContextRef context = ctxt->platformContext();
   GraphicsContextStateSaver stateSaver(*ctxt);
   CGContextClipToRect(context, destRect);
-  ctxt->setCompositeOperation(op);
+  ctxt->setCompositeOperation(op, blendMode);
   CGContextTranslateCTM(context, destRect.x(),
                         destRect.y() + destRect.height());
   CGContextScaleCTM(context, 1, -1);

@@ -67,7 +67,8 @@ class GeneratedImage : public Image {
                            const FloatPoint& phase,
                            ColorSpace styleColorSpace,
                            CompositeOperator,
-                           const FloatRect& destRect) = 0;
+                           const FloatRect& destRect,
+                           BlendMode) = 0;
 
   // FIXME: Implement this to be less conservative.
   virtual bool currentFrameKnownToBeOpaque() OVERRIDE { return false; }

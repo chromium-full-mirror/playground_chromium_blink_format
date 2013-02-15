@@ -520,7 +520,8 @@ void GraphicsContext::drawTiledImage(Image* image,
                                      const IntPoint& srcPoint,
                                      const IntSize& tileSize,
                                      CompositeOperator op,
-                                     bool useLowQualityScale) {
+                                     bool useLowQualityScale,
+                                     BlendMode blendMode) {
   if (paintingDisabled() || !image)
     return;
 
@@ -528,10 +529,12 @@ void GraphicsContext::drawTiledImage(Image* image,
     InterpolationQuality previousInterpolationQuality =
         imageInterpolationQuality();
     setImageInterpolationQuality(InterpolationLow);
-    image->drawTiled(this, destRect, srcPoint, tileSize, styleColorSpace, op);
+    image->drawTiled(this, destRect, srcPoint, tileSize, styleColorSpace, op,
+                     blendMode);
     setImageInterpolationQuality(previousInterpolationQuality);
   } else
-    image->drawTiled(this, destRect, srcPoint, tileSize, styleColorSpace, op);
+    image->drawTiled(this, destRect, srcPoint, tileSize, styleColorSpace, op,
+                     blendMode);
 }
 
 void GraphicsContext::drawTiledImage(Image* image,
@@ -779,6 +782,10 @@ void GraphicsContext::setCompositeOperation(
 
 CompositeOperator GraphicsContext::compositeOperation() const {
   return m_state.compositeOperator;
+}
+
+BlendMode GraphicsContext::blendModeOperation() const {
+  return m_state.blendMode;
 }
 
 #if !USE(CG) && !USE(SKIA)

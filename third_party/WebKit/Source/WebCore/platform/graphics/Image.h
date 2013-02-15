@@ -189,7 +189,8 @@ class Image : public RefCounted<Image> {
                            const FloatPoint& phase,
                            ColorSpace styleColorSpace,
                            CompositeOperator,
-                           const FloatRect& destRect);
+                           const FloatRect& destRect,
+                           BlendMode = BlendModeNormal);
 
 #if ENABLE(IMAGE_DECODER_DOWN_SAMPLING)
   FloatRect adjustSourceRectForDownSampling(const FloatRect& srcRect,
@@ -237,7 +238,8 @@ class Image : public RefCounted<Image> {
                  const FloatPoint& srcPoint,
                  const FloatSize& tileSize,
                  ColorSpace styleColorSpace,
-                 CompositeOperator);
+                 CompositeOperator,
+                 BlendMode);
   void drawTiled(GraphicsContext*,
                  const FloatRect& dstRect,
                  const FloatRect& srcRect,

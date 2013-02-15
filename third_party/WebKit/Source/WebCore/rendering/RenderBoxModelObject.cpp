@@ -1049,7 +1049,7 @@ void RenderBoxModelObject::paintFillLayerExtended(
       context->drawTiledImage(image.get(), style()->colorSpace(),
                               geometry.destRect(), geometry.relativePhase(),
                               geometry.tileSize(), compositeOp,
-                              useLowQualityScaling);
+                              useLowQualityScaling, bgLayer->blendMode());
     }
   }
 

@@ -104,7 +104,8 @@ void Image::drawTiled(GraphicsContext* ctxt,
                       const FloatPoint& srcPoint,
                       const FloatSize& scaledTileSize,
                       ColorSpace styleColorSpace,
-                      CompositeOperator op) {
+                      CompositeOperator op,
+                      BlendMode blendMode) {
   if (mayFillWithSolidColor()) {
     fillWithSolidColor(ctxt, destRect, solidColor(), styleColorSpace, op);
     return;
@@ -143,7 +144,7 @@ void Image::drawTiled(GraphicsContext* ctxt,
     visibleSrcRect.setY((destRect.y() - oneTileRect.y()) / scale.height());
     visibleSrcRect.setWidth(destRect.width() / scale.width());
     visibleSrcRect.setHeight(destRect.height() / scale.height());
-    draw(ctxt, destRect, visibleSrcRect, styleColorSpace, op, BlendModeNormal);
+    draw(ctxt, destRect, visibleSrcRect, styleColorSpace, op, blendMode);
     return;
   }
 
@@ -151,7 +152,7 @@ void Image::drawTiled(GraphicsContext* ctxt,
       AffineTransform().scaleNonUniform(scale.width(), scale.height());
   FloatRect tileRect(FloatPoint(), intrinsicTileSize);
   drawPattern(ctxt, tileRect, patternTransform, oneTileRect.location(),
-              styleColorSpace, op, destRect);
+              styleColorSpace, op, destRect, blendMode);
 
   startAnimation();
 }

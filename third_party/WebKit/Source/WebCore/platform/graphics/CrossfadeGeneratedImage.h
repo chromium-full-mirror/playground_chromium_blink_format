@@ -69,7 +69,8 @@ class CrossfadeGeneratedImage : public GeneratedImage {
                            const FloatPoint& phase,
                            ColorSpace styleColorSpace,
                            CompositeOperator,
-                           const FloatRect& dstRect);
+                           const FloatRect& dstRect,
+                           BlendMode);
 
   CrossfadeGeneratedImage(Image* fromImage,
                           Image* toImage,

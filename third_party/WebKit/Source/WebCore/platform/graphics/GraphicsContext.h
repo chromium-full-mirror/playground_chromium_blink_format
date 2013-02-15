@@ -384,7 +384,8 @@ class GraphicsContext {
                       const IntPoint& srcPoint,
                       const IntSize& tileSize,
                       CompositeOperator = CompositeSourceOver,
-                      bool useLowQualityScale = false);
+                      bool useLowQualityScale = false,
+                      BlendMode = BlendModeNormal);
   void drawTiledImage(Image*,
                       ColorSpace styleColorSpace,
                       const IntRect& destRect,
@@ -522,6 +523,7 @@ class GraphicsContext {
 
   void setCompositeOperation(CompositeOperator, BlendMode = BlendModeNormal);
   CompositeOperator compositeOperation() const;
+  BlendMode blendModeOperation() const;
 
   void clip(const Path&, WindRule = RULE_EVENODD);
 

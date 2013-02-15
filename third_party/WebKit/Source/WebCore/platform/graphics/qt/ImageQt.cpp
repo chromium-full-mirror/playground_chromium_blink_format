@@ -136,7 +136,8 @@ void Image::drawPattern(GraphicsContext* ctxt,
                         const FloatPoint& phase,
                         ColorSpace,
                         CompositeOperator op,
-                        const FloatRect& destRect) {
+                        const FloatRect& destRect,
+                        BlendMode) {
   QPixmap* framePixmap = nativeImageForCurrentFrame();
   if (!framePixmap)  // If it's too early we won't have an image yet.
     return;

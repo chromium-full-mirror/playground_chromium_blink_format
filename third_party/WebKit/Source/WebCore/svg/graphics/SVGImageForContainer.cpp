@@ -51,7 +51,8 @@ void SVGImageForContainer::drawPattern(GraphicsContext* context,
                                        const FloatPoint& phase,
                                        ColorSpace colorSpace,
                                        CompositeOperator compositeOp,
-                                       const FloatRect& dstRect) {
+                                       const FloatRect& dstRect,
+                                       BlendMode) {
   m_image->drawPatternForContainer(context, m_containerSize, m_pageScale,
                                    m_zoom, srcRect, patternTransform, phase,
                                    colorSpace, compositeOp, dstRect);

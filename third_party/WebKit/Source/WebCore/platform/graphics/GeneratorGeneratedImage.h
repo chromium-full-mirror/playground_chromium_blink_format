@@ -63,7 +63,8 @@ class GeneratorGeneratedImage : public GeneratedImage {
                            const FloatPoint& phase,
                            ColorSpace styleColorSpace,
                            CompositeOperator,
-                           const FloatRect& destRect);
+                           const FloatRect& destRect,
+                           BlendMode);
 
   void invalidateCacheTimerFired(
       DeferrableOneShotTimer<GeneratorGeneratedImage>*);
