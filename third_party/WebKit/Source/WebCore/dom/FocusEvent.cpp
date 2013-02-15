@@ -29,6 +29,7 @@
 #include "Event.h"
 #include "EventDispatcher.h"
 #include "EventNames.h"
+#include "EventRetargeter.h"
 #include "Node.h"
 
 namespace WebCore {
@@ -69,7 +70,8 @@ FocusEventDispatchMediator::FocusEventDispatchMediator(
 
 bool FocusEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
-  dispatcher->adjustRelatedTarget(event(), event()->relatedTarget());
+  EventRetargeter::adjustForFocusEvent(dispatcher->node(), *event(),
+                                       dispatcher->ensureEventPath(event()));
   return EventDispatchMediator::dispatchEvent(dispatcher);
 }
 
@@ -84,7 +86,8 @@ BlurEventDispatchMediator::BlurEventDispatchMediator(
 
 bool BlurEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
-  dispatcher->adjustRelatedTarget(event(), event()->relatedTarget());
+  EventRetargeter::adjustForFocusEvent(dispatcher->node(), *event(),
+                                       dispatcher->ensureEventPath(event()));
   return EventDispatchMediator::dispatchEvent(dispatcher);
 }
 
@@ -99,7 +102,8 @@ FocusInEventDispatchMediator::FocusInEventDispatchMediator(
 
 bool FocusInEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
-  dispatcher->adjustRelatedTarget(event(), event()->relatedTarget());
+  EventRetargeter::adjustForFocusEvent(dispatcher->node(), *event(),
+                                       dispatcher->ensureEventPath(event()));
   return EventDispatchMediator::dispatchEvent(dispatcher);
 }
 
@@ -114,7 +118,8 @@ FocusOutEventDispatchMediator::FocusOutEventDispatchMediator(
 
 bool FocusOutEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
-  dispatcher->adjustRelatedTarget(event(), event()->relatedTarget());
+  EventRetargeter::adjustForFocusEvent(dispatcher->node(), *event(),
+                                       dispatcher->ensureEventPath(event()));
   return EventDispatchMediator::dispatchEvent(dispatcher);
 }
 
