@@ -36,7 +36,7 @@ LayerTreeContext::LayerTreeContext() : coordinatedLayerID(0) {}
 LayerTreeContext::~LayerTreeContext() {}
 
 void LayerTreeContext::encode(CoreIPC::ArgumentEncoder& encoder) const {
-  encoder.encode(coordinatedLayerID);
+  encoder << coordinatedLayerID;
 }
 
 bool LayerTreeContext::decode(CoreIPC::ArgumentDecoder& decoder,
