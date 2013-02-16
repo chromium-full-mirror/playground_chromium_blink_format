@@ -70,6 +70,9 @@ ScrollingNodeID ScrollingStateTree::attachNode(ScrollingNodeType nodeType,
     newNode = rootStateNode();
   } else {
     ScrollingStateNode* parent = stateNodeForID(parentID);
+    if (!parent)
+      return 0;
+
     switch (nodeType) {
       case FixedNode: {
         OwnPtr<ScrollingStateFixedNode> fixedNode =
@@ -94,8 +97,6 @@ ScrollingNodeID ScrollingStateTree::attachNode(ScrollingNodeType nodeType,
         parent->appendChild(scrollingNode.release());
         break;
       }
-      default:
-        ASSERT_NOT_REACHED();
     }
   }
 
@@ -177,6 +178,7 @@ ScrollingStateNode* ScrollingStateTree::stateNodeForID(
   if (it == m_stateNodeMap.end())
     return 0;
 
+  ASSERT(it->value->scrollingNodeID() == scrollLayerID);
   return it->value;
 }
 
