@@ -39,17 +39,17 @@ class StringHasher {
   static const unsigned flagCount =
       8;  // Save 8 bits for StringImpl to use as flags.
 
-  inline StringHasher()
+  StringHasher()
       : m_hash(stringHashingStartValue),
         m_hasPendingCharacter(false),
         m_pendingCharacter(0) {}
 
-  inline void addCharacters(UChar a, UChar b) {
+  void addCharacters(UChar a, UChar b) {
     ASSERT(!m_hasPendingCharacter);
     addCharactersToHash(a, b);
   }
 
-  inline void addCharacter(UChar ch) {
+  void addCharacter(UChar ch) {
     if (m_hasPendingCharacter) {
       addCharactersToHash(m_pendingCharacter, ch);
       m_hasPendingCharacter = false;
@@ -61,7 +61,7 @@ class StringHasher {
   }
 
   template <typename T, UChar Converter(T)>
-  inline void addCharacters(const T* data, unsigned length) {
+  void addCharacters(const T* data, unsigned length) {
     if (!length)
       return;
 
@@ -83,7 +83,7 @@ class StringHasher {
       addCharacter(Converter(*data));
   }
 
-  inline unsigned hashWithTop8BitsMasked() const {
+  unsigned hashWithTop8BitsMasked() const {
     unsigned result = avalancheBits();
 
     // Reserving space from the high bits for flags preserves most of the hash's
@@ -100,7 +100,7 @@ class StringHasher {
     return result;
   }
 
-  inline unsigned hash() const {
+  unsigned hash() const {
     unsigned result = avalancheBits();
 
     // This avoids ever returning a hash code of 0, since that is used to
@@ -114,8 +114,7 @@ class StringHasher {
   }
 
   template <typename T, UChar Converter(T)>
-  static inline unsigned computeHashAndMaskTop8Bits(const T* data,
-                                                    unsigned length) {
+  static unsigned computeHashAndMaskTop8Bits(const T* data, unsigned length) {
     StringHasher hasher;
     bool rem = length & 1;
     length >>= 1;
@@ -132,7 +131,7 @@ class StringHasher {
   }
 
   template <typename T, UChar Converter(T)>
-  static inline unsigned computeHashAndMaskTop8Bits(const T* data) {
+  static unsigned computeHashAndMaskTop8Bits(const T* data) {
     StringHasher hasher;
 
     while (true) {
@@ -152,25 +151,24 @@ class StringHasher {
   }
 
   template <typename T>
-  static inline unsigned computeHashAndMaskTop8Bits(const T* data,
-                                                    unsigned length) {
+  static unsigned computeHashAndMaskTop8Bits(const T* data, unsigned length) {
     return computeHashAndMaskTop8Bits<T, defaultConverter>(data, length);
   }
 
   template <typename T>
-  static inline unsigned computeHashAndMaskTop8Bits(const T* data) {
+  static unsigned computeHashAndMaskTop8Bits(const T* data) {
     return computeHashAndMaskTop8Bits<T, defaultConverter>(data);
   }
 
   template <typename T, UChar Converter(T)>
-  static inline unsigned computeHash(const T* data, unsigned length) {
+  static unsigned computeHash(const T* data, unsigned length) {
     StringHasher hasher;
     hasher.addCharacters<T, Converter>(data, length);
     return hasher.hash();
   }
 
   template <typename T, UChar Converter(T)>
-  static inline unsigned computeHash(const T* data) {
+  static unsigned computeHash(const T* data) {
     StringHasher hasher;
 
     while (true) {
@@ -190,41 +188,41 @@ class StringHasher {
   }
 
   template <typename T>
-  static inline unsigned computeHash(const T* data, unsigned length) {
+  static unsigned computeHash(const T* data, unsigned length) {
     return computeHash<T, defaultConverter>(data, length);
   }
 
   template <typename T>
-  static inline unsigned computeHash(const T* data) {
+  static unsigned computeHash(const T* data) {
     return computeHash<T, defaultConverter>(data);
   }
 
   template <size_t length>
-  static inline unsigned hashMemory(const void* data) {
+  static unsigned hashMemory(const void* data) {
     COMPILE_ASSERT(!(length % 4), length_must_be_a_multible_of_four);
     return computeHashAndMaskTop8Bits<UChar>(static_cast<const UChar*>(data),
                                              length / sizeof(UChar));
   }
 
-  static inline unsigned hashMemory(const void* data, unsigned size) {
+  static unsigned hashMemory(const void* data, unsigned size) {
     ASSERT(!(size % 2));
     return computeHashAndMaskTop8Bits<UChar>(static_cast<const UChar*>(data),
                                              size / sizeof(UChar));
   }
 
  private:
-  static inline UChar defaultConverter(UChar ch) { return ch; }
+  static UChar defaultConverter(UChar ch) { return ch; }
 
-  static inline UChar defaultConverter(LChar ch) { return ch; }
+  static UChar defaultConverter(LChar ch) { return ch; }
 
-  inline void addCharactersToHash(UChar a, UChar b) {
+  void addCharactersToHash(UChar a, UChar b) {
     m_hash += a;
     unsigned tmp = (b << 11) ^ m_hash;
     m_hash = (m_hash << 16) ^ tmp;
     m_hash += m_hash >> 11;
   }
 
-  inline unsigned avalancheBits() const {
+  unsigned avalancheBits() const {
     unsigned result = m_hash;
 
     // Handle end case.
