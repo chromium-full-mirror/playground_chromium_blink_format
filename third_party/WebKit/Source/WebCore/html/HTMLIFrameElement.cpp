@@ -43,7 +43,7 @@ inline HTMLIFrameElement::HTMLIFrameElement(const QualifiedName& tagName,
                                             Document* document)
     : HTMLFrameElementBase(tagName, document) {
   ASSERT(hasTagName(iframeTag));
-  setHasCustomCallbacks();
+  setHasCustomStyleCallbacks();
 }
 
 PassRefPtr<HTMLIFrameElement> HTMLIFrameElement::create(

@@ -43,7 +43,7 @@ inline HTMLOptGroupElement::HTMLOptGroupElement(const QualifiedName& tagName,
                                                 Document* document)
     : HTMLElement(tagName, document) {
   ASSERT(hasTagName(optgroupTag));
-  setHasCustomCallbacks();
+  setHasCustomStyleCallbacks();
 }
 
 PassRefPtr<HTMLOptGroupElement> HTMLOptGroupElement::create(

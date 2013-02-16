@@ -63,7 +63,7 @@ TextFieldDecorationElement::TextFieldDecorationElement(
       m_textFieldDecorator(decorator),
       m_isInHoverState(false) {
   ASSERT(decorator);
-  setHasCustomCallbacks();
+  setHasCustomStyleCallbacks();
 }
 
 PassRefPtr<TextFieldDecorationElement> TextFieldDecorationElement::create(

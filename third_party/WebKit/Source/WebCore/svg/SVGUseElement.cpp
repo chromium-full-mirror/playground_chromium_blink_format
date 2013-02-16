@@ -98,7 +98,7 @@ inline SVGUseElement::SVGUseElement(const QualifiedName& tagName,
       m_haveFiredLoadEvent(false),
       m_needsShadowTreeRecreation(false),
       m_svgLoadEventTimer(this, &SVGElement::svgLoadEventTimerFired) {
-  ASSERT(hasCustomCallbacks());
+  ASSERT(hasCustomStyleCallbacks());
   ASSERT(hasTagName(SVGNames::useTag));
   registerAnimatedPropertiesForSVGUseElement();
 }

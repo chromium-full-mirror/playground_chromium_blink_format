@@ -87,7 +87,7 @@ HTMLPlugInImageElement::HTMLPlugInImageElement(
           simulatedMouseClickTimerDelay),
       m_swapRendererTimer(this,
                           &HTMLPlugInImageElement::swapRendererTimerFired) {
-  setHasCustomCallbacks();
+  setHasCustomStyleCallbacks();
 }
 
 HTMLPlugInImageElement::~HTMLPlugInImageElement() {

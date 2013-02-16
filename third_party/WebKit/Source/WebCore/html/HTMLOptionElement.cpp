@@ -54,7 +54,7 @@ HTMLOptionElement::HTMLOptionElement(const QualifiedName& tagName,
                                      Document* document)
     : HTMLElement(tagName, document), m_disabled(false), m_isSelected(false) {
   ASSERT(hasTagName(optionTag));
-  setHasCustomCallbacks();
+  setHasCustomStyleCallbacks();
 }
 
 PassRefPtr<HTMLOptionElement> HTMLOptionElement::create(Document* document) {

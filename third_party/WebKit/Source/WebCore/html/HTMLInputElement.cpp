@@ -146,7 +146,7 @@ HTMLInputElement::HTMLInputElement(const QualifiedName& tagName,
       m_inputType(InputType::createText(this)) {
   ASSERT(hasTagName(inputTag) || hasTagName(isindexTag));
 #if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
-  setHasCustomCallbacks();
+  setHasCustomStyleCallbacks();
 #endif
 }
 

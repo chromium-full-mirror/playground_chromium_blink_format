@@ -57,7 +57,7 @@ PseudoElement::PseudoElement(Element* parent, PseudoId pseudoId)
       m_pseudoId(pseudoId) {
   ASSERT(pseudoId != NOPSEUDO);
   setParentOrShadowHostNode(parent);
-  setHasCustomCallbacks();
+  setHasCustomStyleCallbacks();
 }
 
 PassRefPtr<RenderStyle> PseudoElement::customStyleForRenderer() {

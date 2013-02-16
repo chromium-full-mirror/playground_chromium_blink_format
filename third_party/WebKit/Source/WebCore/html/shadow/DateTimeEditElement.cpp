@@ -471,7 +471,7 @@ DateTimeEditElement::DateTimeEditElement(Document* document,
       AtomicString, dateTimeEditPseudoId,
       ("-webkit-datetime-edit", AtomicString::ConstructFromLiteral));
   setPseudo(dateTimeEditPseudoId);
-  setHasCustomCallbacks();
+  setHasCustomStyleCallbacks();
 }
 
 DateTimeEditElement::~DateTimeEditElement() {
