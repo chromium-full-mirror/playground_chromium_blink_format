@@ -69,7 +69,7 @@ PatternData* RenderSVGResourcePattern::buildPattern(
     return 0;
 
   if (m_shouldCollectPatternAttributes) {
-    patternElement->updateAnimatedSVGAttribute(anyQName());
+    patternElement->synchronizeAnimatedSVGAttribute(anyQName());
 
     m_attributes = PatternAttributes();
     patternElement->collectPatternAttributes(m_attributes);

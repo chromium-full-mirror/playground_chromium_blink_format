@@ -62,6 +62,8 @@ class StyledElement : public Element {
   bool removeInlineStyleProperty(CSSPropertyID);
   void removeAllInlineStyleProperties();
 
+  void synchronizeStyleAttributeInternal() const;
+
   virtual CSSStyleDeclaration* style() OVERRIDE;
 
   const StylePropertySet* presentationAttributeStyle();
@@ -98,7 +100,6 @@ class StyledElement : public Element {
  private:
   void styleAttributeChanged(const AtomicString& newStyleString);
 
-  virtual void updateStyleAttribute() const;
   void inlineStyleChanged();
   PropertySetCSSStyleDeclaration* inlineStyleCSSOMWrapper();
   void setInlineStyleFromString(const AtomicString&);
