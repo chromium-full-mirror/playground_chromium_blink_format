@@ -53,7 +53,9 @@ TestInterfaces::TestInterfaces()
       m_textInputController(new TextInputController()),
       m_testRunner(new TestRunner()),
       m_webView(0),
-      m_delegate(0) {}
+      m_delegate(0) {
+  resetAll();
+}
 
 TestInterfaces::~TestInterfaces() {
   m_accessibilityController->setWebView(0);
