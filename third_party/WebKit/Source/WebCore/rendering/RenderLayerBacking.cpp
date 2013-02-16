@@ -414,8 +414,13 @@ void RenderLayerBacking::updateCompositedBounds() {
     RenderView* view = m_owningLayer->renderer()->view();
     RenderLayer* rootLayer = view->layer();
 
-    // Start by clipping to the document's bounds.
-    LayoutRect clippingBounds = view->unscaledDocumentRect();
+    LayoutRect clippingBounds;
+    if (renderer()->style()->position() == FixedPosition &&
+        renderer()->container() == view)
+      clippingBounds =
+          view->frameView()->viewportConstrainedVisibleContentRect();
+    else
+      clippingBounds = view->unscaledDocumentRect();
 
     if (m_owningLayer != rootLayer)
       clippingBounds.intersect(
