@@ -140,6 +140,11 @@ WebPluginContainer::TouchEventRequestType parseTouchEventRequestType(
     return WebPluginContainer::TouchEventRequestTypeSynthesizedMouse;
   return WebPluginContainer::TouchEventRequestTypeNone;
 }
+
+void deferredDelete(void* context) {
+  TestPlugin* plugin = static_cast<TestPlugin*>(context);
+  delete plugin;
+}
 }
 
 TestPlugin::TestPlugin(WebFrame* frame,
@@ -239,6 +244,8 @@ void TestPlugin::destroy() {
 
   m_container = 0;
   m_frame = 0;
+
+  Platform::current()->callOnMainThread(deferredDelete, this);
 }
 
 void TestPlugin::updateGeometry(const WebRect& frameRect,
