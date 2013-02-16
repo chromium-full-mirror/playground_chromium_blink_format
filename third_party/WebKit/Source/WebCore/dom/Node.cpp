@@ -1767,8 +1767,7 @@ unsigned short Node::compareDocumentPosition(Node* otherNode) {
     // We are comparing two attributes on the same node. Crawl our attribute map
     // and see which one we hit first.
     Element* owner1 = attr1->ownerElement();
-    owner1->elementDataWithSynchronizedAttributes();  // Force update invalid
-                                                      // attributes.
+    owner1->synchronizeAllAttributes();
     unsigned length = owner1->attributeCount();
     for (unsigned i = 0; i < length; ++i) {
       // If neither of the two determining nodes is a child node and nodeType is
