@@ -41,7 +41,7 @@ class MockCDMSession : public CDMSession {
   }
   virtual ~MockCDMSession() {}
 
-  virtual const String& sessionId() OVERRIDE { return m_sessionId; }
+  virtual const String& sessionId() const OVERRIDE { return m_sessionId; }
   virtual PassRefPtr<Uint8Array> generateKeyRequest(
       const String& mimeType,
       Uint8Array* initData,
