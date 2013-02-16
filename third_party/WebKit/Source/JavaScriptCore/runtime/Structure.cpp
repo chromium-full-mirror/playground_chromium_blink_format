@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008, 2009 Apple Inc. All rights reserved.
+ * Copyright (C) 2008, 2009, 2013 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -279,7 +279,7 @@ void Structure::materializePropertyMap(JSGlobalData& globalData) {
   if (!m_propertyTable)
     createPropertyMap(numberOfSlotsForLastOffset(m_offset, m_inlineCapacity));
 
-  for (ptrdiff_t i = structures.size() - 2; i >= 0; --i) {
+  for (ptrdiff_t i = structures.size() - 1; i >= 0; --i) {
     structure = structures[i];
     if (!structure->m_nameInPrevious)
       continue;
@@ -287,8 +287,11 @@ void Structure::materializePropertyMap(JSGlobalData& globalData) {
                            structure->m_offset,
                            structure->m_attributesInPrevious,
                            structure->m_specificValueInPrevious.get());
-    m_propertyTable->add(entry);
+    m_propertyTable->add(entry, m_offset,
+                         PropertyTable::PropertyOffsetMustNotChange);
   }
+
+  checkOffsetConsistency();
 }
 
 inline size_t nextOutOfLineStorageCapacity(size_t currentCapacity) {
@@ -410,6 +413,7 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
                                                      specificValue);
 
   if (structure->m_propertyTable) {
+    structure->checkOffsetConsistency();
     if (structure->m_isPinnedPropertyTable)
       transition->m_propertyTable = structure->m_propertyTable->copy(
           globalData, transition, structure->m_propertyTable->size() + 1);
@@ -421,13 +425,15 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
     else
       transition->createPropertyMap();
   }
+  transition->m_offset = structure->m_offset;
 
   offset = transition->putSpecificValue(globalData, propertyName, attributes,
                                         specificValue);
 
-  transition->m_offset = offset;
   checkOffset(transition->m_offset, transition->inlineCapacity());
   structure->m_transitionTable.add(globalData, transition);
+  transition->checkOffsetConsistency();
+  structure->checkOffsetConsistency();
   return transition;
 }
 
@@ -442,6 +448,7 @@ Structure* Structure::removePropertyTransition(JSGlobalData& globalData,
 
   offset = transition->remove(propertyName);
 
+  transition->checkOffsetConsistency();
   return transition;
 }
 
@@ -452,13 +459,13 @@ Structure* Structure::changePrototypeTransition(JSGlobalData& globalData,
 
   transition->m_prototype.set(globalData, transition, prototype);
 
-  // Don't set m_offset, as one can not transition to this.
-
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
       structure->copyPropertyTableForPinning(globalData, transition);
+  transition->m_offset = structure->m_offset;
   transition->pin();
 
+  transition->checkOffsetConsistency();
   return transition;
 }
 
@@ -472,11 +479,10 @@ Structure* Structure::despecifyFunctionTransition(
 
   ++transition->m_specificFunctionThrashCount;
 
-  // Don't set m_offset, as one can not transition to this.
-
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
       structure->copyPropertyTableForPinning(globalData, transition);
+  transition->m_offset = structure->m_offset;
   transition->pin();
 
   if (transition->m_specificFunctionThrashCount ==
@@ -487,6 +493,7 @@ Structure* Structure::despecifyFunctionTransition(
     ASSERT_UNUSED(removed, removed);
   }
 
+  transition->checkOffsetConsistency();
   return transition;
 }
 
@@ -497,11 +504,10 @@ Structure* Structure::attributeChangeTransition(JSGlobalData& globalData,
   if (!structure->isUncacheableDictionary()) {
     Structure* transition = create(globalData, structure);
 
-    // Don't set m_offset, as one can not transition to this.
-
     structure->materializePropertyMapIfNecessary(globalData);
     transition->m_propertyTable =
         structure->copyPropertyTableForPinning(globalData, transition);
+    transition->m_offset = structure->m_offset;
     transition->pin();
 
     structure = transition;
@@ -513,6 +519,7 @@ Structure* Structure::attributeChangeTransition(JSGlobalData& globalData,
   ASSERT(entry);
   entry->attributes = attributes;
 
+  structure->checkOffsetConsistency();
   return structure;
 }
 
@@ -526,9 +533,11 @@ Structure* Structure::toDictionaryTransition(JSGlobalData& globalData,
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
       structure->copyPropertyTableForPinning(globalData, transition);
+  transition->m_offset = structure->m_offset;
   transition->m_dictionaryKind = kind;
   transition->pin();
 
+  transition->checkOffsetConsistency();
   return transition;
 }
 
@@ -555,6 +564,7 @@ Structure* Structure::sealTransition(JSGlobalData& globalData,
       iter->attributes |= DontDelete;
   }
 
+  transition->checkOffsetConsistency();
   return transition;
 }
 
@@ -573,6 +583,7 @@ Structure* Structure::freezeTransition(JSGlobalData& globalData,
           iter->attributes & Accessor ? DontDelete : (DontDelete | ReadOnly);
   }
 
+  transition->checkOffsetConsistency();
   return transition;
 }
 
@@ -586,9 +597,11 @@ Structure* Structure::preventExtensionsTransition(JSGlobalData& globalData,
   structure->materializePropertyMapIfNecessary(globalData);
   transition->m_propertyTable =
       structure->copyPropertyTableForPinning(globalData, transition);
+  transition->m_offset = structure->m_offset;
   transition->m_preventExtensions = true;
   transition->pin();
 
+  transition->checkOffsetConsistency();
   return transition;
 }
 
@@ -626,6 +639,7 @@ Structure* Structure::nonPropertyTransition(
   checkOffset(transition->m_offset, transition->inlineCapacity());
 
   if (structure->m_propertyTable) {
+    structure->checkOffsetConsistency();
     if (structure->m_isPinnedPropertyTable)
       transition->m_propertyTable = structure->m_propertyTable->copy(
           globalData, transition, structure->m_propertyTable->size() + 1);
@@ -639,6 +653,7 @@ Structure* Structure::nonPropertyTransition(
   }
 
   structure->m_transitionTable.add(globalData, transition);
+  transition->checkOffsetConsistency();
   return transition;
 }
 
@@ -682,6 +697,7 @@ bool Structure::isFrozen(JSGlobalData& globalData) {
 
 Structure* Structure::flattenDictionaryStructure(JSGlobalData& globalData,
                                                  JSObject* object) {
+  checkOffsetConsistency();
   ASSERT(isDictionary());
   if (isUncacheableDictionary()) {
     ASSERT(m_propertyTable);
@@ -698,7 +714,7 @@ Structure* Structure::flattenDictionaryStructure(JSGlobalData& globalData,
     for (PropertyTable::iterator iter = m_propertyTable->begin(); iter != end;
          ++iter, ++i) {
       values[i] = object->getDirect(iter->offset);
-      iter->offset = offsetForPropertyNumber(i, m_inlineCapacity);
+      m_offset = iter->offset = offsetForPropertyNumber(i, m_inlineCapacity);
     }
 
     // Copies in our values to their compacted locations.
@@ -707,6 +723,7 @@ Structure* Structure::flattenDictionaryStructure(JSGlobalData& globalData,
           globalData, offsetForPropertyNumber(i, m_inlineCapacity), values[i]);
 
     m_propertyTable->clearDeletedOffsets();
+    checkOffsetConsistency();
   }
 
   m_dictionaryKind = NoneDictionaryKind;
@@ -787,7 +804,9 @@ PropertyMapStatisticsExitLogger::~PropertyMapStatisticsExitLogger() {
 
 #if !DO_PROPERTYMAP_CONSTENCY_CHECK
 
-inline void Structure::checkConsistency() {}
+inline void Structure::checkConsistency() {
+  checkOffsetConsistency();
+}
 
 #endif
 
@@ -870,7 +889,8 @@ PropertyOffset Structure::putSpecificValue(JSGlobalData& globalData,
   PropertyOffset newOffset = m_propertyTable->nextOffset(m_inlineCapacity);
 
   m_propertyTable->add(PropertyMapEntry(globalData, this, rep, newOffset,
-                                        attributes, specificValue));
+                                        attributes, specificValue),
+                       m_offset, PropertyTable::PropertyOffsetMayChange);
 
   checkConsistency();
   return newOffset;
@@ -902,7 +922,6 @@ void Structure::createPropertyMap(unsigned capacity) {
 
   checkConsistency();
   m_propertyTable = adoptPtr(new PropertyTable(capacity));
-  checkConsistency();
 }
 
 void Structure::getPropertyNamesFromStructure(JSGlobalData& globalData,
@@ -981,6 +1000,7 @@ bool Structure::prototypeChainMayInterceptStoreTo(JSGlobalData& globalData,
 #if DO_PROPERTYMAP_CONSTENCY_CHECK
 
 void PropertyTable::checkConsistency() {
+  checkOffsetConsistency();
   ASSERT(m_indexSize >= PropertyTable::MinimumTableSize);
   ASSERT(m_indexMask);
   ASSERT(m_indexSize == m_indexMask + 1);
