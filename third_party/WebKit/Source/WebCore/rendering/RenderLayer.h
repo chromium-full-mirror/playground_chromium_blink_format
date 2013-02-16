@@ -1024,7 +1024,8 @@ class RenderLayer : public ScrollableArea {
           subPixelAccumulation(inSubPixelAccumulation),
           region(inRegion),
           overlapTestRequests(inOverlapTestRequests),
-          paintBehavior(inPaintBehavior) {}
+          paintBehavior(inPaintBehavior),
+          clipToDirtyRect(true) {}
     RenderLayer* rootLayer;
     RenderObject* paintingRoot;  // only paint descendants of this object
     LayoutRect paintDirtyRect;   // relative to rootLayer;
@@ -1032,6 +1033,7 @@ class RenderLayer : public ScrollableArea {
     RenderRegion* region;                        // May be null.
     OverlapTestRequestMap* overlapTestRequests;  // May be null.
     PaintBehavior paintBehavior;
+    bool clipToDirtyRect;
   };
 
   void paintLayer(GraphicsContext*, const LayerPaintingInfo&, PaintLayerFlags);
