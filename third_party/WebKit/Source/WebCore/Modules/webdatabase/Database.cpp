@@ -343,12 +343,6 @@ void Database::reportCommitTransactionResult(int errorSite,
                                            sqliteErrorCode);
 }
 
-void Database::reportExecuteStatementResult(int errorSite,
-                                            int webSqlErrorCode,
-                                            int sqliteErrorCode) {
-  backend()->reportExecuteStatementResult(errorSite, webSqlErrorCode,
-                                          sqliteErrorCode);
-}
 #endif
 
 }  // namespace WebCore

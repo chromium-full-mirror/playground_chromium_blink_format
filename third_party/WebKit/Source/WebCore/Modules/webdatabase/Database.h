@@ -111,13 +111,9 @@ class Database : public DatabaseBase, public DatabaseBackendAsync {
   void reportCommitTransactionResult(int errorSite,
                                      int webSqlErrorCode,
                                      int sqliteErrorCode);
-  void reportExecuteStatementResult(int errorSite,
-                                    int webSqlErrorCode,
-                                    int sqliteErrorCode);
 #else
   void reportStartTransactionResult(int, int, int) {}
   void reportCommitTransactionResult(int, int, int) {}
-  void reportExecuteStatementResult(int, int, int) {}
 #endif
 
   RefPtr<SecurityOrigin> m_databaseThreadSecurityOrigin;
