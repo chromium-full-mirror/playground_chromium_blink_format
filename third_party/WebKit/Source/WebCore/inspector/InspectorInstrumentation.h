@@ -2297,6 +2297,8 @@ inline void InspectorInstrumentation::frameStartedLoading(Frame* frame) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     frameStartedLoadingImpl(instrumentingAgents, frame);
+#else
+  UNUSED_PARAM(frame);
 #endif
 }
 
@@ -2305,6 +2307,8 @@ inline void InspectorInstrumentation::frameStoppedLoading(Frame* frame) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     frameStoppedLoadingImpl(instrumentingAgents, frame);
+#else
+  UNUSED_PARAM(frame);
 #endif
 }
 
@@ -2314,6 +2318,9 @@ inline void InspectorInstrumentation::frameScheduledNavigation(Frame* frame,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     frameScheduledNavigationImpl(instrumentingAgents, frame, delay);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(delay);
 #endif
 }
 
@@ -2323,6 +2330,8 @@ inline void InspectorInstrumentation::frameClearedScheduledNavigation(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     frameClearedScheduledNavigationImpl(instrumentingAgents, frame);
+#else
+  UNUSED_PARAM(frame);
 #endif
 }
 
