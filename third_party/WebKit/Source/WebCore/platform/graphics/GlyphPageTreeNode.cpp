@@ -212,7 +212,7 @@ void GlyphPageTreeNode::initializePage(const FontData* fontData,
         }
       }
 
-      m_page = GlyphPage::create(this);
+      m_page = GlyphPage::createUninitialized(this);
 
       // Now that we have a buffer full of characters, we want to get back an
       // array
@@ -245,7 +245,7 @@ void GlyphPageTreeNode::initializePage(const FontData* fontData,
                       static_cast<int>(GlyphPage::size) - 1);
           if (from < static_cast<int>(GlyphPage::size) && to > 0) {
             if (haveGlyphs && !scratchPage) {
-              scratchPage = GlyphPage::create(this);
+              scratchPage = GlyphPage::createUninitialized(this);
               pageToFill = scratchPage.get();
             }
 
@@ -307,7 +307,7 @@ void GlyphPageTreeNode::initializePage(const FontData* fontData,
       } else {
         // Combine the parent's glyphs and ours to form a new more complete
         // page.
-        m_page = GlyphPage::create(this);
+        m_page = GlyphPage::createUninitialized(this);
 
         // Overlay the parent page on the fallback page. Check if the fallback
         // font
@@ -330,15 +330,14 @@ void GlyphPageTreeNode::initializePage(const FontData* fontData,
       }
     }
   } else {
-    m_page = GlyphPage::create(this);
     // System fallback. Initialized with the parent's page here, as individual
     // entries may use different fonts depending on character. If the Font
     // ever finds it needs a glyph out of the system fallback page, it will
     // ask the system for the best font to use and fill that glyph in for us.
     if (parentPage)
-      m_page->copyFrom(*parentPage);
+      m_page = parentPage->createCopiedSystemFallbackPage(this);
     else
-      m_page->clear();
+      m_page = GlyphPage::createZeroedSystemFallbackPage(this);
   }
 }
 
