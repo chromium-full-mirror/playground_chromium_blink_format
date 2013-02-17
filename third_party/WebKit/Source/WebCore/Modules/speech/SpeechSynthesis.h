@@ -58,6 +58,9 @@ class SpeechSynthesis : public PlatformSpeechSynthesizerClient,
 
   const Vector<RefPtr<SpeechSynthesisVoice>>& getVoices();
 
+  // Used in testing to use a mock platform synthesizer
+  void setPlatformSynthesizer(PassOwnPtr<PlatformSpeechSynthesizer>);
+
  private:
   SpeechSynthesis();
 
@@ -77,7 +80,7 @@ class SpeechSynthesis : public PlatformSpeechSynthesizerClient,
                  unsigned long charIndex,
                  const String& name);
 
-  PlatformSpeechSynthesizer m_platformSpeechSynthesizer;
+  OwnPtr<PlatformSpeechSynthesizer> m_platformSpeechSynthesizer;
   Vector<RefPtr<SpeechSynthesisVoice>> m_voiceList;
   SpeechSynthesisUtterance* m_currentSpeechUtterance;
   Deque<RefPtr<SpeechSynthesisUtterance>> m_utteranceQueue;

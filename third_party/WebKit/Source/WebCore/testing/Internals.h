@@ -408,6 +408,10 @@ class Internals : public RefCounted<Internals>,
   void initializeMockCDM();
 #endif
 
+#if ENABLE(SPEECH_SYNTHESIS)
+  void enableMockSpeechSynthesizer();
+#endif
+
  private:
   explicit Internals(Document*);
   Document* contextDocument() const;
