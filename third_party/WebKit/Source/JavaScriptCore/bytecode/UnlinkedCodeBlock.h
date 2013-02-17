@@ -163,8 +163,8 @@ class UnlinkedFunctionExecutable : public JSCell {
                              Structure*,
                              const SourceCode&,
                              FunctionBodyNode*);
-  Weak<UnlinkedFunctionCodeBlock> m_codeBlockForCall;
-  Weak<UnlinkedFunctionCodeBlock> m_codeBlockForConstruct;
+  WriteBarrier<UnlinkedFunctionCodeBlock> m_codeBlockForCall;
+  WriteBarrier<UnlinkedFunctionCodeBlock> m_codeBlockForConstruct;
 
   unsigned m_numCapturedVariables : 29;
   bool m_forceUsesArguments : 1;
@@ -799,9 +799,7 @@ class UnlinkedEvalCodeBlock : public UnlinkedGlobalCodeBlock {
 };
 
 class UnlinkedFunctionCodeBlock : public UnlinkedCodeBlock {
- private:
-  friend class CodeCache;
-
+ public:
   static UnlinkedFunctionCodeBlock* create(JSGlobalData* globalData,
                                            CodeType codeType,
                                            const ExecutableInfo& info) {
@@ -814,7 +812,6 @@ class UnlinkedFunctionCodeBlock : public UnlinkedCodeBlock {
     return instance;
   }
 
- public:
   typedef UnlinkedCodeBlock Base;
   static void destroy(JSCell*);
 

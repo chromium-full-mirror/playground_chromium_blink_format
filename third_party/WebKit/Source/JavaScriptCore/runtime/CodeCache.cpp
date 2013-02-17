@@ -36,7 +36,7 @@
 
 namespace JSC {
 
-CodeCache::CodeCache() {}
+CodeCache::CodeCache() : m_sourceCode(CacheSize) {}
 
 CodeCache::~CodeCache() {}
 
@@ -136,58 +136,6 @@ UnlinkedEvalCodeBlock* CodeCache::getEvalCodeBlock(
                                              profilerMode, error);
 }
 
-UnlinkedFunctionCodeBlock* CodeCache::generateFunctionCodeBlock(
-    JSGlobalData& globalData,
-    UnlinkedFunctionExecutable* executable,
-    const SourceCode& source,
-    CodeSpecializationKind kind,
-    DebuggerMode debuggerMode,
-    ProfilerMode profilerMode,
-    ParserError& error) {
-  RefPtr<FunctionBodyNode> body = parse<FunctionBodyNode>(
-      &globalData, source, executable->parameters(), executable->name(),
-      executable->isInStrictContext() ? JSParseStrict : JSParseNormal,
-      JSParseFunctionCode, error);
-
-  if (!body) {
-    ASSERT(error.m_type != ParserError::ErrorNone);
-    return 0;
-  }
-
-  if (executable->forceUsesArguments())
-    body->setUsesArguments();
-  body->finishParsing(executable->parameters(), executable->name(),
-                      executable->functionNameIsInScopeToggle());
-  executable->recordParse(body->features(), body->hasCapturedVariables(),
-                          body->lineNo(), body->lastLine());
-
-  UnlinkedFunctionCodeBlock* result = UnlinkedFunctionCodeBlock::create(
-      &globalData, FunctionCode,
-      ExecutableInfo(body->needsActivation(), body->usesEval(),
-                     body->isStrictMode(), kind == CodeForConstruct));
-  OwnPtr<BytecodeGenerator> generator(adoptPtr(new BytecodeGenerator(
-      globalData, body.get(), result, debuggerMode, profilerMode)));
-  error = generator->generate();
-  body->destroyData();
-  if (error.m_type != ParserError::ErrorNone)
-    return 0;
-  m_recentlyUsedFunctions.set(
-      result, Strong<UnlinkedFunctionCodeBlock>(globalData, result));
-  return result;
-}
-
-UnlinkedFunctionCodeBlock* CodeCache::getFunctionCodeBlock(
-    JSGlobalData& globalData,
-    UnlinkedFunctionExecutable* executable,
-    const SourceCode& source,
-    CodeSpecializationKind kind,
-    DebuggerMode debuggerMode,
-    ProfilerMode profilerMode,
-    ParserError& error) {
-  return generateFunctionCodeBlock(globalData, executable, source, kind,
-                                   debuggerMode, profilerMode, error);
-}
-
 UnlinkedFunctionExecutable* CodeCache::getFunctionExecutableFromGlobalCode(
     JSGlobalData& globalData,
     const Identifier& name,
@@ -228,11 +176,5 @@ UnlinkedFunctionExecutable* CodeCache::getFunctionExecutableFromGlobalCode(
   m_sourceCode.set(
       key, Strong<UnlinkedFunctionExecutable>(globalData, functionExecutable));
   return functionExecutable;
-}
-
-void CodeCache::usedFunctionCode(JSGlobalData& globalData,
-                                 UnlinkedFunctionCodeBlock* codeBlock) {
-  m_recentlyUsedFunctions.set(
-      codeBlock, Strong<UnlinkedFunctionCodeBlock>(globalData, codeBlock));
 }
 }
