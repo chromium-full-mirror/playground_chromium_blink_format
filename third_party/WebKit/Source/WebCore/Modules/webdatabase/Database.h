@@ -78,7 +78,6 @@ class Database : public DatabaseBase, public DatabaseBackendAsync {
   virtual void markAsDeletedAndClose();
   bool deleted() const { return m_deleted; }
 
-  void close();
   virtual void closeImmediately();
 
   unsigned long long databaseSize() const;

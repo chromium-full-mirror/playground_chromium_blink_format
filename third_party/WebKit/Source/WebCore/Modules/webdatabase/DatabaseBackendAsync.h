@@ -59,6 +59,7 @@ class DatabaseBackendAsync : public DatabaseBackend {
   virtual bool openAndVerifyVersion(bool setVersionInNewDatabase,
                                     DatabaseError&,
                                     String& errorMessage);
+  void close();
 
   PassRefPtr<SQLTransactionBackend> runTransaction(PassRefPtr<SQLTransaction>,
                                                    bool readOnly,
