@@ -35,19 +35,18 @@
 
 namespace WebCore {
 
-ContentSelectorChecker::ContentSelectorChecker(Document* document)
-    : m_selectorChecker(document, SelectorChecker::CollectingRules) {}
-
-bool ContentSelectorChecker::checkContentSelector(
+bool ContentSelectorDataList::checkContentSelector(
     const CSSSelector* selector,
     const Vector<RefPtr<Node>>& siblings,
-    int nth) const {
+    int nth) {
+  Element* element = toElement(siblings[nth].get());
+  SelectorChecker selectorChecker(element->document(),
+                                  SelectorChecker::CollectingRules);
   SelectorChecker::SelectorCheckingContext context(
-      selector, toElement(siblings[nth].get()),
-      SelectorChecker::VisitedMatchEnabled);
+      selector, element, SelectorChecker::VisitedMatchEnabled);
   ShadowDOMSiblingTraversalStrategy strategy(siblings, nth);
   PseudoId ignoreDynamicPseudo = NOPSEUDO;
-  return m_selectorChecker.match(context, ignoreDynamicPseudo, strategy) ==
+  return selectorChecker.match(context, ignoreDynamicPseudo, strategy) ==
          SelectorChecker::SelectorMatches;
 }
 
@@ -57,21 +56,18 @@ void ContentSelectorDataList::initialize(const CSSSelectorList& selectors) {
     m_selectors.append(selector);
 }
 
-bool ContentSelectorDataList::matches(
-    const ContentSelectorChecker& selectorChecker,
-    const Vector<RefPtr<Node>>& siblings,
-    int nth) const {
+bool ContentSelectorDataList::matches(const Vector<RefPtr<Node>>& siblings,
+                                      int nth) const {
   unsigned selectorCount = m_selectors.size();
   for (unsigned i = 0; i < selectorCount; ++i) {
-    if (selectorChecker.checkContentSelector(m_selectors[i], siblings, nth))
+    if (checkContentSelector(m_selectors[i], siblings, nth))
       return true;
   }
   return false;
 }
 
 ContentSelectorQuery::ContentSelectorQuery(InsertionPoint* insertionPoint)
-    : m_insertionPoint(insertionPoint),
-      m_selectorChecker(insertionPoint->document()) {
+    : m_insertionPoint(insertionPoint) {
   m_selectors.initialize(insertionPoint->selectorList());
 }
 
@@ -86,8 +82,7 @@ bool ContentSelectorQuery::matches(const Vector<RefPtr<Node>>& siblings,
     case InsertionPoint::NeverMatches:
       return false;
     case InsertionPoint::HasToMatchSelector:
-      return node->isElementNode() &&
-             m_selectors.matches(m_selectorChecker, siblings, nth);
+      return node->isElementNode() && m_selectors.matches(siblings, nth);
     default:
       ASSERT_NOT_REACHED();
       return false;
