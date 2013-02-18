@@ -117,7 +117,7 @@ class CodeCacheMap {
                   SourceCodeKeyHash,
                   SourceCodeKeyHashTraits>
       MapType;
-  typedef typename MapType::iterator iterator;
+  typedef MapType::iterator iterator;
 
  public:
   CodeCacheMap(size_t capacity) : m_size(0), m_capacity(capacity) {}
