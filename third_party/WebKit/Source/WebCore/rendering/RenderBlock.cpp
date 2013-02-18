@@ -9058,7 +9058,9 @@ bool RenderBlock::logicalWidthChangedInRegions() const {
 
 RenderRegion* RenderBlock::clampToStartAndEndRegions(
     RenderRegion* region) const {
-  ASSERT(region && inRenderFlowThread());
+  ASSERT(isRenderView() || (region && inRenderFlowThread()));
+  if (isRenderView())
+    return region;
 
   // We need to clamp to the block, since we want any lines or blocks that
   // overflow out of the

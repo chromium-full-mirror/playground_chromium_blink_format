@@ -195,8 +195,8 @@ class RenderView : public RenderBlock {
 
   virtual void updateHitTestResult(HitTestResult&, const LayoutPoint&);
 
-  unsigned pageLogicalHeight() const { return m_pageLogicalHeight; }
-  void setPageLogicalHeight(unsigned height) {
+  LayoutUnit pageLogicalHeight() const { return m_pageLogicalHeight; }
+  void setPageLogicalHeight(LayoutUnit height) {
     if (m_pageLogicalHeight != height) {
       m_pageLogicalHeight = height;
       m_pageLogicalHeightChanged = true;
@@ -281,6 +281,9 @@ class RenderView : public RenderBlock {
   }
   bool hasRenderCounters() { return m_renderCounterCount; }
 
+  virtual void addChild(RenderObject* newChild,
+                        RenderObject* beforeChild = 0) OVERRIDE;
+
  protected:
   virtual void mapLocalToContainer(
       const RenderLayerModelObject* repaintContainer,
@@ -295,6 +298,8 @@ class RenderView : public RenderBlock {
   virtual bool requiresColumns(int desiredColumnCount) const OVERRIDE;
 
  private:
+  bool initializeLayoutState(LayoutState&);
+
   virtual void calcColumnWidth() OVERRIDE;
   virtual ColumnInfo::PaginationUnit paginationUnit() const OVERRIDE;
 
@@ -401,7 +406,7 @@ class RenderView : public RenderBlock {
  private:
   bool shouldUsePrintingLayout() const;
 
-  unsigned m_pageLogicalHeight;
+  LayoutUnit m_pageLogicalHeight;
   bool m_pageLogicalHeightChanged;
   LayoutState* m_layoutState;
   unsigned m_layoutStateDisableCount;
