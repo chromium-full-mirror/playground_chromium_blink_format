@@ -73,7 +73,8 @@ class InspectorMemoryAgent
   virtual void getProcessMemoryDistribution(
       ErrorString*,
       const bool* reportGraph,
-      RefPtr<TypeBuilder::Memory::MemoryBlock>& processMemory);
+      RefPtr<TypeBuilder::Memory::MemoryBlock>& out_processMemory,
+      RefPtr<InspectorObject>& graphMetaInformation);
 
   virtual void reportMemoryUsage(MemoryObjectInfo*) const;
 
@@ -88,8 +89,9 @@ class InspectorMemoryAgent
                        InspectorCompositeState*,
                        Page*);
 
-  void getProcessMemoryDistributionImpl(bool reportGraph,
-                                        HashMap<String, size_t>* memoryInfo);
+  PassRefPtr<InspectorObject> getProcessMemoryDistributionImpl(
+      bool reportGraph,
+      HashMap<String, size_t>* memoryInfo);
 
   InspectorClient* m_inspectorClient;
   Page* m_page;

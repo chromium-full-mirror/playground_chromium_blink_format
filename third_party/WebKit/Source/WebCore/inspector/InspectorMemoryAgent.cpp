@@ -324,9 +324,11 @@ void InspectorMemoryAgent::getProcessMemoryDistributionMap(
 void InspectorMemoryAgent::getProcessMemoryDistribution(
     ErrorString*,
     const bool* reportGraph,
-    RefPtr<InspectorMemoryBlock>& processMemory) {
+    RefPtr<InspectorMemoryBlock>& processMemory,
+    RefPtr<InspectorObject>& graphMetaInformation) {
   TypeNameToSizeMap memoryInfo;
-  getProcessMemoryDistributionImpl(reportGraph && *reportGraph, &memoryInfo);
+  graphMetaInformation = getProcessMemoryDistributionImpl(
+      reportGraph && *reportGraph, &memoryInfo);
 
   MemoryUsageStatsGenerator statsGenerator;
   RefPtr<InspectorMemoryBlocks> children = InspectorMemoryBlocks::create();
@@ -367,9 +369,11 @@ class FrontendWrapper : public HeapGraphSerializer::Client {
 };
 }
 
-void InspectorMemoryAgent::getProcessMemoryDistributionImpl(
+PassRefPtr<InspectorObject>
+InspectorMemoryAgent::getProcessMemoryDistributionImpl(
     bool reportGraph,
     TypeNameToSizeMap* memoryInfo) {
+  RefPtr<InspectorObject> meta;
   OwnPtr<HeapGraphSerializer> graphSerializer;
   OwnPtr<FrontendWrapper> frontendWrapper;
 
@@ -399,7 +403,7 @@ void InspectorMemoryAgent::getProcessMemoryDistributionImpl(
   memoryInstrumentation.addRootObject(memoryInstrumentationClient);
   if (graphSerializer) {
     memoryInstrumentation.addRootObject(graphSerializer.get());
-    graphSerializer->finish();
+    meta = graphSerializer->finish();
     graphSerializer.release();  // Release it earlier than frontendWrapper
     frontendWrapper.release();
   }
@@ -410,6 +414,7 @@ void InspectorMemoryAgent::getProcessMemoryDistributionImpl(
   *memoryInfo = memoryInstrumentationClient.sizesMap();
   addPlatformComponentsInfo(memoryInfo);
   addMemoryInstrumentationDebugData(&memoryInstrumentationClient, memoryInfo);
+  return meta.release();
 }
 
 InspectorMemoryAgent::InspectorMemoryAgent(
