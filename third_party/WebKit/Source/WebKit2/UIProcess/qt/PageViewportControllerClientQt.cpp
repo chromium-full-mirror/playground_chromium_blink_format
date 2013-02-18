@@ -47,7 +47,7 @@ PageViewportControllerClientQt::PageViewportControllerClientQt(
       m_lastCommittedScale(-1),
       m_zoomOutScale(0),
       m_isUserInteracting(false),
-      m_ignoreViewportChanges(true) {
+      m_ignoreViewportChanges(false) {
   m_scaleAnimation->setDuration(kScaleAnimationDurationMillis);
   m_scaleAnimation->setEasingCurve(QEasingCurve::OutCubic);
 
@@ -138,14 +138,11 @@ void PageViewportControllerClientQt::flickMoveStarted() {
   m_controller->suspendContent();
 
   m_lastScrollPosition = m_viewportItem->contentPos();
-
-  m_ignoreViewportChanges = false;
 }
 
 void PageViewportControllerClientQt::flickMoveEnded() {
   // This method is called on the end of the pan or pan kinetic animation.
 
-  m_ignoreViewportChanges = true;
   if (!m_isUserInteracting)
     m_controller->resumeContent();
 }
@@ -166,10 +163,12 @@ void PageViewportControllerClientQt::scaleAnimationStateChanged(
     QAbstractAnimation::State /*oldState*/) {
   switch (newState) {
     case QAbstractAnimation::Running:
+      m_ignoreViewportChanges = true;
       m_viewportItem->cancelFlick();
       m_controller->suspendContent();
       break;
     case QAbstractAnimation::Stopped:
+      m_ignoreViewportChanges = false;
       m_controller->resumeContent();
       break;
     default:
@@ -353,8 +352,8 @@ void PageViewportControllerClientQt::setViewportPosition(
     const FloatPoint& contentsPoint) {
   QPointF newPosition((m_pageItem->position() + QPointF(contentsPoint)) *
                       m_pageItem->contentsScale());
+  // The contentX and contentY property changes trigger a visible rect update.
   m_viewportItem->setContentPos(newPosition);
-  updateViewportController();
 }
 
 void PageViewportControllerClientQt::setPageScaleFactor(float localScale) {
@@ -454,6 +453,7 @@ void PageViewportControllerClientQt::pinchGestureStarted(
 
   clearRelativeZoomState();
 
+  m_ignoreViewportChanges = true;
   m_controller->suspendContent();
 
   m_lastPinchCenterInViewportCoordinates = pinchCenterInViewportCoordinates;
@@ -492,6 +492,7 @@ void PageViewportControllerClientQt::pinchGestureEnded() {
   if (!m_controller->allowsUserScaling())
     return;
 
+  m_ignoreViewportChanges = false;
   m_pinchStartScale = -1;
 
   // This will take care of resuming the content, even if no animation was
