@@ -51,24 +51,21 @@ class GLXConfigSelector {
   WTF_MAKE_NONCOPYABLE(GLXConfigSelector);
 
  public:
-  GLXConfigSelector() : m_pbufferFBConfig(0), m_surfaceContextFBConfig(0) {}
+  GLXConfigSelector()
+      : m_surfaceContextFBConfig(0), m_pixmapContextFBConfig(0) {}
 
   virtual ~GLXConfigSelector() {}
 
-  XVisualInfo* visualInfo() {
-    if (!surfaceContextConfig())
-      return 0;
-
-    return glXGetVisualFromFBConfig(X11Helper::nativeDisplay(),
-                                    m_surfaceContextFBConfig);
+  XVisualInfo* visualInfo(const GLXFBConfig& config) {
+    return glXGetVisualFromFBConfig(X11Helper::nativeDisplay(), config);
   }
 
-  GLXFBConfig pBufferContextConfig() {
-    if (!m_pbufferFBConfig) {
+  GLXFBConfig pixmapContextConfig() {
+    if (!m_pixmapContextFBConfig) {
       static const int attributes[] = {GLX_LEVEL,
                                        0,
                                        GLX_DRAWABLE_TYPE,
-                                       GLX_PBUFFER_BIT,
+                                       GLX_PIXMAP_BIT,
                                        GLX_RENDER_TYPE,
                                        GLX_RGBA_BIT,
                                        GLX_RED_SIZE,
@@ -77,14 +74,16 @@ class GLXConfigSelector {
                                        1,
                                        GLX_BLUE_SIZE,
                                        1,
+                                       GLX_ALPHA_SIZE,
+                                       1,
                                        GLX_DOUBLEBUFFER,
                                        GL_FALSE,
                                        None};
 
-      m_pbufferFBConfig = findMatchingConfig(attributes);
+      m_pixmapContextFBConfig = findMatchingConfig(attributes);
     }
 
-    return m_pbufferFBConfig;
+    return m_pixmapContextFBConfig;
   }
 
   GLXFBConfig surfaceContextConfig() {
@@ -103,8 +102,8 @@ class GLXConfigSelector {
   }
 
   void reset() {
-    m_pbufferFBConfig = 0;
     m_surfaceContextFBConfig = 0;
+    m_pixmapContextFBConfig = 0;
   }
 
  private:
@@ -173,8 +172,8 @@ class GLXConfigSelector {
     return temp[0];
   }
 
-  GLXFBConfig m_pbufferFBConfig;
   GLXFBConfig m_surfaceContextFBConfig;
+  GLXFBConfig m_pixmapContextFBConfig;
 };
 }
 

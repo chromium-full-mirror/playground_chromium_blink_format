@@ -61,7 +61,8 @@ static bool isRobustnessExtSupported(EGLDisplay display) {
 EGLOffScreenContext::EGLOffScreenContext()
     : GLPlatformContext(), m_display(0) {}
 
-bool EGLOffScreenContext::initialize(GLPlatformSurface* surface) {
+bool EGLOffScreenContext::initialize(GLPlatformSurface* surface,
+                                     PlatformContext sharedContext) {
   if (!surface)
     return false;
 
@@ -79,7 +80,7 @@ bool EGLOffScreenContext::initialize(GLPlatformSurface* surface) {
     return false;
 
   if (isRobustnessExtSupported(m_display))
-    m_contextHandle = eglCreateContext(m_display, config, EGL_NO_CONTEXT,
+    m_contextHandle = eglCreateContext(m_display, config, sharedContext,
                                        contextRobustnessAttributes);
 
   if (m_contextHandle != EGL_NO_CONTEXT) {
@@ -99,7 +100,7 @@ bool EGLOffScreenContext::initialize(GLPlatformSurface* surface) {
 
   if (m_contextHandle == EGL_NO_CONTEXT)
     m_contextHandle =
-        eglCreateContext(m_display, config, EGL_NO_CONTEXT, contextAttributes);
+        eglCreateContext(m_display, config, sharedContext, contextAttributes);
 
   if (m_contextHandle != EGL_NO_CONTEXT)
     return true;

@@ -42,7 +42,7 @@ class GLPlatformSurface {
 
  public:
   // Creates a GL surface used for offscreen rendering.
-  static PassOwnPtr<GLPlatformSurface> createOffscreenSurface();
+  static PassOwnPtr<GLPlatformSurface> createOffScreenSurface();
 
   // Creates a GL surface used for offscreen rendering. The results can be
   // transported
@@ -54,6 +54,8 @@ class GLPlatformSurface {
   const IntRect& geometry() const;
 
   // Get the underlying platform specific buffer handle.
+  // The handle will be null if surface doesn't support
+  // buffer sharing.
   PlatformBufferHandle handle() const;
 
   PlatformDrawable drawable() const;
@@ -62,15 +64,12 @@ class GLPlatformSurface {
 
   virtual void swapBuffers();
 
-  // Convenience Function to update surface backbuffer with texture contents,
-  // restore current FBO and Texture.
+  // Convenience Function to update surface backbuffer with texture contents.
+  // Note that the function doesn't track or restore any GL states.
   // Function does the following(in order):
   // a) Blits texture contents to back buffer.
   // b) Calls Swap Buffers.
-  // c) Sets current FBO as bindFboId.
-  virtual void updateContents(const uint32_t texture,
-                              const GLuint bindFboId,
-                              const uint32_t bindTexture);
+  virtual void updateContents(const uint32_t texture);
 
   virtual void setGeometry(const IntRect& newRect);
 
@@ -80,7 +79,6 @@ class GLPlatformSurface {
 
  protected:
   GLPlatformSurface();
-  bool m_restoreNeeded;
   IntRect m_rect;
   GLuint m_fboId;
   PlatformDisplay m_sharedDisplay;
