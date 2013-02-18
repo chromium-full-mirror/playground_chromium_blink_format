@@ -348,7 +348,7 @@ void MediaControlsApple::reset() {
     m_fullScreenButton->hide();
 
   float duration = m_mediaController->duration();
-  if (isfinite(duration) ||
+  if (std::isfinite(duration) ||
       page->theme()->hasOwnDisabledStateHandlingFor(MediaSliderPart)) {
     m_timeline->setDuration(duration);
     m_timelineContainer->show();

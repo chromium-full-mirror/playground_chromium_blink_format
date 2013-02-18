@@ -414,7 +414,7 @@ Stringifier::StringifyResult Stringifier::appendStringifiedValue(
 
   if (value.isNumber()) {
     double number = value.asNumber();
-    if (!isfinite(number))
+    if (!std::isfinite(number))
       builder.appendLiteral("null");
     else
       builder.append(String::numberToStringECMAScript(number));

@@ -175,7 +175,7 @@ inline double invalidFileTime() {
   return std::numeric_limits<double>::quiet_NaN();
 }
 inline bool isValidFileTime(double time) {
-  return isfinite(time);
+  return std::isfinite(time);
 }
 
 // Prefix is what the filename should be prefixed with, not the full path.

@@ -1063,15 +1063,15 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
       LayoutUnit childSize = preferredChildSize;
       double extraSpace = 0;
       if (availableFreeSpace > 0 && totalFlexGrow > 0 &&
-          flexSign == PositiveFlexibility && isfinite(totalFlexGrow))
+          flexSign == PositiveFlexibility && std::isfinite(totalFlexGrow))
         extraSpace =
             availableFreeSpace * child->style()->flexGrow() / totalFlexGrow;
       else if (availableFreeSpace < 0 && totalWeightedFlexShrink > 0 &&
                flexSign == NegativeFlexibility &&
-               isfinite(totalWeightedFlexShrink))
+               std::isfinite(totalWeightedFlexShrink))
         extraSpace = availableFreeSpace * child->style()->flexShrink() *
                      preferredChildSize / totalWeightedFlexShrink;
-      if (isfinite(extraSpace))
+      if (std::isfinite(extraSpace))
         childSize += roundedLayoutUnit(extraSpace);
 
       LayoutUnit adjustedChildSize =

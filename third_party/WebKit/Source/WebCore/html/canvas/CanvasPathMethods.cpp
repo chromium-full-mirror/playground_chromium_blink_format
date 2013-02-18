@@ -52,7 +52,7 @@ void CanvasPathMethods::closePath() {
 }
 
 void CanvasPathMethods::moveTo(float x, float y) {
-  if (!isfinite(x) || !isfinite(y))
+  if (!std::isfinite(x) || !std::isfinite(y))
     return;
   if (!isTransformInvertible())
     return;
@@ -60,7 +60,7 @@ void CanvasPathMethods::moveTo(float x, float y) {
 }
 
 void CanvasPathMethods::lineTo(float x, float y) {
-  if (!isfinite(x) || !isfinite(y))
+  if (!std::isfinite(x) || !std::isfinite(y))
     return;
   if (!isTransformInvertible())
     return;
@@ -76,7 +76,8 @@ void CanvasPathMethods::quadraticCurveTo(float cpx,
                                          float cpy,
                                          float x,
                                          float y) {
-  if (!isfinite(cpx) || !isfinite(cpy) || !isfinite(x) || !isfinite(y))
+  if (!std::isfinite(cpx) || !std::isfinite(cpy) || !std::isfinite(x) ||
+      !std::isfinite(y))
     return;
   if (!isTransformInvertible())
     return;
@@ -95,8 +96,8 @@ void CanvasPathMethods::bezierCurveTo(float cp1x,
                                       float cp2y,
                                       float x,
                                       float y) {
-  if (!isfinite(cp1x) || !isfinite(cp1y) || !isfinite(cp2x) ||
-      !isfinite(cp2y) || !isfinite(x) || !isfinite(y))
+  if (!std::isfinite(cp1x) || !std::isfinite(cp1y) || !std::isfinite(cp2x) ||
+      !std::isfinite(cp2y) || !std::isfinite(x) || !std::isfinite(y))
     return;
   if (!isTransformInvertible())
     return;
@@ -117,8 +118,8 @@ void CanvasPathMethods::arcTo(float x1,
                               float r,
                               ExceptionCode& ec) {
   ec = 0;
-  if (!isfinite(x1) || !isfinite(y1) || !isfinite(x2) || !isfinite(y2) ||
-      !isfinite(r))
+  if (!std::isfinite(x1) || !std::isfinite(y1) || !std::isfinite(x2) ||
+      !std::isfinite(y2) || !std::isfinite(r))
     return;
 
   if (r < 0) {
@@ -148,8 +149,8 @@ void CanvasPathMethods::arc(float x,
                             bool anticlockwise,
                             ExceptionCode& ec) {
   ec = 0;
-  if (!isfinite(x) || !isfinite(y) || !isfinite(r) || !isfinite(sa) ||
-      !isfinite(ea))
+  if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(r) ||
+      !std::isfinite(sa) || !std::isfinite(ea))
     return;
 
   if (r < 0) {
@@ -184,7 +185,8 @@ void CanvasPathMethods::rect(float x, float y, float width, float height) {
   if (!isTransformInvertible())
     return;
 
-  if (!isfinite(x) || !isfinite(y) || !isfinite(width) || !isfinite(height))
+  if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(width) ||
+      !std::isfinite(height))
     return;
 
   if (!width && !height) {

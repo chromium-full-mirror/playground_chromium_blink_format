@@ -603,7 +603,7 @@ PassRefPtr<TimeRanges> MediaPlayerPrivateQuickTimeVisualContext::buffered()
 
 float MediaPlayerPrivateQuickTimeVisualContext::maxTimeSeekable() const {
   // infinite duration means live stream
-  return !isfinite(duration()) ? 0 : maxTimeLoaded();
+  return !std::isfinite(duration()) ? 0 : maxTimeLoaded();
 }
 
 float MediaPlayerPrivateQuickTimeVisualContext::maxTimeLoaded() const {

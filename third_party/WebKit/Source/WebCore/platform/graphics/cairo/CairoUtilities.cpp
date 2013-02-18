@@ -172,7 +172,7 @@ void drawPatternToCairoContext(cairo_t* cr,
                                cairo_operator_t op,
                                const FloatRect& destRect) {
   // Avoid NaN
-  if (!isfinite(phase.x()) || !isfinite(phase.y()))
+  if (!std::isfinite(phase.x()) || !std::isfinite(phase.y()))
     return;
 
   cairo_save(cr);

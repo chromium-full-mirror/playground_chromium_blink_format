@@ -295,7 +295,7 @@ void Path::addArc(const FloatPoint& p,
                   bool clockwise) {
   // Workaround for <rdar://problem/5189233> CGPathAddArc hangs or crashes when
   // passed inf as start or end angle
-  if (isfinite(sa) && isfinite(ea))
+  if (std::isfinite(sa) && std::isfinite(ea))
     CGPathAddArc(ensurePlatformPath(), 0, p.x(), p.y(), r, sa, ea, clockwise);
 }
 
