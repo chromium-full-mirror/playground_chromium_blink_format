@@ -58,7 +58,9 @@ class CallLinkStatus {
       : m_executable(executable),
         m_structure(structure),
         m_couldTakeSlowPath(false),
-        m_isProved(false) {}
+        m_isProved(false) {
+    ASSERT(!!executable == !!structure);
+  }
 
   CallLinkStatus& setIsProved(bool isProved) {
     m_isProved = isProved;
