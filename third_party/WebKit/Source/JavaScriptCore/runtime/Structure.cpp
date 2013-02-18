@@ -712,6 +712,7 @@ Structure* Structure::flattenDictionaryStructure(JSGlobalData& globalData,
     // table offsets as we go.
     unsigned i = 0;
     PropertyTable::iterator end = m_propertyTable->end();
+    m_offset = invalidOffset;
     for (PropertyTable::iterator iter = m_propertyTable->begin(); iter != end;
          ++iter, ++i) {
       values[i] = object->getDirect(iter->offset);
