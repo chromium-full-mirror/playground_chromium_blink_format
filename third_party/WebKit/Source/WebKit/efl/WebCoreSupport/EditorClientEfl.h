@@ -168,6 +168,12 @@ class EditorClientEfl : public EditorClient, public TextCheckerClient {
   virtual void setInputMethodState(bool enabled);
   virtual void requestCheckingOfString(
       WTF::PassRefPtr<WebCore::TextCheckingRequest>) {}
+#if USE(UNIFIED_TEXT_CHECKING)
+  virtual void checkTextOfParagraph(const UChar*,
+                                    int,
+                                    TextCheckingTypeMask,
+                                    Vector<TextCheckingResult>&) {}
+#endif
   virtual TextCheckerClient* textChecker() { return this; }
 
  private:
