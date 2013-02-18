@@ -618,7 +618,6 @@ void TextureMapperLayer::setScrollPositionDeltaIfNeeded(
   // fixed layers
   // that have an ancestor which is also a fixed layer, because the delta will
   // be added to the ancestor.
-  ASSERT(m_fixedToViewport);
   if (isAncestorFixedToViewport())
     m_scrollPositionDelta = FloatSize();
   else
