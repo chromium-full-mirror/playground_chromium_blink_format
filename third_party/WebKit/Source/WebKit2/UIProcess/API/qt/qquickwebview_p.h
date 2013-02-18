@@ -48,6 +48,10 @@ namespace WTR {
 class PlatformWebView;
 }
 
+namespace TestWebKitAPI {
+class PlatformWebView;
+}
+
 namespace WebKit {
 struct QtRefCountedNetworkRequestData;
 class PageViewportControllerClientQt;
@@ -236,6 +240,7 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickFlickable {
   friend class WebKit::QtWebPagePolicyClient;
   friend class WebKit::QtWebPageUIClient;
   friend class WTR::PlatformWebView;
+  friend class TestWebKitAPI::PlatformWebView;
   friend class QQuickWebViewExperimental;
 };
 
