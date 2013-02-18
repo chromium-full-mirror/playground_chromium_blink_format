@@ -88,6 +88,7 @@ class Console : public ScriptWrappable,
   void warn(ScriptState*, PassRefPtr<ScriptArguments>);
   void dir(ScriptState*, PassRefPtr<ScriptArguments>);
   void dirxml(ScriptState*, PassRefPtr<ScriptArguments>);
+  void table(ScriptState*, PassRefPtr<ScriptArguments>);
   void trace(ScriptState*, PassRefPtr<ScriptArguments>);
   void assertCondition(ScriptState*,
                        PassRefPtr<ScriptArguments>,
