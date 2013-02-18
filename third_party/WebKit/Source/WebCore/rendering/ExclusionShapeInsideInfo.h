@@ -50,7 +50,7 @@ struct LineSegmentRange {
 typedef Vector<LineSegmentRange> SegmentRangeList;
 
 class ExclusionShapeInsideInfo
-    : public ExclusionShapeInfo<RenderBlock, &RenderStyle::shapeInside>,
+    : public ExclusionShapeInfo<RenderBlock, &RenderStyle::resolvedShapeInside>,
       public MappedInfo<RenderBlock, ExclusionShapeInsideInfo> {
  public:
   static PassOwnPtr<ExclusionShapeInsideInfo> createInfo(
@@ -60,7 +60,7 @@ class ExclusionShapeInsideInfo
 
   static bool isEnabledFor(const RenderBlock* renderer) {
     // FIXME: Bug 89707: Enable shape inside for non-rectangular shapes
-    ExclusionShapeValue* shapeValue = renderer->style()->shapeInside();
+    ExclusionShapeValue* shapeValue = renderer->style()->resolvedShapeInside();
     BasicShape* shape =
         (shapeValue && shapeValue->type() == ExclusionShapeValue::SHAPE)
             ? shapeValue->shape()
@@ -98,7 +98,8 @@ class ExclusionShapeInsideInfo
 
  private:
   ExclusionShapeInsideInfo(const RenderBlock* renderer)
-      : ExclusionShapeInfo<RenderBlock, &RenderStyle::shapeInside>(renderer) {}
+      : ExclusionShapeInfo<RenderBlock, &RenderStyle::resolvedShapeInside>(
+            renderer) {}
 
   LayoutUnit m_shapeLineTop;
   LayoutUnit m_lineHeight;

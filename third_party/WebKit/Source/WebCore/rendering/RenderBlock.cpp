@@ -399,7 +399,8 @@ void RenderBlock::styleDidChange(StyleDifference diff,
   // for other render blocks that
   // share the same ExclusionShapeInsideInfo
   updateExclusionShapeInsideInfoAfterStyleChange(
-      style()->shapeInside(), oldStyle ? oldStyle->shapeInside() : 0);
+      style()->resolvedShapeInside(),
+      oldStyle ? oldStyle->resolvedShapeInside() : 0);
 #endif
 
   if (!isAnonymousBlock()) {
@@ -1562,7 +1563,8 @@ void RenderBlock::layout() {
 
 #if ENABLE(CSS_EXCLUSIONS)
 ExclusionShapeInsideInfo* RenderBlock::exclusionShapeInsideInfo() const {
-  return style()->shapeInside() && ExclusionShapeInsideInfo::isEnabledFor(this)
+  return style()->resolvedShapeInside() &&
+                 ExclusionShapeInsideInfo::isEnabledFor(this)
              ? ExclusionShapeInsideInfo::info(this)
              : 0;
 }
