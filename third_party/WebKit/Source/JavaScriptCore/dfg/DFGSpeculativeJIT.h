@@ -711,7 +711,6 @@ class SpeculativeJIT {
                : UINT_MAX;
   }
 
-  void nonSpeculativeValueToNumber(Node*);
   void nonSpeculativeValueToInt32(Node*);
   void nonSpeculativeUInt32ToNumber(Node*);
 
