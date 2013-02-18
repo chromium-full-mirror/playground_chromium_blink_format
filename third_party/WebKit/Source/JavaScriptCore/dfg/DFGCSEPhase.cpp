@@ -1128,6 +1128,7 @@ class CSEPhase : public Phase {
       case GetScope:
       case TypeOf:
       case CompareEqConstant:
+      case ValueToInt32:
         setReplacement(pureCSE(node));
         break;
 
