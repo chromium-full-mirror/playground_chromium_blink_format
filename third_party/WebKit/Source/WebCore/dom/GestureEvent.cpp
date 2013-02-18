@@ -153,7 +153,7 @@ bool GestureEventDispatchMediator::dispatchEvent(
   if (dispatcher->node()->disabled())
     return true;
 
-  dispatcher->dispatch();
+  dispatcher->dispatchEvent(event());
   ASSERT(!event()->defaultPrevented());
   return event()->defaultHandled() || event()->defaultPrevented();
 }

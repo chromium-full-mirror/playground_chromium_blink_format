@@ -319,8 +319,8 @@ bool MouseEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
   if (isSyntheticMouseEvent()) {
     EventRetargeter::adjustForMouseEvent(dispatcher->node(), *event(),
-                                         dispatcher->ensureEventPath());
-    return dispatcher->dispatch();
+                                         dispatcher->ensureEventPath(event()));
+    return dispatcher->dispatchEvent(event());
   }
 
   if (dispatcher->node()
@@ -334,9 +334,9 @@ bool MouseEventDispatchMediator::dispatchEvent(
 
   EventTarget* relatedTarget = event()->relatedTarget();
   EventRetargeter::adjustForMouseEvent(dispatcher->node(), *event(),
-                                       dispatcher->ensureEventPath());
+                                       dispatcher->ensureEventPath(event()));
 
-  dispatcher->dispatch();
+  dispatcher->dispatchEvent(event());
   bool swallowEvent = event()->defaultHandled() || event()->defaultPrevented();
 
   if (event()->type() != eventNames().clickEvent || event()->detail() != 2)
