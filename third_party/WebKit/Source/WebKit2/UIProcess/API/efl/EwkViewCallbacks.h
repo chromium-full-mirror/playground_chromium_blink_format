@@ -54,7 +54,7 @@ enum CallbackType {
   DownloadJobRequested,
   FileChooserRequest,
   NewFormSubmissionRequest,
-  IconChanged,
+  FaviconChanged,
   LoadError,
   LoadFinished,
   LoadProgress,
@@ -177,7 +177,7 @@ DECLARE_EWK_VIEW_CALLBACK(FileChooserRequest,
 DECLARE_EWK_VIEW_CALLBACK(NewFormSubmissionRequest,
                           "form,submission,request",
                           Ewk_Form_Submission_Request*);
-DECLARE_EWK_VIEW_CALLBACK(IconChanged, "icon,changed", void);
+DECLARE_EWK_VIEW_CALLBACK(FaviconChanged, "favicon,changed", void);
 DECLARE_EWK_VIEW_CALLBACK(LoadError, "load,error", Ewk_Error*);
 DECLARE_EWK_VIEW_CALLBACK(LoadFinished, "load,finished", void);
 DECLARE_EWK_VIEW_CALLBACK(LoadProgress, "load,progress", double*);
