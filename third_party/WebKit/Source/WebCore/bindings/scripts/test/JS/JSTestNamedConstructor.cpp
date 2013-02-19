@@ -109,10 +109,9 @@ JSTestNamedConstructorNamedConstructor::constructJSTestNamedConstructor(
                          : exec->argument(1).toString(exec)->value(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  const String& str3(
-      MissingIsNullString(exec, 2).isEmpty()
-          ? String()
-          : MissingIsNullString(exec, 2).toString(exec)->value(exec));
+  const String& str3(argumentOrNull(exec, 2).isEmpty()
+                         ? String()
+                         : argumentOrNull(exec, 2).toString(exec)->value(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   RefPtr<TestNamedConstructor> object =
