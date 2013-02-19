@@ -4792,11 +4792,9 @@ LayoutPoint RenderBlock::computeLogicalLocationForFloat(
     LayoutUnit heightRemainingRight = 1;
     floatLogicalLeft = logicalLeftOffsetForLine(
         logicalTopOffset, logicalLeftOffset, false, &heightRemainingLeft);
-    // FIXME: LayoutUnit::epsilon is probably only necessary here due to lost
-    // precision elsewhere https://bugs.webkit.org/show_bug.cgi?id=94000
     while (logicalRightOffsetForLine(logicalTopOffset, logicalRightOffset,
                                      false, &heightRemainingRight) -
-               floatLogicalLeft + LayoutUnit::epsilon() <
+               floatLogicalLeft <
            floatLogicalWidth) {
       logicalTopOffset += min(heightRemainingLeft, heightRemainingRight);
       floatLogicalLeft = logicalLeftOffsetForLine(
@@ -4818,12 +4816,9 @@ LayoutPoint RenderBlock::computeLogicalLocationForFloat(
     LayoutUnit heightRemainingRight = 1;
     floatLogicalLeft = logicalRightOffsetForLine(
         logicalTopOffset, logicalRightOffset, false, &heightRemainingRight);
-    // FIXME: LayoutUnit::epsilon is probably only necessary here due to lost
-    // precision elsewhere https://bugs.webkit.org/show_bug.cgi?id=94000
-    while (floatLogicalLeft -
-               logicalLeftOffsetForLine(logicalTopOffset, logicalLeftOffset,
-                                        false, &heightRemainingLeft) +
-               LayoutUnit::epsilon() <
+    while (floatLogicalLeft - logicalLeftOffsetForLine(logicalTopOffset,
+                                                       logicalLeftOffset, false,
+                                                       &heightRemainingLeft) <
            floatLogicalWidth) {
       logicalTopOffset += min(heightRemainingLeft, heightRemainingRight);
       floatLogicalLeft = logicalRightOffsetForLine(
