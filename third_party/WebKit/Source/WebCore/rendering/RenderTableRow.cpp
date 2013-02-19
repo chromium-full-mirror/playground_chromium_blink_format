@@ -52,13 +52,11 @@ void RenderTableRow::willBeRemovedFromTree() {
   section()->setNeedsCellRecalc();
 }
 
-static bool borderLogicalWidthChanged(const RenderStyle* oldStyle,
-                                      const RenderStyle* newStyle) {
-  if (newStyle->isHorizontalWritingMode())
-    return oldStyle->borderLeftWidth() != newStyle->borderLeftWidth() ||
-           oldStyle->borderRightWidth() != newStyle->borderRightWidth();
-
-  return oldStyle->borderTopWidth() != newStyle->borderTopWidth() ||
+static bool borderWidthChanged(const RenderStyle* oldStyle,
+                               const RenderStyle* newStyle) {
+  return oldStyle->borderLeftWidth() != newStyle->borderLeftWidth() ||
+         oldStyle->borderTopWidth() != newStyle->borderTopWidth() ||
+         oldStyle->borderRightWidth() != newStyle->borderRightWidth() ||
          oldStyle->borderBottomWidth() != newStyle->borderBottomWidth();
 }
 
@@ -82,8 +80,7 @@ void RenderTableRow::styleDidChange(StyleDifference diff,
       table->invalidateCollapsedBorders();
 
     if (table && oldStyle && diff == StyleDifferenceLayout && needsLayout() &&
-        table->collapseBorders() &&
-        borderLogicalWidthChanged(oldStyle, style())) {
+        table->collapseBorders() && borderWidthChanged(oldStyle, style())) {
       // If the border width changes on a row, we need to make sure the cells in
       // the row know to lay out again.
       // This only happens when borders are collapsed, since they end up
