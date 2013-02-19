@@ -3267,10 +3267,11 @@ void WebPage::findZoomableAreaForPoint(const WebCore::IntPoint& point,
       m_mainFrame->coreFrame()->eventHandler()->bestZoomableAreaForTouchPoint(
           point, IntSize(area.width() / 2, area.height() / 2), zoomableArea,
           node);
-  ASSERT(node);
 
   if (!foundAreaForTouchPoint)
     return;
+
+  ASSERT(node);
 
   if (node->document() && node->document()->view())
     zoomableArea = node->document()->view()->contentsToWindow(zoomableArea);
