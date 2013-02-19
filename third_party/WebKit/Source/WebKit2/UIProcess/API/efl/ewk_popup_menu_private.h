@@ -28,13 +28,8 @@
 #define ewk_popup_menu_private_h
 
 #include <Eina.h>
+#include <WebKit2/WKBase.h>
 #include <wtf/PassOwnPtr.h>
-#include <wtf/Vector.h>
-
-namespace WebKit {
-class WebPopupItem;
-class WebPopupMenuProxyEfl;
-}
 
 class EwkView;
 
@@ -42,11 +37,11 @@ class EwkPopupMenu {
  public:
   static PassOwnPtr<EwkPopupMenu> create(
       EwkView* view,
-      WebKit::WebPopupMenuProxyEfl* popupMenuProxy,
-      const Vector<WebKit::WebPopupItem>& items,
+      WKPopupMenuListenerRef popupMenuListener,
+      WKArrayRef items,
       unsigned selectedIndex) {
     return adoptPtr(
-        new EwkPopupMenu(view, popupMenuProxy, items, selectedIndex));
+        new EwkPopupMenu(view, popupMenuListener, items, selectedIndex));
   }
   ~EwkPopupMenu();
 
@@ -59,12 +54,12 @@ class EwkPopupMenu {
 
  private:
   EwkPopupMenu(EwkView* viewImpl,
-               WebKit::WebPopupMenuProxyEfl*,
-               const Vector<WebKit::WebPopupItem>& items,
+               WKPopupMenuListenerRef,
+               WKArrayRef items,
                unsigned selectedIndex);
 
   EwkView* m_view;
-  WebKit::WebPopupMenuProxyEfl* m_popupMenuProxy;
+  WKRetainPtr<WKPopupMenuListenerRef> m_popupMenuListener;
   Eina_List* m_popupMenuItems;
   unsigned m_selectedIndex;
 };

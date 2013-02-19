@@ -66,8 +66,6 @@ class WebContextMenuItemData;
 class WebContextMenuProxyEfl;
 class WebPageGroup;
 class WebPageProxy;
-class WebPopupItem;
-class WebPopupMenuProxyEfl;
 
 #if ENABLE(VIBRATION)
 class VibrationClientEfl;
@@ -200,11 +198,11 @@ class EwkView {
                           WKDictionaryRef windowFeatures);
   void close();
 
-  void requestPopupMenu(WebKit::WebPopupMenuProxyEfl*,
-                        const WebCore::IntRect&,
-                        WebCore::TextDirection,
+  void requestPopupMenu(WKPopupMenuListenerRef,
+                        const WKRect&,
+                        WKPopupItemTextDirection,
                         double pageScaleFactor,
-                        const Vector<WebKit::WebPopupItem>& items,
+                        WKArrayRef items,
                         int32_t selectedIndex);
   void closePopupMenu();
 

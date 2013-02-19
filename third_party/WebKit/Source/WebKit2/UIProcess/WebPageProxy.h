@@ -80,6 +80,8 @@
 #endif
 
 #if PLATFORM(EFL)
+#include "WKPageEfl.h"
+#include "WebUIPopupMenuClient.h"
 #include <Evas.h>
 #endif
 
@@ -272,6 +274,9 @@ class WebPageProxy : public APIObject
   void initializeLoaderClient(const WKPageLoaderClient*);
   void initializePolicyClient(const WKPagePolicyClient*);
   void initializeUIClient(const WKPageUIClient*);
+#if PLATFORM(EFL)
+  void initializeUIPopupMenuClient(const WKPageUIPopupMenuClient*);
+#endif
 
   void initializeWebPage();
 
@@ -1337,6 +1342,9 @@ class WebPageProxy : public APIObject
   WebPolicyClient m_policyClient;
   WebFormClient m_formClient;
   WebUIClient m_uiClient;
+#if PLATFORM(EFL)
+  WebUIPopupMenuClient m_uiPopupMenuClient;
+#endif
   WebFindClient m_findClient;
   WebFindMatchesClient m_findMatchesClient;
 #if ENABLE(CONTEXT_MENUS)

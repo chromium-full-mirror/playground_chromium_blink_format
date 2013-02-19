@@ -133,6 +133,9 @@ class APIObject : public ThreadSafeRefCounted<APIObject> {
 #if USE(SOUP)
     TypeSoupRequestManager,
 #endif
+#if PLATFORM(EFL)
+    TypePopupMenuItem,
+#endif
   };
 
   virtual ~APIObject() {}
