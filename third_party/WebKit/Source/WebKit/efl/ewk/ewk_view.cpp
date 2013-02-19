@@ -976,7 +976,7 @@ static Ewk_View_Private_Data* _ewk_view_priv_new(
 #endif
   priv->settings.scriptsCanAccessClipboard =
       priv->pageSettings->javaScriptCanAccessClipboard() &&
-      priv->pageSettings->isDOMPasteAllowed();
+      priv->pageSettings->DOMPasteAllowed();
   priv->settings.resizableTextareas =
       priv->pageSettings->textAreasAreResizable();
   priv->settings.privateBrowsing = priv->pageSettings->privateBrowsingEnabled();

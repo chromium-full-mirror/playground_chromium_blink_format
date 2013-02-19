@@ -1614,7 +1614,7 @@ static bool supportedPaste(Frame* frame) {
 
   Settings* settings = frame->settings();
   bool defaultValue = settings && settings->javaScriptCanAccessClipboard() &&
-                      settings->isDOMPasteAllowed();
+                      settings->DOMPasteAllowed();
 
   EditorClient* client = frame->editor()->client();
   return client ? client->canPaste(frame, defaultValue) : defaultValue;
