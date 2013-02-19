@@ -215,7 +215,7 @@ TEST(HeapGraphSerializerTest, snapshotWithoutUserObjects) {
   Helper helper(receiver.serializer());
   helper.done();
   receiver.printGraph();
-  EXPECT_EQ(String("['','weak','ownRef','countRef','unknown','Root']"),
+  EXPECT_EQ(String("['','weak','property','object','unknown','Root']"),
             receiver.dumpStrings());
   EXPECT_EQ(String("[5,0,1,0,0]"), receiver.dumpNodes());  // Only Root object.
   EXPECT_EQ(String("[]"), receiver.dumpEdges());           // No edges.
@@ -228,7 +228,7 @@ TEST(HeapGraphSerializerTest, oneRootUserObject) {
   helper.addNode("ClassName", "objectName", true);
   helper.done();
   receiver.printGraph();
-  EXPECT_EQ(String("['','weak','ownRef','countRef','unknown','ClassName','"
+  EXPECT_EQ(String("['','weak','property','object','unknown','ClassName','"
                    "objectName','Root']"),
             receiver.dumpStrings());
   EXPECT_EQ(String("[5,6,1,0,0,7,0,2,0,1]"), receiver.dumpNodes());
@@ -244,7 +244,7 @@ TEST(HeapGraphSerializerTest, twoUserObjectsWithEdge) {
   helper.addNode("Parent", "parent", true);
   helper.done();
   receiver.printGraph();
-  EXPECT_EQ(String("['','weak','ownRef','countRef','unknown','Child','child','"
+  EXPECT_EQ(String("['','weak','property','object','unknown','Child','child','"
                    "pointerToChild','Parent','parent','Root']"),
             receiver.dumpStrings());
   EXPECT_EQ(String("[5,6,1,0,0,8,9,2,0,1,10,0,3,0,1]"), receiver.dumpNodes());
