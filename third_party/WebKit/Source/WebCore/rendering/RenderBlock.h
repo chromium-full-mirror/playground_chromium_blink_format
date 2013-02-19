@@ -1754,14 +1754,12 @@ class RenderBlock : public RenderBox {
   };
 
   class FloatingObjects {
-   public:
-    FloatingObjects(const RenderBlock* renderer, bool horizontalWritingMode)
-        : m_placedFloatsTree(UninitializedTree),
-          m_leftObjectsCount(0),
-          m_rightObjectsCount(0),
-          m_horizontalWritingMode(horizontalWritingMode),
-          m_renderer(renderer) {}
+    WTF_MAKE_NONCOPYABLE(FloatingObjects);
+    WTF_MAKE_FAST_ALLOCATED;
 
+   public:
+    static PassOwnPtr<FloatingObjects> create(const RenderBlock*,
+                                              bool horizontalWritingMode);
     void clear();
     void add(FloatingObject*);
     void remove(FloatingObject*);
@@ -1780,6 +1778,7 @@ class RenderBlock : public RenderBox {
     }
 
    private:
+    FloatingObjects(const RenderBlock*, bool horizontalWritingMode);
     void computePlacedFloatsTree();
     inline void computePlacedFloatsTreeIfNeeded() {
       if (!m_placedFloatsTree.isInitialized())
@@ -1796,7 +1795,10 @@ class RenderBlock : public RenderBox {
     bool m_horizontalWritingMode;
     const RenderBlock* m_renderer;
   };
+
   OwnPtr<FloatingObjects> m_floatingObjects;
+
+  void createFloatingObjects();
 
   // Allocated only when some of these fields have non-default values
   struct RenderBlockRareData {
