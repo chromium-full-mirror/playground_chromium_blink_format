@@ -69,7 +69,8 @@ const char* decodeStringWithLength(const char* p,
 int compareEncodedStringsWithLength(const char*& p,
                                     const char* limitP,
                                     const char*& q,
-                                    const char* limitQ);
+                                    const char* limitQ,
+                                    bool& ok);
 Vector<char> encodeDouble(double);
 const char* decodeDouble(const char* p, const char* limit, double*);
 void encodeIDBKey(const IDBKey&, Vector<char, DefaultInlineBufferSize>& into);
@@ -80,7 +81,7 @@ const char* decodeIDBKey(const char* p,
 const char* extractEncodedIDBKey(const char* start,
                                  const char* limit,
                                  Vector<char>* result);
-int compareEncodedIDBKeys(const Vector<char>&, const Vector<char>&);
+int compareEncodedIDBKeys(const Vector<char>&, const Vector<char>&, bool& ok);
 Vector<char> encodeIDBKeyPath(const IDBKeyPath&);
 IDBKeyPath decodeIDBKeyPath(const char*, const char*);
 
@@ -314,7 +315,7 @@ class ObjectStoreDataKey {
   static Vector<char> encode(int64_t databaseId,
                              int64_t objectStoreId,
                              const IDBKey& userKey);
-  int compare(const ObjectStoreDataKey& other);
+  int compare(const ObjectStoreDataKey& other, bool& ok);
   PassRefPtr<IDBKey> userKey() const;
   static const int64_t SpecialIndexNumber;
 
@@ -333,7 +334,7 @@ class ExistsEntryKey {
   static Vector<char> encode(int64_t databaseId,
                              int64_t objectStoreId,
                              const IDBKey& userKey);
-  int compare(const ExistsEntryKey& other);
+  int compare(const ExistsEntryKey& other, bool& ok);
   PassRefPtr<IDBKey> userKey() const;
 
   static const int64_t SpecialIndexNumber;
@@ -364,7 +365,7 @@ class IndexDataKey {
   static Vector<char> encodeMaxKey(int64_t databaseId,
                                    int64_t objectStoreId,
                                    int64_t indexId);
-  int compare(const IndexDataKey& other, bool ignoreDuplicates);
+  int compare(const IndexDataKey& other, bool ignoreDuplicates, bool& ok);
   int64_t databaseId() const;
   int64_t objectStoreId() const;
   int64_t indexId() const;
