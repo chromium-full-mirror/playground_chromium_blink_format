@@ -139,7 +139,6 @@ class LayoutUnit {
     m_value = value;
   }
 #endif
-  LayoutUnit(const LayoutUnit& value) { m_value = value.rawValue(); }
 
   static LayoutUnit fromFloatCeil(float value) {
     LayoutUnit v;
