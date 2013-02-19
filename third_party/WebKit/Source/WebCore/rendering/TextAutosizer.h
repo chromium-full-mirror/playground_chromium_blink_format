@@ -121,6 +121,15 @@ class TextAutosizer {
                                                            size_t& depth,
                                                            TraversalDirection);
 
+  // Returns groups of narrow descendants of a given autosizing cluster. The
+  // groups are combined
+  // by the difference between the width of the descendant and the width of the
+  // parent cluster's
+  // |blockContainingAllText|.
+  static void getNarrowDescendantsGroupedByWidth(
+      const TextAutosizingClusterInfo& parentClusterInfo,
+      Vector<Vector<TextAutosizingClusterInfo>>&);
+
   Document* m_document;
 };
 
