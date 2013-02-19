@@ -141,8 +141,8 @@ UnlinkedFunctionExecutable* CodeCache::getFunctionExecutableFromGlobalCode(
     const Identifier& name,
     const SourceCode& source,
     ParserError& error) {
-  SourceCodeKey key = SourceCodeKey(source, name.string(),
-                                    SourceCodeKey::FunctionType, JSParseNormal);
+  SourceCodeKey key = SourceCodeKey(
+      source, name.string(), SourceCodeKey::FunctionCallType, JSParseNormal);
   const Strong<JSCell>* result = m_sourceCode.find(key);
   if (result)
     return jsCast<UnlinkedFunctionExecutable*>(result->get());
