@@ -178,7 +178,7 @@ Parser<LexerType>::Parser(JSGlobalData* globalData,
   m_arena = m_globalData->parserArena.get();
   m_lexer->setCode(source, m_arena);
 
-  m_functionCache = source.provider()->cache();
+  m_functionCache = globalData->addSourceProviderCache(source.provider());
   ScopeRef scope = pushScope();
   if (parserMode == JSParseFunctionCode)
     scope->setIsFunction();
@@ -201,8 +201,6 @@ template <typename LexerType>
 String Parser<LexerType>::parseInner() {
   String parseError = String();
 
-  unsigned oldFunctionCacheSize =
-      m_functionCache ? m_functionCache->byteSize() : 0;
   ASTBuilder context(const_cast<JSGlobalData*>(m_globalData),
                      const_cast<SourceCode*>(m_source));
   if (m_lexer->isReparsing())
@@ -220,11 +218,6 @@ String Parser<LexerType>::parseInner() {
     features |= StrictModeFeature;
   if (scope->shadowsArguments())
     features |= ShadowsArgumentsFeature;
-  unsigned functionCacheSize =
-      m_functionCache ? m_functionCache->byteSize() : 0;
-  if (functionCacheSize != oldFunctionCacheSize)
-    m_lexer->sourceProvider()->notifyCacheSizeChanged(functionCacheSize -
-                                                      oldFunctionCacheSize);
 
   didFinishParsing(sourceElements, context.varDeclarations(),
                    context.funcDeclarations(), features, m_lastLine,
@@ -1049,7 +1042,7 @@ bool Parser<LexerType>::parseFunctionInfo(TreeBuilder& context,
   // Cache the tokenizer state and the function scope the first time the
   // function is parsed.
   // Any future reparsing can then skip the function.
-  static const int minimumFunctionLengthToCache = 64;
+  static const int minimumFunctionLengthToCache = 16;
   OwnPtr<SourceProviderCacheItem> newInfo;
   int functionLength = closeBracePos - openBracePos;
   if (TreeBuilder::CanUseFunctionCache && m_functionCache &&
@@ -1066,10 +1059,8 @@ bool Parser<LexerType>::parseFunctionInfo(TreeBuilder& context,
   failIfFalse(popScope(functionScope, TreeBuilder::NeedsFreeVariableInfo));
   matchOrFail(CLOSEBRACE);
 
-  if (newInfo) {
-    unsigned approximateByteSize = newInfo->approximateByteSize();
-    m_functionCache->add(openBracePos, newInfo.release(), approximateByteSize);
-  }
+  if (newInfo)
+    m_functionCache->add(openBracePos, newInfo.release());
 
   next();
   return true;

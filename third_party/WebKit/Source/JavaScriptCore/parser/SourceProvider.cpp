@@ -26,22 +26,12 @@
 #include "config.h"
 #include "SourceProvider.h"
 
-#include "SourceProviderCache.h"
-
 namespace JSC {
 
 SourceProvider::SourceProvider(const String& url,
-                               const TextPosition& startPosition,
-                               SourceProviderCache* cache)
-    : m_url(url),
-      m_startPosition(startPosition),
-      m_validated(false),
-      m_cache(cache ? cache : new SourceProviderCache),
-      m_cacheOwned(!cache) {}
+                               const TextPosition& startPosition)
+    : m_url(url), m_startPosition(startPosition), m_validated(false) {}
 
-SourceProvider::~SourceProvider() {
-  if (m_cacheOwned)
-    delete m_cache;
-}
+SourceProvider::~SourceProvider() {}
 
 }  // namespace JSC

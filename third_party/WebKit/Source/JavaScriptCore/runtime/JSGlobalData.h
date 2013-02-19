@@ -82,6 +82,8 @@ class LegacyProfiler;
 class NativeExecutable;
 class ParserArena;
 class RegExpCache;
+class SourceProvider;
+class SourceProviderCache;
 class Stringifier;
 class Structure;
 #if ENABLE(REGEXP_TRACING)
@@ -300,9 +302,15 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
   bool canUseRegExpJIT() { return false; }  // interpreter only
 #endif
 
+  SourceProviderCache* addSourceProviderCache(SourceProvider*);
+  void clearSourceProviderCaches();
+
   PrototypeMap prototypeMap;
 
   OwnPtr<ParserArena> parserArena;
+  typedef HashMap<RefPtr<SourceProvider>, RefPtr<SourceProviderCache>>
+      SourceProviderCacheMap;
+  SourceProviderCacheMap sourceProviderCacheMap;
   OwnPtr<Keywords> keywords;
   Interpreter* interpreter;
 #if ENABLE(JIT)
