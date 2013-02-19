@@ -71,6 +71,8 @@ class ChildProcess : protected CoreIPC::Connection::Client,
 #if PLATFORM(MAC)
   bool processSuppressionEnabled() const { return !m_processVisibleAssertion; }
   void setProcessSuppressionEnabled(bool);
+
+  void shutdownWindowServerConnection();
 #endif
 
   CoreIPC::Connection* parentProcessConnection() const {
