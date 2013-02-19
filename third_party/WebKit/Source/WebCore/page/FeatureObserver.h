@@ -96,6 +96,7 @@ class FeatureObserver {
     RequiredAttribute,
     ResultsAttribute,
     StepAttribute,
+    PageVisits,
     // Add new features above this line. Don't change assigned numbers of each
     // items.
     NumberOfFeatures,  // This enum value must be last.
@@ -103,6 +104,7 @@ class FeatureObserver {
 
   static void observe(Document*, Feature);
   static void observe(DOMWindow*, Feature);
+  void didCommitLoad();
 
  private:
   void didObserve(Feature feature) {
@@ -116,6 +118,8 @@ class FeatureObserver {
     }
     m_featureBits->quickSet(feature);
   }
+
+  void updateMeasurements();
 
   OwnPtr<BitVector> m_featureBits;
 };

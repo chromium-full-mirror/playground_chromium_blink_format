@@ -41,6 +41,12 @@ FeatureObserver::~FeatureObserver() {
   HistogramSupport::histogramEnumeration("WebCore.FeatureObserver",
                                          PageDestruction, NumberOfFeatures);
 
+  updateMeasurements();
+}
+
+void FeatureObserver::updateMeasurements() {
+  HistogramSupport::histogramEnumeration("WebCore.FeatureObserver", PageVisits,
+                                         NumberOfFeatures);
   if (!m_featureBits)
     return;
 
@@ -49,6 +55,12 @@ FeatureObserver::~FeatureObserver() {
       HistogramSupport::histogramEnumeration("WebCore.FeatureObserver", i,
                                              NumberOfFeatures);
   }
+
+  m_featureBits->clearAll();
+}
+
+void FeatureObserver::didCommitLoad() {
+  updateMeasurements();
 }
 
 void FeatureObserver::observe(Document* document, Feature feature) {
