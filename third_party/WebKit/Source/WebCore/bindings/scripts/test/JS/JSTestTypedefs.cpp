@@ -94,12 +94,9 @@ JSTestTypedefsConstructor::constructJSTestTypedefs(ExecState* exec) {
       jsCast<JSTestTypedefsConstructor*>(exec->callee());
   if (exec->argumentCount() < 2)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  const String& hello(
-      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).isEmpty()
-          ? String()
-          : MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)
-                .toString(exec)
-                ->value(exec));
+  const String& hello(exec->argument(0).isEmpty()
+                          ? String()
+                          : exec->argument(0).toString(exec)->value(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   if (exec->argumentCount() <= 1 || !exec->argument(1).isFunction())
@@ -465,8 +462,7 @@ jsTestTypedefsPrototypeFunctionFunc(ExecState* exec) {
   if (exec->argumentCount() > 0 && !exec->argument(0).isUndefinedOrNull() &&
       !exec->argument(0).inherits(&JSlong[] ::s_info))
     return throwVMTypeError(exec);
-  Vector<int> x(toNativeArray<int>(
-      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
+  Vector<int> x(toNativeArray<int>(exec, exec->argument(0)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   impl->func(x);
@@ -483,8 +479,8 @@ jsTestTypedefsPrototypeFunctionMultiTransferList(ExecState* exec) {
   TestTypedefs* impl = static_cast<TestTypedefs*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  RefPtr<SerializedScriptValue> first(SerializedScriptValue::create(
-      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined), 0, 0));
+  RefPtr<SerializedScriptValue> first(
+      SerializedScriptValue::create(exec, exec->argument(0), 0, 0));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -494,7 +490,7 @@ jsTestTypedefsPrototypeFunctionMultiTransferList(ExecState* exec) {
     return JSValue::encode(jsUndefined());
   }
 
-  Array* tx(toArray(MAYBE_MISSING_PARAMETER(exec, 1, DefaultIsUndefined)));
+  Array* tx(toArray(exec->argument(1)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   if (argsCount <= 2) {
@@ -502,8 +498,8 @@ jsTestTypedefsPrototypeFunctionMultiTransferList(ExecState* exec) {
     return JSValue::encode(jsUndefined());
   }
 
-  RefPtr<SerializedScriptValue> second(SerializedScriptValue::create(
-      exec, MAYBE_MISSING_PARAMETER(exec, 2, DefaultIsUndefined), 0, 0));
+  RefPtr<SerializedScriptValue> second(
+      SerializedScriptValue::create(exec, exec->argument(2), 0, 0));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   if (argsCount <= 3) {
@@ -511,7 +507,7 @@ jsTestTypedefsPrototypeFunctionMultiTransferList(ExecState* exec) {
     return JSValue::encode(jsUndefined());
   }
 
-  Array* txx(toArray(MAYBE_MISSING_PARAMETER(exec, 3, DefaultIsUndefined)));
+  Array* txx(toArray(exec->argument(3)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   impl->multiTransferList(first, tx, second, txx);
@@ -528,16 +524,13 @@ jsTestTypedefsPrototypeFunctionSetShadow(ExecState* exec) {
   TestTypedefs* impl = static_cast<TestTypedefs*>(castedThis->impl());
   if (exec->argumentCount() < 3)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  float width(
-      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).toFloat(exec));
+  float width(exec->argument(0).toFloat(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  float height(
-      MAYBE_MISSING_PARAMETER(exec, 1, DefaultIsUndefined).toFloat(exec));
+  float height(exec->argument(1).toFloat(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
-  float blur(
-      MAYBE_MISSING_PARAMETER(exec, 2, DefaultIsUndefined).toFloat(exec));
+  float blur(exec->argument(2).toFloat(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -547,12 +540,9 @@ jsTestTypedefsPrototypeFunctionSetShadow(ExecState* exec) {
     return JSValue::encode(jsUndefined());
   }
 
-  const String& color(
-      MAYBE_MISSING_PARAMETER(exec, 3, DefaultIsUndefined).isEmpty()
-          ? String()
-          : MAYBE_MISSING_PARAMETER(exec, 3, DefaultIsUndefined)
-                .toString(exec)
-                ->value(exec));
+  const String& color(exec->argument(3).isEmpty()
+                          ? String()
+                          : exec->argument(3).toString(exec)->value(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   if (argsCount <= 4) {
@@ -560,8 +550,7 @@ jsTestTypedefsPrototypeFunctionSetShadow(ExecState* exec) {
     return JSValue::encode(jsUndefined());
   }
 
-  float alpha(
-      MAYBE_MISSING_PARAMETER(exec, 4, DefaultIsUndefined).toFloat(exec));
+  float alpha(exec->argument(4).toFloat(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   impl->setShadow(width, height, blur, color, alpha);
@@ -580,8 +569,7 @@ jsTestTypedefsPrototypeFunctionMethodWithSequenceArg(ExecState* exec) {
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
   Vector<RefPtr<SerializedScriptValue>> sequenceArg(
       (toRefPtrNativeArray<SerializedScriptValue, JSSerializedScriptValue>(
-          exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined),
-          &toSerializedScriptValue)));
+          exec, exec->argument(0), &toSerializedScriptValue)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -599,8 +587,7 @@ jsTestTypedefsPrototypeFunctionNullableArrayArg(ExecState* exec) {
   TestTypedefs* impl = static_cast<TestTypedefs*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  Vector<String> arrayArg(toNativeArray<String>(
-      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
+  Vector<String> arrayArg(toNativeArray<String>(exec, exec->argument(0)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   impl->nullableArrayArg(arrayArg);
@@ -669,8 +656,7 @@ jsTestTypedefsPrototypeFunctionStringArrayFunction(ExecState* exec) {
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
   ExceptionCode ec = 0;
-  Vector<String> values(toNativeArray<String>(
-      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
+  Vector<String> values(toNativeArray<String>(exec, exec->argument(0)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
@@ -691,8 +677,7 @@ jsTestTypedefsPrototypeFunctionStringArrayFunction2(ExecState* exec) {
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
   ExceptionCode ec = 0;
-  Vector<String> values(toNativeArray<String>(
-      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
+  Vector<String> values(toNativeArray<String>(exec, exec->argument(0)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 

@@ -230,8 +230,7 @@ jsTestMediaQueryListListenerPrototypeFunctionMethod(ExecState* exec) {
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
   RefPtr<MediaQueryListListener> listener(MediaQueryListListener::create(
-      ScriptValue(exec->globalData(),
-                  MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined))));
+      ScriptValue(exec->globalData(), exec->argument(0))));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   impl->method(listener);
