@@ -261,6 +261,8 @@ getValueFunctionNameForTransformOperation(
     case TransformOperation::TRANSLATE:
     case TransformOperation::TRANSLATE_3D:
       return PlatformClutterAnimation::Translate;
+    case TransformOperation::MATRIX_3D:
+      return PlatformClutterAnimation::Matrix;
     default:
       return PlatformClutterAnimation::NoValueFunction;
   }
@@ -1086,7 +1088,9 @@ bool GraphicsLayerClutter::createTransformAnimationsFromKeyframes(
   // need to do matrix animation
   // if that's not true as well.
   bool isMatrixAnimation =
-      listIndex < 0 || !PlatformClutterAnimation::supportsValueFunction();
+      listIndex < 0 || !PlatformClutterAnimation::supportsValueFunction() ||
+      (operations->size() >= 2 &&
+       !PlatformClutterAnimation::supportsAdditiveValueFunction());
   int numAnimations = isMatrixAnimation ? 1 : operations->size();
 
   for (int animationIndex = 0; animationIndex < numAnimations;

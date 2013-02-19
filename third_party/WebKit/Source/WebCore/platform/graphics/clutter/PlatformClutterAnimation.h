@@ -72,7 +72,8 @@ class PlatformClutterAnimation : public RefCounted<PlatformClutterAnimation> {
     TranslateX,
     TranslateY,
     TranslateZ,
-    Translate
+    Translate,
+    Matrix
   };
 
   static PassRefPtr<PlatformClutterAnimation> create(AnimationType,
@@ -82,6 +83,7 @@ class PlatformClutterAnimation : public RefCounted<PlatformClutterAnimation> {
   ~PlatformClutterAnimation();
 
   static bool supportsValueFunction();
+  static bool supportsAdditiveValueFunction();
 
   AnimationType animationType() const { return m_type; }
 
@@ -163,6 +165,9 @@ class PlatformClutterAnimation : public RefCounted<PlatformClutterAnimation> {
                                        const float fromValue,
                                        const float toValue);
   void addClutterTransitionForProperty(const String& property,
+                                       const WebCore::TransformationMatrix&,
+                                       const WebCore::TransformationMatrix&);
+  void addClutterTransitionForProperty(const String& property,
                                        const FloatPoint3D& fromValue,
                                        const FloatPoint3D& toValue);
 
@@ -188,6 +193,9 @@ class PlatformClutterAnimation : public RefCounted<PlatformClutterAnimation> {
 
   FloatPoint3D m_fromValue3D;
   FloatPoint3D m_toValue3D;
+
+  WebCore::TransformationMatrix m_fromValueMatrix;
+  WebCore::TransformationMatrix m_toValueMatrix;
 
   float m_repeatCount;
 
