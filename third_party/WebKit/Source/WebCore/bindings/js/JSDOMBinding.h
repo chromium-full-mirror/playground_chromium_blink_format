@@ -298,7 +298,8 @@ inline void* root(MediaList* mediaList) {
 }
 
 inline JSC::JSValue argumentOrNull(JSC::ExecState* exec, int index) {
-  return index >= exec->argumentCount() ? JSValue() : exec->argument(index);
+  return index >= exec->argumentCount() ? JSC::JSValue()
+                                        : exec->argument(index);
 }
 
 const JSC::HashTable* getHashTableForGlobalData(
