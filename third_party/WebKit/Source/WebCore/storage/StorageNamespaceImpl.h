@@ -60,9 +60,7 @@ class StorageNamespaceImpl : public StorageNamespace {
  private:
   StorageNamespaceImpl(StorageType, const String& path, unsigned quota);
 
-  typedef HashMap<RefPtr<SecurityOrigin>,
-                  RefPtr<StorageAreaImpl>,
-                  SecurityOriginHash>
+  typedef HashMap<RefPtr<SecurityOrigin>, RefPtr<StorageAreaImpl>>
       StorageAreaMap;
   StorageAreaMap m_storageAreaMap;
 

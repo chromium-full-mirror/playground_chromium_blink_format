@@ -1666,7 +1666,7 @@ long long ApplicationCacheStorage::flatFileAreaSize() {
 }
 
 void ApplicationCacheStorage::getOriginsWithCache(
-    HashSet<RefPtr<SecurityOrigin>, SecurityOriginHash>& origins) {
+    HashSet<RefPtr<SecurityOrigin>>& origins) {
   Vector<KURL> urls;
   if (!manifestURLs(&urls)) {
     LOG_ERROR("Failed to retrieve ApplicationCache manifest URLs");

@@ -89,7 +89,7 @@ void WebResourceCacheManager::getCacheOrigins(uint64_t callbackID) const {
 }
 
 void WebResourceCacheManager::clearCacheForOrigin(
-    SecurityOriginData originData,
+    const SecurityOriginData& originData,
     uint32_t cachesToClear) const {
 #if USE(CFURLCACHE)
   ResourceCachesToClear resourceCachesToClear =
