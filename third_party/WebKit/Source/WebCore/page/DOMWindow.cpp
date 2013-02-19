@@ -1136,8 +1136,11 @@ int DOMWindow::innerHeight() const {
   // into the innerHeight (since it is absent on the real device).
   bool includeScrollbars =
       !InspectorInstrumentation::shouldApplyScreenHeightOverride(m_frame);
-  return view->mapFromLayoutToCSSUnits(
-      static_cast<int>(view->visibleContentRect(includeScrollbars).height()));
+  return view->mapFromLayoutToCSSUnits(static_cast<int>(
+      view->visibleContentRect(includeScrollbars
+                                   ? ScrollableArea::IncludeScrollbars
+                                   : ScrollableArea::ExcludeScrollbars)
+          .height()));
 }
 
 int DOMWindow::innerWidth() const {
@@ -1152,8 +1155,11 @@ int DOMWindow::innerWidth() const {
   // into the innerWidth (since it is absent on the real device).
   bool includeScrollbars =
       !InspectorInstrumentation::shouldApplyScreenWidthOverride(m_frame);
-  return view->mapFromLayoutToCSSUnits(
-      static_cast<int>(view->visibleContentRect(includeScrollbars).width()));
+  return view->mapFromLayoutToCSSUnits(static_cast<int>(
+      view->visibleContentRect(includeScrollbars
+                                   ? ScrollableArea::IncludeScrollbars
+                                   : ScrollableArea::ExcludeScrollbars)
+          .width()));
 }
 
 int DOMWindow::screenX() const {

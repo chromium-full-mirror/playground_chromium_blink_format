@@ -770,7 +770,7 @@ void ChromeClientImpl::popupOpened(PopupContainer* popupContainer,
   if (popupContainer->popupType() == PopupContainer::Suggestion) {
     FrameView* view = m_webView->page()->mainFrame()->view();
     IntRect visibleRect =
-        view->visibleContentRect(true /* include scrollbars */);
+        view->visibleContentRect(ScrollableArea::IncludeScrollbars);
     // |bounds| is in screen coordinates, so make sure to convert it to
     // content coordinates prior to comparing to |visibleRect|.
     IntRect screenRect = bounds;

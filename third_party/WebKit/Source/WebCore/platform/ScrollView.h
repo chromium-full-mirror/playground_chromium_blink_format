@@ -198,7 +198,7 @@ class ScrollView : public Widget, public ScrollableArea {
   // which usually will happen when panning, pinching and rotation ends, or when
   // scale or position are changed manually.
   virtual IntRect visibleContentRect(
-      bool includeScrollbars = false) const OVERRIDE;
+      VisibleContentRectIncludesScrollbars = ExcludeScrollbars) const OVERRIDE;
   virtual void setFixedVisibleContentRect(const IntRect& visibleContentRect) {
     m_fixedVisibleContentRect = visibleContentRect;
   }
@@ -219,7 +219,8 @@ class ScrollView : public Widget, public ScrollableArea {
   // equal to the page's pageScaleFactor.
   // Ports that don't use pageScaleFactor can treat unscaledVisibleContentSize
   // and visibleContentRect().size() as equivalent.
-  IntSize unscaledVisibleContentSize(bool includeScrollbars) const;
+  IntSize unscaledVisibleContentSize(
+      VisibleContentRectIncludesScrollbars = ExcludeScrollbars) const;
   virtual float visibleContentScaleFactor() const { return 1; }
 
   // Functions for getting/setting the size webkit should use to layout the

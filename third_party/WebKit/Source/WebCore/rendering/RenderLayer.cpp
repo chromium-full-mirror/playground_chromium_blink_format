@@ -2679,13 +2679,14 @@ IntPoint RenderLayer::maximumScrollPosition() const {
   // FIXME: m_scrollSize may not be up-to-date if m_scrollDimensionsDirty is
   // true.
   return scrollOrigin() + roundedIntSize(m_scrollSize) -
-         visibleContentRect(true).size();
+         visibleContentRect(IncludeScrollbars).size();
 }
 
-IntRect RenderLayer::visibleContentRect(bool includeScrollbars) const {
+IntRect RenderLayer::visibleContentRect(
+    VisibleContentRectIncludesScrollbars scrollbarInclusion) const {
   int verticalScrollbarWidth = 0;
   int horizontalScrollbarHeight = 0;
-  if (includeScrollbars) {
+  if (scrollbarInclusion == IncludeScrollbars) {
     verticalScrollbarWidth =
         (verticalScrollbar() && !verticalScrollbar()->isOverlayScrollbar())
             ? verticalScrollbar()->width()
