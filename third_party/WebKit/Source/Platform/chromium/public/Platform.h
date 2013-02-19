@@ -120,12 +120,20 @@ class Platform {
                                             unsigned numberOfInputChannels,
                                             unsigned numberOfChannels,
                                             double sampleRate,
-                                            WebAudioDevice::RenderCallback*) {
+                                            WebAudioDevice::RenderCallback*,
+                                            const WebString& deviceId) {
     return 0;
   }
 
-  // FIXME: remove deprecated API once chromium switches over to new method.
+  // FIXME: remove deprecated APIs once chromium switches over to new method.
   virtual WebAudioDevice* createAudioDevice(size_t bufferSize,
+                                            unsigned numberOfChannels,
+                                            double sampleRate,
+                                            WebAudioDevice::RenderCallback*) {
+    return 0;
+  }
+  virtual WebAudioDevice* createAudioDevice(size_t bufferSize,
+                                            unsigned numberOfInputChannels,
                                             unsigned numberOfChannels,
                                             double sampleRate,
                                             WebAudioDevice::RenderCallback*) {
