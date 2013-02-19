@@ -76,6 +76,7 @@ class StorageAreaProxy : public WebCore::StorageArea {
   void loadValuesIfNeeded();
 
   WebCore::StorageType m_storageType;
+  unsigned m_quotaInBytes;
   uint64_t m_storageAreaID;
   OwnPtr<HashMap<String, String>> m_values;
 };

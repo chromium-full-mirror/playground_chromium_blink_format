@@ -40,10 +40,13 @@ class StorageNamespaceProxy : public WebCore::StorageNamespace {
   virtual ~StorageNamespaceProxy();
 
   uint64_t storageNamespaceID() const { return m_storageNamespaceID; }
+  unsigned quotaInBytes() const { return m_quotaInBytes; }
+
   WebCore::StorageType storageType() const;
 
  private:
-  explicit StorageNamespaceProxy(WebPage*);
+  explicit StorageNamespaceProxy(uint64_t storageNamespaceID,
+                                 unsigned quotaInBytes);
 
   virtual PassRefPtr<WebCore::StorageArea> storageArea(
       PassRefPtr<WebCore::SecurityOrigin>) OVERRIDE;
@@ -55,6 +58,7 @@ class StorageNamespaceProxy : public WebCore::StorageNamespace {
   virtual void closeIdleLocalStorageDatabases() OVERRIDE;
 
   uint64_t m_storageNamespaceID;
+  unsigned m_quotaInBytes;
 };
 
 }  // namespace WebKit

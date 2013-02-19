@@ -53,6 +53,7 @@ PassRefPtr<StorageAreaProxy> StorageAreaProxy::create(
 StorageAreaProxy::StorageAreaProxy(StorageNamespaceProxy* storageNamespaceProxy,
                                    PassRefPtr<SecurityOrigin> securityOrigin)
     : m_storageType(storageNamespaceProxy->storageType()),
+      m_quotaInBytes(storageNamespaceProxy->quotaInBytes()),
       m_storageAreaID(generateStorageAreaID()) {
   WebProcess::shared().connection()->send(
       Messages::StorageManager::CreateStorageArea(
@@ -66,11 +67,10 @@ StorageAreaProxy::~StorageAreaProxy() {
       Messages::StorageManager::DestroyStorageArea(m_storageAreaID), 0);
 }
 
-unsigned StorageAreaProxy::length(ExceptionCode& exceptionCode,
-                                  Frame* sourceFrame) {
-  exceptionCode = 0;
+unsigned StorageAreaProxy::length(ExceptionCode& ec, Frame* sourceFrame) {
+  ec = 0;
   if (!canAccessStorage(sourceFrame)) {
-    exceptionCode = SECURITY_ERR;
+    ec = SECURITY_ERR;
     return 0;
   }
 
@@ -99,9 +99,24 @@ String StorageAreaProxy::getItem(const String& key,
 
 void StorageAreaProxy::setItem(const String& key,
                                const String& value,
-                               ExceptionCode&,
+                               ExceptionCode& ec,
                                Frame* sourceFrame) {
-  // FIXME: Implement this.
+  ec = 0;
+  if (!canAccessStorage(sourceFrame)) {
+    ec = SECURITY_ERR;
+    return;
+  }
+
+  ASSERT(!value.isNull());
+
+  if (disabledByPrivateBrowsingInFrame(sourceFrame)) {
+    ec = QUOTA_EXCEEDED_ERR;
+    return;
+  }
+
+  loadValuesIfNeeded();
+
+  // FIXME: Actually set the value.
   ASSERT_NOT_REACHED();
 }
 
