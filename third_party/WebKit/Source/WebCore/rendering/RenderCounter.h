@@ -42,6 +42,8 @@ class RenderCounter : public RenderText {
                                    const RenderStyle* oldStyle,
                                    const RenderStyle* newStyle);
 
+  void updateCounter();
+
  protected:
   virtual void willBeDestroyed();
 
@@ -50,7 +52,6 @@ class RenderCounter : public RenderText {
   virtual bool isCounter() const;
   virtual PassRefPtr<StringImpl> originalText() const;
 
-  virtual void updateText() OVERRIDE;
   virtual void computePreferredLogicalWidths(float leadWidth) OVERRIDE;
 
   // Removes the reference to the CounterNode associated with this renderer.
