@@ -71,7 +71,7 @@ FocusEventDispatchMediator::FocusEventDispatchMediator(
 bool FocusEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
   EventRetargeter::adjustForFocusEvent(dispatcher->node(), *event(),
-                                       dispatcher->ensureEventPath(event()));
+                                       dispatcher->ensureEventPath());
   return EventDispatchMediator::dispatchEvent(dispatcher);
 }
 
@@ -87,7 +87,7 @@ BlurEventDispatchMediator::BlurEventDispatchMediator(
 bool BlurEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
   EventRetargeter::adjustForFocusEvent(dispatcher->node(), *event(),
-                                       dispatcher->ensureEventPath(event()));
+                                       dispatcher->ensureEventPath());
   return EventDispatchMediator::dispatchEvent(dispatcher);
 }
 
@@ -103,7 +103,7 @@ FocusInEventDispatchMediator::FocusInEventDispatchMediator(
 bool FocusInEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
   EventRetargeter::adjustForFocusEvent(dispatcher->node(), *event(),
-                                       dispatcher->ensureEventPath(event()));
+                                       dispatcher->ensureEventPath());
   return EventDispatchMediator::dispatchEvent(dispatcher);
 }
 
@@ -119,7 +119,7 @@ FocusOutEventDispatchMediator::FocusOutEventDispatchMediator(
 bool FocusOutEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
   EventRetargeter::adjustForFocusEvent(dispatcher->node(), *event(),
-                                       dispatcher->ensureEventPath(event()));
+                                       dispatcher->ensureEventPath());
   return EventDispatchMediator::dispatchEvent(dispatcher);
 }
 
