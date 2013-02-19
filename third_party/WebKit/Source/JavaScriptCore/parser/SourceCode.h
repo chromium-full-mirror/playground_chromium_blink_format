@@ -38,6 +38,9 @@ class SourceCode {
  public:
   SourceCode() : m_provider(0), m_startChar(0), m_endChar(0), m_firstLine(0) {}
 
+  SourceCode(WTF::HashTableDeletedValueType)
+      : m_provider(WTF::HashTableDeletedValue) {}
+
   SourceCode(PassRefPtr<SourceProvider> provider, int firstLine = 1)
       : m_provider(provider),
         m_startChar(0),
@@ -52,6 +55,10 @@ class SourceCode {
         m_startChar(start),
         m_endChar(end),
         m_firstLine(std::max(firstLine, 1)) {}
+
+  bool isHashTableDeletedValue() const {
+    return m_provider.isHashTableDeletedValue();
+  }
 
   String toString() const {
     if (!m_provider)
