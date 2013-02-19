@@ -153,6 +153,8 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   // Disconnect the process from the context.
   void disconnectProcess(WebProcessProxy*);
 
+  StorageManager& storageManager() const { return *m_storageManager; }
+
   PassRefPtr<WebPageProxy> createWebPage(PageClient*,
                                          WebPageGroup*,
                                          WebPageProxy* relatedPage = 0);

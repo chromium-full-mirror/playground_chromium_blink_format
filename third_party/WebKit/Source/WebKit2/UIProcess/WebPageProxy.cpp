@@ -281,6 +281,8 @@ WebPageProxy::WebPageProxy(PageClient* pageClient,
 
   m_process->addMessageReceiver(Messages::WebPageProxy::messageReceiverName(),
                                 m_pageID, this);
+  m_process->context()->storageManager().createSessionStorageNamespace(
+      m_pageID);
 }
 
 WebPageProxy::~WebPageProxy() {
@@ -572,6 +574,8 @@ void WebPageProxy::close() {
   m_process->removeWebPage(m_pageID);
   m_process->removeMessageReceiver(
       Messages::WebPageProxy::messageReceiverName(), m_pageID);
+  m_process->context()->storageManager().destroySessionStorageNamespace(
+      m_pageID);
 }
 
 bool WebPageProxy::tryClose() {
@@ -2652,11 +2656,15 @@ void WebPageProxy::createNewPage(const ResourceRequest& request,
       this, request, windowFeatures,
       static_cast<WebEvent::Modifiers>(opaqueModifiers),
       static_cast<WebMouseEvent::Button>(opaqueMouseButton));
-  if (newPage) {
-    newPageID = newPage->pageID();
-    newPageParameters = newPage->creationParameters();
-  } else
+  if (!newPage) {
     newPageID = 0;
+    return;
+  }
+
+  newPageID = newPage->pageID();
+  newPageParameters = newPage->creationParameters();
+  process()->context()->storageManager().cloneSessionStorageNamespace(
+      m_pageID, newPage->pageID());
 }
 
 void WebPageProxy::showPage() {
