@@ -969,6 +969,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
                           RegisterID left,
                           DataLabelPtr& dataLabel,
                           TrustedImmPtr initialRightValue = TrustedImmPtr(0)) {
+    ensureSpace(3 * sizeof(ARMWord), 2 * sizeof(ARMWord));
     dataLabel = moveWithPatch(initialRightValue, ARMRegisters::S1);
     Jump jump = branch32(cond, left, ARMRegisters::S1, true);
     return jump;
@@ -979,6 +980,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
                           DataLabelPtr& dataLabel,
                           TrustedImmPtr initialRightValue = TrustedImmPtr(0)) {
     load32(left, ARMRegisters::S1);
+    ensureSpace(3 * sizeof(ARMWord), 2 * sizeof(ARMWord));
     dataLabel = moveWithPatch(initialRightValue, ARMRegisters::S0);
     Jump jump = branch32(cond, ARMRegisters::S0, ARMRegisters::S1, true);
     return jump;
@@ -1288,7 +1290,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
       CodeLocationLabel instructionStart,
       RegisterID reg,
       void* initialValue) {
-    ARMAssembler::revertJump(
+    ARMAssembler::revertBranchPtrWithPatch(
         instructionStart.dataLocation(), reg,
         reinterpret_cast<uintptr_t>(initialValue) & 0xffff);
   }
