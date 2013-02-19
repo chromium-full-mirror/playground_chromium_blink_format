@@ -1752,6 +1752,7 @@ class RenderBlock : public RenderBox {
 
   void createFloatingObjects();
 
+ public:
   class FloatingObjects {
     WTF_MAKE_NONCOPYABLE(FloatingObjects);
     WTF_MAKE_FAST_ALLOCATED;
@@ -1795,6 +1796,7 @@ class RenderBlock : public RenderBox {
     friend void RenderBlock::createFloatingObjects();
   };
 
+ protected:
   OwnPtr<FloatingObjects> m_floatingObjects;
 
   // Allocated only when some of these fields have non-default values
