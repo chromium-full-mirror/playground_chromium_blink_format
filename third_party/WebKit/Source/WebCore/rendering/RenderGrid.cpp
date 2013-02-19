@@ -348,7 +348,7 @@ size_t RenderGrid::maximumIndexInDirection(
   const Vector<GridTrackSize>& trackStyles =
       (direction == ForColumns) ? style()->gridColumns() : style()->gridRows();
 
-  size_t maximumIndex = trackStyles.size();
+  size_t maximumIndex = std::max<size_t>(1, trackStyles.size());
 
   for (RenderBox* child = firstChildBox(); child;
        child = child->nextSiblingBox()) {
@@ -565,12 +565,12 @@ void RenderGrid::insertItemIntoGrid(RenderBox* child,
 }
 
 void RenderGrid::placeItemsOnGrid() {
-  ASSERT(m_grid.isEmpty());
+  ASSERT(!gridWasPopulated());
   ASSERT(m_gridItemCoordinate.isEmpty());
 
   m_grid.grow(maximumIndexInDirection(ForRows));
   size_t maximumColumnIndex = maximumIndexInDirection(ForColumns);
-  for (size_t i = 0; i < gridRowCount(); ++i)
+  for (size_t i = 0; i < m_grid.size(); ++i)
     m_grid[i].grow(maximumColumnIndex);
 
   for (RenderBox* child = firstChildBox(); child;
@@ -581,6 +581,9 @@ void RenderGrid::placeItemsOnGrid() {
         resolveGridPositionFromStyle(child->style()->gridItemRow());
     insertItemIntoGrid(child, rowTrack, columnTrack);
   }
+
+  ASSERT(gridRowCount() >= style()->gridRows().size());
+  ASSERT(gridColumnCount() >= style()->gridColumns().size());
 }
 
 void RenderGrid::clearGrid() {
