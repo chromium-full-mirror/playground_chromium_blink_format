@@ -104,7 +104,7 @@ class RenderMultiColumnSet : public RenderRegionSet {
       LayoutUnit logicalTop,
       LogicalExtentComputedValues&) const OVERRIDE;
 
-  virtual void paint(PaintInfo&, const LayoutPoint& paintOffset) OVERRIDE;
+  virtual void paintObject(PaintInfo&, const LayoutPoint& paintOffset) OVERRIDE;
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            const HitTestLocation&,
