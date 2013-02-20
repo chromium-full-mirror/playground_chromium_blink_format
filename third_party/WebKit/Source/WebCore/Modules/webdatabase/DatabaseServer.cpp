@@ -133,7 +133,7 @@ void DatabaseServer::interruptAllDatabasesForContext(
   DatabaseTracker::tracker().interruptAllDatabasesForContext(context);
 }
 
-PassRefPtr<DatabaseBackend> DatabaseServer::openDatabase(
+PassRefPtr<DatabaseBackendBase> DatabaseServer::openDatabase(
     RefPtr<DatabaseBackendContext>& backendContext,
     DatabaseType type,
     const String& name,
@@ -144,7 +144,7 @@ PassRefPtr<DatabaseBackend> DatabaseServer::openDatabase(
     DatabaseError& error,
     String& errorMessage,
     OpenAttempt attempt) {
-  RefPtr<DatabaseBackend> database;
+  RefPtr<DatabaseBackendBase> database;
   bool success = false;  // Make some older compilers happy.
 
   switch (attempt) {
@@ -164,7 +164,7 @@ PassRefPtr<DatabaseBackend> DatabaseServer::openDatabase(
   return database.release();
 }
 
-PassRefPtr<DatabaseBackend> DatabaseServer::createDatabase(
+PassRefPtr<DatabaseBackendBase> DatabaseServer::createDatabase(
     RefPtr<DatabaseBackendContext>& backendContext,
     DatabaseType type,
     const String& name,
@@ -174,7 +174,7 @@ PassRefPtr<DatabaseBackend> DatabaseServer::createDatabase(
     bool setVersionInNewDatabase,
     DatabaseError& error,
     String& errorMessage) {
-  RefPtr<DatabaseBackend> database;
+  RefPtr<DatabaseBackendBase> database;
   switch (type) {
     case DatabaseType::Async:
       database = adoptRef(new Database(backendContext, name, expectedVersion,
@@ -195,7 +195,7 @@ PassRefPtr<DatabaseBackend> DatabaseServer::createDatabase(
 }
 
 unsigned long long DatabaseServer::getMaxSizeForDatabase(
-    const DatabaseBackend* database) {
+    const DatabaseBackendBase* database) {
   return DatabaseTracker::tracker().getMaxSizeForDatabase(database);
 }
 

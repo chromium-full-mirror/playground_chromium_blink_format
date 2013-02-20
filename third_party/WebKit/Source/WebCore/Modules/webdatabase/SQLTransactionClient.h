@@ -38,7 +38,7 @@
 
 namespace WebCore {
 
-class DatabaseBackend;
+class DatabaseBackendBase;
 
 // A client to the SQLTransaction class. Allows SQLTransaction to notify
 // interested
@@ -49,9 +49,9 @@ class SQLTransactionClient {
 
  public:
   SQLTransactionClient() {}
-  void didCommitWriteTransaction(DatabaseBackend*);
-  void didExecuteStatement(DatabaseBackend*);
-  bool didExceedQuota(DatabaseBackend*);
+  void didCommitWriteTransaction(DatabaseBackendBase*);
+  void didExecuteStatement(DatabaseBackendBase*);
+  bool didExceedQuota(DatabaseBackendBase*);
 };
 }
 

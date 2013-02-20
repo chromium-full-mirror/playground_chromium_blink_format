@@ -37,7 +37,7 @@
 
 namespace WebCore {
 
-class DatabaseBackend;
+class DatabaseBackendBase;
 class DatabaseBackendContext;
 class DatabaseManagerClient;
 class SecurityOrigin;
@@ -56,7 +56,7 @@ class AbstractDatabaseServer {
 
   enum OpenAttempt { FirstTryToOpenDatabase, RetryOpenDatabase };
 
-  virtual PassRefPtr<DatabaseBackend> openDatabase(
+  virtual PassRefPtr<DatabaseBackendBase> openDatabase(
       RefPtr<DatabaseBackendContext>&,
       DatabaseType,
       const String& name,
@@ -93,7 +93,8 @@ class AbstractDatabaseServer {
   virtual void interruptAllDatabasesForContext(
       const DatabaseBackendContext*) = 0;
 
-  virtual unsigned long long getMaxSizeForDatabase(const DatabaseBackend*) = 0;
+  virtual unsigned long long getMaxSizeForDatabase(
+      const DatabaseBackendBase*) = 0;
 
  protected:
   AbstractDatabaseServer() {}

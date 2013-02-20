@@ -39,12 +39,12 @@ DatabaseBackendSync::DatabaseBackendSync(
     const String& expectedVersion,
     const String& displayName,
     unsigned long estimatedSize)
-    : DatabaseBackend(databaseContext,
-                      name,
-                      expectedVersion,
-                      displayName,
-                      estimatedSize,
-                      DatabaseType::Sync) {}
+    : DatabaseBackendBase(databaseContext,
+                          name,
+                          expectedVersion,
+                          displayName,
+                          estimatedSize,
+                          DatabaseType::Sync) {}
 
 DatabaseBackendSync::~DatabaseBackendSync() {
   // SQLite is "multi-thread safe", but each database handle can only be used

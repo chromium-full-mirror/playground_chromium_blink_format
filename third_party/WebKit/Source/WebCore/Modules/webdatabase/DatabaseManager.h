@@ -40,7 +40,7 @@ namespace WebCore {
 
 class AbstractDatabaseServer;
 class Database;
-class DatabaseBackend;
+class DatabaseBackendBase;
 class DatabaseCallback;
 class DatabaseContext;
 class DatabaseManagerClient;
@@ -127,7 +127,7 @@ class DatabaseManager {
 
   void interruptAllDatabasesForContext(ScriptExecutionContext*);
 
-  unsigned long long getMaxSizeForDatabase(const DatabaseBackend*);
+  unsigned long long getMaxSizeForDatabase(const DatabaseBackendBase*);
 
  private:
   DatabaseManager();
@@ -138,15 +138,16 @@ class DatabaseManager {
   PassRefPtr<DatabaseContext> existingDatabaseContextFor(
       ScriptExecutionContext*);
 
-  PassRefPtr<DatabaseBackend> openDatabaseBackend(ScriptExecutionContext*,
-                                                  DatabaseType,
-                                                  const String& name,
-                                                  const String& expectedVersion,
-                                                  const String& displayName,
-                                                  unsigned long estimatedSize,
-                                                  bool setVersionInNewDatabase,
-                                                  DatabaseError&,
-                                                  String& errorMessage);
+  PassRefPtr<DatabaseBackendBase> openDatabaseBackend(
+      ScriptExecutionContext*,
+      DatabaseType,
+      const String& name,
+      const String& expectedVersion,
+      const String& displayName,
+      unsigned long estimatedSize,
+      bool setVersionInNewDatabase,
+      DatabaseError&,
+      String& errorMessage);
 
   static void logErrorMessage(ScriptExecutionContext*, const String& message);
 

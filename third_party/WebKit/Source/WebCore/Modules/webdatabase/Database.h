@@ -93,7 +93,7 @@ class Database : public DatabaseBase, public DatabaseBackendAsync {
            unsigned long estimatedSize);
   PassRefPtr<DatabaseBackendAsync> backend();
   static PassRefPtr<Database> create(ScriptExecutionContext*,
-                                     PassRefPtr<DatabaseBackend>);
+                                     PassRefPtr<DatabaseBackendBase>);
 
   void runTransaction(PassRefPtr<SQLTransactionCallback>,
                       PassRefPtr<SQLTransactionErrorCallback>,

@@ -33,7 +33,7 @@
 
 #if ENABLE(SQL_DATABASE)
 
-#include "DatabaseBackend.h"
+#include "DatabaseBackendBase.h"
 #include "DatabaseBackendContext.h"
 #include "DatabaseObserver.h"
 #include "QuotaTracker.h"
@@ -94,7 +94,7 @@ String DatabaseTracker::fullPathForDatabase(SecurityOrigin* origin,
   return origin->databaseIdentifier() + "/" + name + "#";
 }
 
-void DatabaseTracker::addOpenDatabase(DatabaseBackend* database) {
+void DatabaseTracker::addOpenDatabase(DatabaseBackendBase* database) {
   MutexLocker openDatabaseMapLock(m_openDatabaseMapGuard);
   if (!m_openDatabaseMap)
     m_openDatabaseMap = adoptPtr(new DatabaseOriginMap);
@@ -119,7 +119,7 @@ void DatabaseTracker::addOpenDatabase(DatabaseBackend* database) {
 class NotifyDatabaseObserverOnCloseTask : public ScriptExecutionContext::Task {
  public:
   static PassOwnPtr<NotifyDatabaseObserverOnCloseTask> create(
-      PassRefPtr<DatabaseBackend> database) {
+      PassRefPtr<DatabaseBackendBase> database) {
     return adoptPtr(new NotifyDatabaseObserverOnCloseTask(database));
   }
 
@@ -130,13 +130,13 @@ class NotifyDatabaseObserverOnCloseTask : public ScriptExecutionContext::Task {
   virtual bool isCleanupTask() const { return true; }
 
  private:
-  NotifyDatabaseObserverOnCloseTask(PassRefPtr<DatabaseBackend> database)
+  NotifyDatabaseObserverOnCloseTask(PassRefPtr<DatabaseBackendBase> database)
       : m_database(database) {}
 
-  RefPtr<DatabaseBackend> m_database;
+  RefPtr<DatabaseBackendBase> m_database;
 };
 
-void DatabaseTracker::removeOpenDatabase(DatabaseBackend* database) {
+void DatabaseTracker::removeOpenDatabase(DatabaseBackendBase* database) {
   String originIdentifier = database->securityOrigin()->databaseIdentifier();
   MutexLocker openDatabaseMapLock(m_openDatabaseMapGuard);
   ASSERT(m_openDatabaseMap);
@@ -172,13 +172,13 @@ void DatabaseTracker::removeOpenDatabase(DatabaseBackend* database) {
     DatabaseObserver::databaseClosed(database);
 }
 
-void DatabaseTracker::prepareToOpenDatabase(DatabaseBackend* database) {
+void DatabaseTracker::prepareToOpenDatabase(DatabaseBackendBase* database) {
   ASSERT(
       database->databaseContext()->scriptExecutionContext()->isContextThread());
   DatabaseObserver::databaseOpened(database);
 }
 
-void DatabaseTracker::failedToOpenDatabase(DatabaseBackend* database) {
+void DatabaseTracker::failedToOpenDatabase(DatabaseBackendBase* database) {
   ScriptExecutionContext* scriptExecutionContext =
       database->databaseContext()->scriptExecutionContext();
   if (!scriptExecutionContext->isContextThread())
@@ -189,7 +189,7 @@ void DatabaseTracker::failedToOpenDatabase(DatabaseBackend* database) {
 }
 
 unsigned long long DatabaseTracker::getMaxSizeForDatabase(
-    const DatabaseBackend* database) {
+    const DatabaseBackendBase* database) {
   unsigned long long spaceAvailable = 0;
   unsigned long long databaseSize = 0;
   QuotaTracker::instance().getDatabaseSizeAndSpaceAvailableToOrigin(
@@ -229,7 +229,7 @@ class DatabaseTracker::CloseOneDatabaseImmediatelyTask
   static PassOwnPtr<CloseOneDatabaseImmediatelyTask> create(
       const String& originIdentifier,
       const String& name,
-      DatabaseBackend* database) {
+      DatabaseBackendBase* database) {
     return adoptPtr(
         new CloseOneDatabaseImmediatelyTask(originIdentifier, name, database));
   }
@@ -242,14 +242,14 @@ class DatabaseTracker::CloseOneDatabaseImmediatelyTask
  private:
   CloseOneDatabaseImmediatelyTask(const String& originIdentifier,
                                   const String& name,
-                                  DatabaseBackend* database)
+                                  DatabaseBackendBase* database)
       : m_originIdentifier(originIdentifier.isolatedCopy()),
         m_name(name.isolatedCopy()),
         m_database(database) {}
 
   String m_originIdentifier;
   String m_name;
-  DatabaseBackend* m_database;  // Intentionally a raw pointer.
+  DatabaseBackendBase* m_database;  // Intentionally a raw pointer.
 };
 
 void DatabaseTracker::closeDatabasesImmediately(const String& originIdentifier,
@@ -280,7 +280,7 @@ void DatabaseTracker::closeDatabasesImmediately(const String& originIdentifier,
 void DatabaseTracker::closeOneDatabaseImmediately(
     const String& originIdentifier,
     const String& name,
-    DatabaseBackend* database) {
+    DatabaseBackendBase* database) {
   // First we have to confirm the 'database' is still in our collection.
   {
     MutexLocker openDatabaseMapLock(m_openDatabaseMapGuard);

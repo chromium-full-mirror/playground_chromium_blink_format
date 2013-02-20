@@ -30,8 +30,8 @@
 
 #include "AbstractDatabaseServer.h"
 #include "Database.h"
-#include "DatabaseBackend.h"
 #include "DatabaseBackendAsync.h"
+#include "DatabaseBackendBase.h"
 #include "DatabaseBackendContext.h"
 #include "DatabaseBackendSync.h"
 #include "DatabaseCallback.h"
@@ -219,7 +219,7 @@ static void logOpenDatabaseError(ScriptExecutionContext* context,
       context->securityOrigin()->toString().ascii().data());
 }
 
-PassRefPtr<DatabaseBackend> DatabaseManager::openDatabaseBackend(
+PassRefPtr<DatabaseBackendBase> DatabaseManager::openDatabaseBackend(
     ScriptExecutionContext* context,
     DatabaseType type,
     const String& name,
@@ -234,7 +234,7 @@ PassRefPtr<DatabaseBackend> DatabaseManager::openDatabaseBackend(
   RefPtr<DatabaseContext> databaseContext = databaseContextFor(context);
   RefPtr<DatabaseBackendContext> backendContext = databaseContext->backend();
 
-  RefPtr<DatabaseBackend> backend = m_server->openDatabase(
+  RefPtr<DatabaseBackendBase> backend = m_server->openDatabase(
       backendContext, type, name, expectedVersion, displayName, estimatedSize,
       setVersionInNewDatabase, error, errorMessage);
 
@@ -302,7 +302,7 @@ PassRefPtr<Database> DatabaseManager::openDatabase(
 
   bool setVersionInNewDatabase = !creationCallback;
   String errorMessage;
-  RefPtr<DatabaseBackend> backend = openDatabaseBackend(
+  RefPtr<DatabaseBackendBase> backend = openDatabaseBackend(
       context, DatabaseType::Async, name, expectedVersion, displayName,
       estimatedSize, setVersionInNewDatabase, error, errorMessage);
   if (!backend)
@@ -340,7 +340,7 @@ PassRefPtr<DatabaseSync> DatabaseManager::openDatabaseSync(
 
   bool setVersionInNewDatabase = !creationCallback;
   String errorMessage;
-  RefPtr<DatabaseBackend> backend = openDatabaseBackend(
+  RefPtr<DatabaseBackendBase> backend = openDatabaseBackend(
       context, DatabaseType::Sync, name, expectedVersion, displayName,
       estimatedSize, setVersionInNewDatabase, error, errorMessage);
   if (!backend)
@@ -440,7 +440,7 @@ void DatabaseManager::interruptAllDatabasesForContext(
 }
 
 unsigned long long DatabaseManager::getMaxSizeForDatabase(
-    const DatabaseBackend* database) {
+    const DatabaseBackendBase* database) {
   return m_server->getMaxSizeForDatabase(database);
 }
 

@@ -53,7 +53,7 @@ namespace WebCore {
 
 PassRefPtr<DatabaseSync> DatabaseSync::create(
     ScriptExecutionContext*,
-    PassRefPtr<DatabaseBackend> backend) {
+    PassRefPtr<DatabaseBackendBase> backend) {
   return static_cast<DatabaseSync*>(backend.get());
 }
 

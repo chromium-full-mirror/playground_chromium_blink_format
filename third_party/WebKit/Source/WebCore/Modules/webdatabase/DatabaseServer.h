@@ -47,7 +47,7 @@ class DatabaseServer : public AbstractDatabaseServer {
                                      const String& name,
                                      bool createIfDoesNotExist);
 
-  virtual PassRefPtr<DatabaseBackend> openDatabase(
+  virtual PassRefPtr<DatabaseBackendBase> openDatabase(
       RefPtr<DatabaseBackendContext>&,
       DatabaseType,
       const String& name,
@@ -82,10 +82,10 @@ class DatabaseServer : public AbstractDatabaseServer {
 
   virtual void interruptAllDatabasesForContext(const DatabaseBackendContext*);
 
-  virtual unsigned long long getMaxSizeForDatabase(const DatabaseBackend*);
+  virtual unsigned long long getMaxSizeForDatabase(const DatabaseBackendBase*);
 
  protected:
-  virtual PassRefPtr<DatabaseBackend> createDatabase(
+  virtual PassRefPtr<DatabaseBackendBase> createDatabase(
       RefPtr<DatabaseBackendContext>&,
       DatabaseType,
       const String& name,

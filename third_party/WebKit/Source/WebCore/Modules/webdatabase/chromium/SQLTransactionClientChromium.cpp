@@ -33,7 +33,7 @@
 
 #if ENABLE(SQL_DATABASE)
 
-#include "DatabaseBackend.h"
+#include "DatabaseBackendBase.h"
 #include "DatabaseBackendContext.h"
 #include "DatabaseObserver.h"
 #include "ScriptExecutionContext.h"
@@ -43,7 +43,7 @@ namespace WebCore {
 class NotifyDatabaseChangedTask : public ScriptExecutionContext::Task {
  public:
   static PassOwnPtr<NotifyDatabaseChangedTask> create(
-      DatabaseBackend* database) {
+      DatabaseBackendBase* database) {
     return adoptPtr(new NotifyDatabaseChangedTask(database));
   }
 
@@ -52,14 +52,14 @@ class NotifyDatabaseChangedTask : public ScriptExecutionContext::Task {
   }
 
  private:
-  NotifyDatabaseChangedTask(PassRefPtr<DatabaseBackend> database)
+  NotifyDatabaseChangedTask(PassRefPtr<DatabaseBackendBase> database)
       : m_database(database) {}
 
-  RefPtr<DatabaseBackend> m_database;
+  RefPtr<DatabaseBackendBase> m_database;
 };
 
 void SQLTransactionClient::didCommitWriteTransaction(
-    DatabaseBackend* database) {
+    DatabaseBackendBase* database) {
   ScriptExecutionContext* scriptExecutionContext =
       database->databaseContext()->scriptExecutionContext();
   if (!scriptExecutionContext->isContextThread()) {
@@ -71,12 +71,12 @@ void SQLTransactionClient::didCommitWriteTransaction(
   WebCore::DatabaseObserver::databaseModified(database);
 }
 
-void SQLTransactionClient::didExecuteStatement(DatabaseBackend* database) {
+void SQLTransactionClient::didExecuteStatement(DatabaseBackendBase* database) {
   // This method is called after executing every statement that changes the DB.
   // Chromium doesn't need to do anything at that point.
 }
 
-bool SQLTransactionClient::didExceedQuota(DatabaseBackend* database) {
+bool SQLTransactionClient::didExceedQuota(DatabaseBackendBase* database) {
   // Chromium does not allow users to manually change the quota for an origin
   // (for now, at least).
   // Don't do anything.

@@ -88,7 +88,7 @@ class DatabaseSync : public DatabaseBase, public DatabaseBackendSync {
                unsigned long estimatedSize);
   PassRefPtr<DatabaseBackendSync> backend();
   static PassRefPtr<DatabaseSync> create(ScriptExecutionContext*,
-                                         PassRefPtr<DatabaseBackend>);
+                                         PassRefPtr<DatabaseBackendBase>);
 
   void runTransaction(PassRefPtr<SQLTransactionSyncCallback>,
                       bool readOnly,
