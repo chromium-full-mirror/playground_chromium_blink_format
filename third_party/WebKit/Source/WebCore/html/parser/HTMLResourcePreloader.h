@@ -46,7 +46,7 @@ class PreloadRequest {
   CachedResourceRequest resourceRequest(Document*);
 
   const String& charset() const { return m_charset; }
-  void setCharset(const String& charset) { m_charset = charset; }
+  void setCharset(const String& charset) { m_charset = charset.isolatedCopy(); }
   void setCrossOriginModeAllowsCookies(bool allowsCookies) {
     m_crossOriginModeAllowsCookies = allowsCookies;
   }
