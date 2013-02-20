@@ -29,6 +29,7 @@
 #define HTMLParserIdioms_h
 
 #include <wtf/Forward.h>
+#include <wtf/text/WTFString.h>
 #include <wtf/unicode/Unicode.h>
 
 namespace WebCore {
@@ -43,6 +44,12 @@ bool isNotHTMLSpace(UChar);
 
 // Strip leading and trailing whitespace as defined by the HTML specification.
 String stripLeadingAndTrailingHTMLSpaces(const String&);
+template <size_t inlineCapacity>
+String stripLeadingAndTrailingHTMLSpaces(
+    const Vector<UChar, inlineCapacity>& vector) {
+  return stripLeadingAndTrailingHTMLSpaces(
+      StringImpl::create8BitIfPossible(vector));
+}
 
 // An implementation of the HTML specification's algorithm to convert a number
 // to a string for number and range types.
