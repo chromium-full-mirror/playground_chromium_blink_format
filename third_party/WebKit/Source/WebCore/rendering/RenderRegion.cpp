@@ -42,6 +42,8 @@
 #include "RenderView.h"
 #include "StyleResolver.h"
 
+using namespace std;
+
 namespace WebCore {
 
 RenderRegion::RenderRegion(Element* element, RenderFlowThread* flowThread)
@@ -118,9 +120,11 @@ LayoutRect RenderRegion::overflowRectForFlowThreadPortion(
                   outlineSize
             : flowThreadPortionRect.maxY();
     LayoutUnit minX = clipX ? flowThreadPortionRect.x()
-                            : (flowThreadOverflow.x() - outlineSize);
+                            : min(flowThreadPortionRect.x(),
+                                  flowThreadOverflow.x() - outlineSize);
     LayoutUnit maxX = clipX ? flowThreadPortionRect.maxX()
-                            : (flowThreadOverflow.maxX() + outlineSize);
+                            : max(flowThreadPortionRect.maxX(),
+                                  (flowThreadOverflow.maxX() + outlineSize));
     clipRect = LayoutRect(minX, minY, maxX - minX, maxY - minY);
   } else {
     LayoutUnit minX = isFirstPortion ? (flowThreadOverflow.x() - outlineSize)
@@ -131,9 +135,11 @@ LayoutRect RenderRegion::overflowRectForFlowThreadPortion(
                   outlineSize
             : flowThreadPortionRect.maxX();
     LayoutUnit minY = clipY ? flowThreadPortionRect.y()
-                            : (flowThreadOverflow.y() - outlineSize);
+                            : min(flowThreadPortionRect.y(),
+                                  (flowThreadOverflow.y() - outlineSize));
     LayoutUnit maxY = clipY ? flowThreadPortionRect.maxY()
-                            : (flowThreadOverflow.maxY() + outlineSize);
+                            : max(flowThreadPortionRect.y(),
+                                  (flowThreadOverflow.maxY() + outlineSize));
     clipRect = LayoutRect(minX, minY, maxX - minX, maxY - minY);
   }
 

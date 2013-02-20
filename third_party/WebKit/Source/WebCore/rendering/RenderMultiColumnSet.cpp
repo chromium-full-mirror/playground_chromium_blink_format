@@ -204,9 +204,13 @@ LayoutRect RenderMultiColumnSet::flowThreadPortionOverflowRect(
   // columns.
   bool isFirstColumn = !index;
   bool isLastColumn = index == colCount - 1;
+  bool isLeftmostColumn =
+      style()->isLeftToRightDirection() ? isFirstColumn : isLastColumn;
+  bool isRightmostColumn =
+      style()->isLeftToRightDirection() ? isLastColumn : isFirstColumn;
   LayoutRect overflowRect(portionRect);
   if (isHorizontalWritingMode()) {
-    if (isFirstColumn) {
+    if (isLeftmostColumn) {
       // Shift to the logical left overflow of the flow thread to make sure it's
       // all covered.
       overflowRect.shiftXEdgeTo(
@@ -215,7 +219,7 @@ LayoutRect RenderMultiColumnSet::flowThreadPortionOverflowRect(
       // Expand into half of the logical left column gap.
       overflowRect.shiftXEdgeTo(portionRect.x() - colGap / 2);
     }
-    if (isLastColumn) {
+    if (isRightmostColumn) {
       // Shift to the logical right overflow of the flow thread to ensure
       // content can spill out of the column.
       overflowRect.shiftMaxXEdgeTo(
@@ -225,7 +229,7 @@ LayoutRect RenderMultiColumnSet::flowThreadPortionOverflowRect(
       overflowRect.shiftMaxXEdgeTo(portionRect.maxX() + colGap / 2);
     }
   } else {
-    if (isFirstColumn) {
+    if (isLeftmostColumn) {
       // Shift to the logical left overflow of the flow thread to make sure it's
       // all covered.
       overflowRect.shiftYEdgeTo(
@@ -234,7 +238,7 @@ LayoutRect RenderMultiColumnSet::flowThreadPortionOverflowRect(
       // Expand into half of the logical left column gap.
       overflowRect.shiftYEdgeTo(portionRect.y() - colGap / 2);
     }
-    if (isLastColumn) {
+    if (isRightmostColumn) {
       // Shift to the logical right overflow of the flow thread to ensure
       // content can spill out of the column.
       overflowRect.shiftMaxYEdgeTo(
