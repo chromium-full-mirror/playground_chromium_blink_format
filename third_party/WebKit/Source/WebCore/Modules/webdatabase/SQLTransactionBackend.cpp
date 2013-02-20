@@ -31,7 +31,8 @@
 
 #if ENABLE(SQL_DATABASE)
 
-#include "Database.h"
+#include "AbstractSQLTransaction.h"
+#include "Database.h"  // FIXME: Should only be used in the frontend.
 #include "DatabaseAuthorizer.h"
 #include "DatabaseBackendAsync.h"
 #include "DatabaseBackendContext.h"
@@ -40,7 +41,6 @@
 #include "Logging.h"
 #include "SQLError.h"
 #include "SQLStatementBackend.h"
-#include "SQLTransaction.h"
 #include "SQLTransactionClient.h"
 #include "SQLTransactionCoordinator.h"
 #include "SQLValue.h"
@@ -405,7 +405,7 @@ namespace WebCore {
 
 PassRefPtr<SQLTransactionBackend> SQLTransactionBackend::create(
     DatabaseBackendAsync* db,
-    PassRefPtr<SQLTransaction> frontend,
+    PassRefPtr<AbstractSQLTransaction> frontend,
     PassRefPtr<SQLTransactionWrapper> wrapper,
     bool readOnly) {
   return adoptRef(new SQLTransactionBackend(db, frontend, wrapper, readOnly));
@@ -413,7 +413,7 @@ PassRefPtr<SQLTransactionBackend> SQLTransactionBackend::create(
 
 SQLTransactionBackend::SQLTransactionBackend(
     DatabaseBackendAsync* db,
-    PassRefPtr<SQLTransaction> frontend,
+    PassRefPtr<AbstractSQLTransaction> frontend,
     PassRefPtr<SQLTransactionWrapper> wrapper,
     bool readOnly)
     : m_frontend(frontend),
