@@ -64,7 +64,7 @@ namespace WebCore {
 Node* InjectedScriptHost::scriptValueAsNode(ScriptValue value) {
   if (!value.isObject() || value.isNull())
     return 0;
-  return V8Node::toNative(v8::Handle<v8::Object>::Cast(value.v8ValueRaw()));
+  return V8Node::toNative(v8::Handle<v8::Object>::Cast(value.v8Value()));
 }
 
 ScriptValue InjectedScriptHost::nodeAsScriptValue(ScriptState* state,

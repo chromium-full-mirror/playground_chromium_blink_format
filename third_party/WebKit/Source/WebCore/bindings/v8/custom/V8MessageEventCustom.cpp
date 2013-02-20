@@ -54,7 +54,7 @@ v8::Handle<v8::Value> V8MessageEvent::dataAttrGetterCustom(
       if (scriptValue.hasNoValue())
         result = v8Null(info.GetIsolate());
       else
-        result = scriptValue.v8Value();
+        result = v8::Local<v8::Value>::New(scriptValue.v8Value());
       break;
     }
 
