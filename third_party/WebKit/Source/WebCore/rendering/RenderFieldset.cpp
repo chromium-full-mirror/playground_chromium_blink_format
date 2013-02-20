@@ -231,12 +231,4 @@ void RenderFieldset::paintMask(PaintInfo& paintInfo,
   paintMaskImages(paintInfo, paintRect);
 }
 
-bool RenderFieldset::stretchesToMinIntrinsicLogicalWidth() const {
-  // If width is explicitly specified then Fieldsets should not stretch
-  if (style()->width().isPercent())
-    return false;
-
-  return true;
-}
-
 }  // namespace WebCore
