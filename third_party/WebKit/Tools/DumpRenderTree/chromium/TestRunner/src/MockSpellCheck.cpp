@@ -128,12 +128,19 @@ bool MockSpellCheck::spellCheckWord(const WebString& text,
   return false;
 }
 
+bool MockSpellCheck::hasInCache(const WebString& word) {
+  return word == WebString::fromUTF8("Spell cheher. Is it broken?") ||
+         word == WebString::fromUTF8("Spell cheher.\x007F");
+}
+
 void MockSpellCheck::fillSuggestionList(const WebString& word,
                                         WebVector<WebString>* suggestions) {
   if (word == WebString::fromUTF8("wellcome"))
     append(suggestions, WebString::fromUTF8("welcome"));
   else if (word == WebString::fromUTF8("upper case"))
     append(suggestions, WebString::fromUTF8("uppercase"));
+  else if (word == WebString::fromUTF8("cheher"))
+    append(suggestions, WebString::fromUTF8("checker"));
 }
 
 bool MockSpellCheck::initializeIfNeeded() {
@@ -154,7 +161,8 @@ bool MockSpellCheck::initializeIfNeeded() {
       "Textx", "blockquoted", "asd", "Lorem", "Nunc", "Curabitur", "eu", "adlj",
       "adaasj", "sdklj", "jlkds", "jsaada", "jlda", "zz", "contentEditable",
       // The following words are used by unit tests.
-      "ifmmp", "qwertyuiopasd", "qwertyuiopasdf", "upper case", "wellcome"};
+      "ifmmp", "qwertyuiopasd", "qwertyuiopasdf", "upper case", "wellcome",
+      "cheher"};
 
   m_misspelledWords.clear();
   for (size_t i = 0; i < arraysize(misspelledWords); ++i)
