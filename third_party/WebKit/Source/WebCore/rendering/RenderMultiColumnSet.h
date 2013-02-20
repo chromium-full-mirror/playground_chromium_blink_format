@@ -143,6 +143,7 @@ class RenderMultiColumnSet : public RenderRegionSet {
                                            unsigned index,
                                            unsigned colCount,
                                            LayoutUnit colGap) const;
+  virtual void setFlowThreadPortionRect(const LayoutRect&) OVERRIDE;
 
   unsigned columnIndexAtOffset(LayoutUnit) const;
 

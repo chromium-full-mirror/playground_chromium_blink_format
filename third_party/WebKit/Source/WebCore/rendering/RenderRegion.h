@@ -54,7 +54,7 @@ class RenderRegion : public RenderBlock {
 
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
-  void setFlowThreadPortionRect(const LayoutRect& rect) {
+  virtual void setFlowThreadPortionRect(const LayoutRect& rect) {
     m_flowThreadPortionRect = rect;
   }
   LayoutRect flowThreadPortionRect() const { return m_flowThreadPortionRect; }
