@@ -995,6 +995,10 @@ class RenderBox : public RenderBoxModelObject {
   void computePositionedLogicalWidthReplaced(
       LogicalExtentComputedValues&) const;
 
+  LayoutUnit computeIntrinsicLogicalWidthUsing(
+      Length logicalWidthLength,
+      LayoutUnit availableLogicalWidth) const;
+
   virtual void computeIntrinsicLogicalWidths(LayoutUnit& minLogicalWidth,
                                              LayoutUnit& maxLogicalWidth) const;
 

@@ -2324,6 +2324,36 @@ void RenderBox::computeLogicalWidthInRegion(
   }
 }
 
+LayoutUnit RenderBox::computeIntrinsicLogicalWidthUsing(
+    Length logicalWidthLength,
+    LayoutUnit availableLogicalWidth) const {
+  if (logicalWidthLength.type() == MinContent)
+    return minIntrinsicLogicalWidth();
+  if (logicalWidthLength.type() == MaxContent)
+    return maxIntrinsicLogicalWidth();
+
+  RenderView* renderView = view();
+  LayoutUnit marginStart = minimumValueForLength(
+      style()->marginStart(), availableLogicalWidth, renderView);
+  LayoutUnit marginEnd = minimumValueForLength(
+      style()->marginEnd(), availableLogicalWidth, renderView);
+  LayoutUnit fillAvailableMeasure =
+      availableLogicalWidth - marginStart - marginEnd;
+
+  if (logicalWidthLength.type() == FillAvailable)
+    return fillAvailableMeasure;
+  if (logicalWidthLength.type() == FitContent) {
+    LayoutUnit minLogicalWidth = 0;
+    LayoutUnit maxLogicalWidth = 0;
+    computeIntrinsicLogicalWidths(minLogicalWidth, maxLogicalWidth);
+    minLogicalWidth += borderAndPaddingLogicalWidth();
+    maxLogicalWidth += borderAndPaddingLogicalWidth();
+    return max(minLogicalWidth, min(maxLogicalWidth, fillAvailableMeasure));
+  }
+  ASSERT_NOT_REACHED();
+  return 0;
+}
+
 LayoutUnit RenderBox::computeLogicalWidthInRegionUsing(
     SizeType widthType,
     LayoutUnit availableLogicalWidth,
@@ -2351,10 +2381,9 @@ LayoutUnit RenderBox::computeLogicalWidthInRegionUsing(
         valueForLength(logicalWidth, availableLogicalWidth, view()));
   }
 
-  if (logicalWidth.type() == MinContent)
-    return minIntrinsicLogicalWidth();
-  if (logicalWidth.type() == MaxContent)
-    return maxIntrinsicLogicalWidth();
+  if (logicalWidth.isIntrinsic())
+    return computeIntrinsicLogicalWidthUsing(logicalWidth,
+                                             availableLogicalWidth);
 
   RenderView* renderView = view();
   LayoutUnit marginStart = minimumValueForLength(
@@ -2364,27 +2393,11 @@ LayoutUnit RenderBox::computeLogicalWidthInRegionUsing(
   LayoutUnit logicalWidthResult =
       availableLogicalWidth - marginStart - marginEnd;
 
-  // shrinkToAvoidFloats() is only true for width: auto so the below code works
-  // correctly for
-  // width: fill-available since no case matches and it returns the
-  // logicalWidthResult from above.
   if (shrinkToAvoidFloats() && cb->containsFloats())
     logicalWidthResult =
         min(logicalWidthResult,
             shrinkLogicalWidthToAvoidFloats(marginStart, marginEnd, cb, region,
                                             offsetFromLogicalTopOfFirstPage));
-
-  if (logicalWidth.type() == FitContent) {
-    LayoutUnit minLogicalWidth = 0;
-    LayoutUnit maxLogicalWidth = 0;
-    computeIntrinsicLogicalWidths(minLogicalWidth, maxLogicalWidth);
-    minLogicalWidth += borderAndPaddingLogicalWidth();
-    maxLogicalWidth += borderAndPaddingLogicalWidth();
-    return max(minLogicalWidth, min(maxLogicalWidth, logicalWidthResult));
-  }
-
-  if (logicalWidth.type() == FillAvailable)
-    return logicalWidthResult;
 
   if (widthType == MainOrPreferredSize &&
       sizesLogicalWidthToFitContent(widthType))
@@ -3589,7 +3602,8 @@ void RenderBox::computePositionedLogicalWidth(
   }
 
   // Calculate constraint equation values for 'min-width' case.
-  if (!style()->logicalMinWidth().isZero()) {
+  if (!style()->logicalMinWidth().isZero() ||
+      style()->logicalMinWidth().isIntrinsic()) {
     LogicalExtentComputedValues minValues;
 
     computePositionedLogicalWidthUsing(
@@ -3679,6 +3693,11 @@ void RenderBox::computePositionedLogicalWidthUsing(
     LogicalExtentComputedValues& computedValues) const {
   if (widthSizeType == MinSize && logicalWidth.isAuto())
     logicalWidth = Length(0, Fixed);
+  else if (logicalWidth.isIntrinsic())
+    logicalWidth = Length(
+        computeIntrinsicLogicalWidthUsing(logicalWidth, containerLogicalWidth) -
+            bordersPlusPadding,
+        Fixed);
 
   // 'left' and 'right' cannot both be 'auto' because one would of been
   // converted to the static position already
