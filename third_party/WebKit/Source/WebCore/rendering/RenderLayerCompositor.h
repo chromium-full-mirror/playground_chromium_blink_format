@@ -305,6 +305,9 @@ class RenderLayerCompositor : public GraphicsLayerClient,
 
   // GraphicsLayerUpdaterClient implementation
   virtual void flushLayers(GraphicsLayerUpdater*) OVERRIDE;
+  virtual void customPositionForVisibleRectComputation(
+      const GraphicsLayer*,
+      FloatPoint&) const OVERRIDE;
 
   // Whether the given RL needs a compositing layer.
   bool needsToBeComposited(
