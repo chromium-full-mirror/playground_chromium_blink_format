@@ -435,7 +435,7 @@ void WebChromeClient::invalidateContentsAndRootView(const IntRect& rect, bool) {
       return;
   }
 
-  m_page->drawingArea()->setNeedsDisplay(rect);
+  m_page->drawingArea()->setNeedsDisplayInRect(rect);
 }
 
 void WebChromeClient::invalidateContentsForSlowScroll(const IntRect& rect,
@@ -446,7 +446,7 @@ void WebChromeClient::invalidateContentsForSlowScroll(const IntRect& rect,
   }
 
   m_page->pageDidScroll();
-  m_page->drawingArea()->setNeedsDisplay(rect);
+  m_page->drawingArea()->setNeedsDisplayInRect(rect);
 }
 
 void WebChromeClient::scroll(const IntSize& scrollDelta,

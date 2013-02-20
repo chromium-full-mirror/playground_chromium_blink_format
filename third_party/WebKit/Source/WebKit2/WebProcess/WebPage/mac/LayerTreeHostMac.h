@@ -52,7 +52,8 @@ class LayerTreeHostMac : public LayerTreeHost,
   virtual void setShouldNotifyAfterNextScheduledLayerFlush(bool) OVERRIDE;
   virtual void setRootCompositingLayer(WebCore::GraphicsLayer*) OVERRIDE;
   virtual void invalidate() OVERRIDE;
-  virtual void setNonCompositedContentsNeedDisplay(
+  virtual void setNonCompositedContentsNeedDisplay() OVERRIDE;
+  virtual void setNonCompositedContentsNeedDisplayInRect(
       const WebCore::IntRect&) OVERRIDE;
   virtual void scrollNonCompositedContents(
       const WebCore::IntRect& scrollRect) OVERRIDE;
