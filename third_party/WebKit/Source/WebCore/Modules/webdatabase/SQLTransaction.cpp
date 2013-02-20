@@ -254,17 +254,7 @@ SQLTransactionState SQLTransaction::sendToBackendState() {
 }
 
 void SQLTransaction::performPendingCallback() {
-  LOG(StorageAPI, "Callback %s\n", nameForSQLTransactionState(m_nextState));
-
-  setStateToRequestedState();
-  ASSERT(m_nextState == SQLTransactionState::End ||
-         m_nextState == SQLTransactionState::DeliverTransactionCallback ||
-         m_nextState == SQLTransactionState::DeliverTransactionErrorCallback ||
-         m_nextState == SQLTransactionState::DeliverStatementCallback ||
-         m_nextState == SQLTransactionState::DeliverQuotaIncreaseCallback ||
-         m_nextState == SQLTransactionState::DeliverSuccessCallback);
-
-  checkAndHandleClosedOrInterruptedDatabase();
+  computeNextStateAndCleanupIfNeeded();
   runStateMachine();
 }
 
@@ -291,9 +281,22 @@ void SQLTransaction::executeSQL(
                         permissions);
 }
 
-bool SQLTransaction::checkAndHandleClosedOrInterruptedDatabase() {
-  if (m_database->opened() && !m_database->isInterrupted())
+bool SQLTransaction::computeNextStateAndCleanupIfNeeded() {
+  // Only honor the requested state transition if we're not supposed to be
+  // cleaning up and shutting down:
+  if (m_database->opened() && !m_database->isInterrupted()) {
+    setStateToRequestedState();
+    ASSERT(m_nextState == SQLTransactionState::End ||
+           m_nextState == SQLTransactionState::DeliverTransactionCallback ||
+           m_nextState ==
+               SQLTransactionState::DeliverTransactionErrorCallback ||
+           m_nextState == SQLTransactionState::DeliverStatementCallback ||
+           m_nextState == SQLTransactionState::DeliverQuotaIncreaseCallback ||
+           m_nextState == SQLTransactionState::DeliverSuccessCallback);
+
+    LOG(StorageAPI, "Callback %s\n", nameForSQLTransactionState(m_nextState));
     return false;
+  }
 
   clearCallbackWrappers();
   m_nextState = SQLTransactionState::CleanupAndTerminate;
