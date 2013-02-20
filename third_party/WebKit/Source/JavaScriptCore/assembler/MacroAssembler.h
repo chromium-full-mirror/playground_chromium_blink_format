@@ -745,7 +745,7 @@ class MacroAssembler : public MacroAssemblerBase {
   }
 
   bool shouldBlind(ImmPtr imm) {
-#if !defined(NDEBUG)
+#if ENABLE(FORCED_JIT_BLINDING)
     UNUSED_PARAM(imm);
     // Debug always blind all constants, if only so we know
     // if we've broken blinding during patch development.
@@ -797,7 +797,7 @@ class MacroAssembler : public MacroAssemblerBase {
   }
 
   bool shouldBlind(Imm64 imm) {
-#if !defined(NDEBUG)
+#if ENABLE(FORCED_JIT_BLINDING)
     UNUSED_PARAM(imm);
     // Debug always blind all constants, if only so we know
     // if we've broken blinding during patch development.
@@ -923,7 +923,7 @@ class MacroAssembler : public MacroAssemblerBase {
 
 #if ENABLE(JIT_CONSTANT_BLINDING)
   bool shouldBlind(Imm32 imm) {
-#if !defined(NDEBUG)
+#if ENABLE(FORCED_JIT_BLINDING)
     UNUSED_PARAM(imm);
     // Debug always blind all constants, if only so we know
     // if we've broken blinding during patch development.
