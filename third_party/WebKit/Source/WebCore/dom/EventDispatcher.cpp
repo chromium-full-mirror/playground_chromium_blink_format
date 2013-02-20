@@ -61,8 +61,7 @@ bool EventDispatcher::dispatchEvent(
 
 EventDispatcher::EventDispatcher(Node* node, PassRefPtr<Event> event)
     : m_node(node),
-      m_event(event),
-      m_eventPathInitialized(false)
+      m_event(event)
 #ifndef NDEBUG
       ,
       m_eventDispatched(false)
@@ -73,14 +72,7 @@ EventDispatcher::EventDispatcher(Node* node, PassRefPtr<Event> event)
   ASSERT(!m_event->type().isNull());  // JavaScript code can create an event
                                       // with an empty name, but not null.
   m_view = node->document()->view();
-}
-
-EventPath& EventDispatcher::ensureEventPath() {
-  if (m_eventPathInitialized)
-    return m_eventPath;
-  m_eventPathInitialized = true;
   EventRetargeter::calculateEventPath(m_node.get(), m_event.get(), m_eventPath);
-  return m_eventPath;
 }
 
 void EventDispatcher::dispatchScopedEvent(
@@ -147,7 +139,6 @@ bool EventDispatcher::dispatch() {
       EventRetargeter::eventTargetRespectingTargetRules(m_node.get()));
   ASSERT(!NoEventDispatchAssertion::isEventDispatchForbidden());
   ASSERT(m_event->target());
-  ensureEventPath();
   WindowEventContext windowEventContext(m_event.get(), m_node.get(),
                                         topEventContext());
   InspectorInstrumentationCookie cookie =
