@@ -206,7 +206,6 @@ class RenderThemeGtk : public RenderTheme {
 #if ENABLE(VIDEO)
   void initMediaColors();
   void initMediaButtons();
-  void adjustMediaSliderThumbSize(RenderStyle*) const;
   virtual bool hasOwnDisabledStateHandlingFor(ControlPart) const;
   virtual bool paintMediaFullscreenButton(RenderObject*,
                                           const PaintInfo&,
@@ -279,7 +278,8 @@ class RenderThemeGtk : public RenderTheme {
   bool paintMediaButton(RenderObject*,
                         GraphicsContext*,
                         const IntRect&,
-                        const char* iconName);
+                        const char* symbolicIconName,
+                        const char* fallbackStockIconName);
 #endif
 
 #if ENABLE(PROGRESS_ELEMENT)
@@ -291,8 +291,6 @@ class RenderThemeGtk : public RenderTheme {
   mutable Color m_sliderThumbColor;
   const int m_mediaIconSize;
   const int m_mediaSliderHeight;
-  const int m_mediaSliderThumbWidth;
-  const int m_mediaSliderThumbHeight;
 
 #ifdef GTK_API_VERSION_2
   void setupWidgetAndAddToContainer(GtkWidget*, GtkWidget*) const;

@@ -576,12 +576,8 @@ bool RenderThemeGtk::paintSliderThumb(RenderObject* object,
 
 void RenderThemeGtk::adjustSliderThumbSize(RenderStyle* style, Element*) const {
   ControlPart part = style->appearance();
-#if ENABLE(VIDEO)
-  if (part == MediaSliderThumbPart) {
-    adjustMediaSliderThumbSize(style);
+  if (part != SliderThumbHorizontalPart && part != SliderThumbVerticalPart)
     return;
-  }
-#endif
 
   GtkWidget* widget =
       part == SliderThumbHorizontalPart ? gtkHScale() : gtkVScale();
@@ -741,6 +737,17 @@ GRefPtr<GdkPixbuf> getStockIconForWidgetType(GType widgetType,
       iconSet, style, static_cast<GtkTextDirection>(direction),
       static_cast<GtkStateType>(state), static_cast<GtkIconSize>(iconSize), 0,
       0));
+}
+
+GRefPtr<GdkPixbuf> getStockSymbolicIconForWidgetType(
+    GType widgetType,
+    const char* symbolicIconName,
+    const char* fallbackStockIconName,
+    gint direction,
+    gint state,
+    gint iconSize) {
+  return getStockIconForWidgetType(widgetType, fallbackStockIconName, direction,
+                                   state, iconSize);
 }
 
 Color RenderThemeGtk::platformActiveSelectionBackgroundColor() const {

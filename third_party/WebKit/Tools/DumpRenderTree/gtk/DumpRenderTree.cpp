@@ -168,7 +168,7 @@ static void initializeGtkFontSettings(const char* testURL) {
       settings, "gtk-xft-dpi",
       98304,  // This is 96 * 1024 or 96 DPI according to the GTK+ docs.
       "gtk-xft-antialias", 1, "gtk-xft-hinting", 0, "gtk-font-name",
-      "Liberation Sans 12", NULL);
+      "Liberation Sans 12", "gtk-icon-theme-name", "gnome", NULL);
   gdk_screen_set_resolution(gdk_screen_get_default(), 96.0);
 
   // One test needs subpixel anti-aliasing turned on, but generally we
