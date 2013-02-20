@@ -440,7 +440,7 @@ void ResourceHandle::cancel() {
     d->m_fileLoadTimer.stop();
 }
 
-void ResourceHandle::loadResourceSynchronously(
+void ResourceHandle::platformLoadResourceSynchronously(
     NetworkingContext* context,
     const ResourceRequest& request,
     StoredCredentials storedCredentials,

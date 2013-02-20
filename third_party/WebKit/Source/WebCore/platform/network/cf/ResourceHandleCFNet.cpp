@@ -897,7 +897,7 @@ CFStringRef ResourceHandle::synchronousLoadRunLoopMode() {
   return CFSTR("WebCoreSynchronousLoaderRunLoopMode");
 }
 
-void ResourceHandle::loadResourceSynchronously(
+void ResourceHandle::platformLoadResourceSynchronously(
     NetworkingContext* context,
     const ResourceRequest& request,
     StoredCredentials storedCredentials,
@@ -905,7 +905,8 @@ void ResourceHandle::loadResourceSynchronously(
     ResourceResponse& response,
     Vector<char>& vector) {
   LOG(Network,
-      "ResourceHandle::loadResourceSynchronously:%s allowStoredCredentials:%u",
+      "ResourceHandle::platformLoadResourceSynchronously:%s "
+      "allowStoredCredentials:%u",
       request.url().string().utf8().data(), storedCredentials);
 
   ASSERT(!request.isEmpty());

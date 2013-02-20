@@ -165,7 +165,7 @@ bool ResourceHandle::loadsBlocked() {
   return false;
 }
 
-void ResourceHandle::loadResourceSynchronously(
+void ResourceHandle::platformLoadResourceSynchronously(
     NetworkingContext* context,
     const ResourceRequest& request,
     StoredCredentials storedCredentials,
