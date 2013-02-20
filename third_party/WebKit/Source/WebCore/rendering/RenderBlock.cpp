@@ -192,9 +192,10 @@ RenderBlock::MarginInfo::MarginInfo(RenderBlock* block,
       !block->isRenderView() && !block->isRoot() &&
       !block->isOutOfFlowPositioned() && !block->isFloating() &&
       !block->isTableCell() && !block->hasOverflowClip() &&
-      !block->isInlineBlockOrInlineTable() && !block->isWritingModeRoot() &&
-      !block->parent()->isFlexibleBox() && blockStyle->hasAutoColumnCount() &&
-      blockStyle->hasAutoColumnWidth() && !blockStyle->columnSpan();
+      !block->isInlineBlockOrInlineTable() && !block->isRenderFlowThread() &&
+      !block->isWritingModeRoot() && !block->parent()->isFlexibleBox() &&
+      blockStyle->hasAutoColumnCount() && blockStyle->hasAutoColumnWidth() &&
+      !blockStyle->columnSpan();
 
   m_canCollapseMarginBeforeWithChildren =
       m_canCollapseWithChildren && !beforeBorderPadding &&
