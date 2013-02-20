@@ -142,7 +142,7 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
     // We want to match the button's baseline
     // FIXME: Make this work with transforms.
     if (RenderButton* buttonRenderer = toRenderButton(button->renderer()))
-      textY = paintOffset.y() + borderTop() + paddingTop() +
+      textY = paintOffset.y() +
               buttonRenderer->baselinePosition(AlphabeticBaseline, true,
                                                HorizontalLine,
                                                PositionOnContainingLine);
