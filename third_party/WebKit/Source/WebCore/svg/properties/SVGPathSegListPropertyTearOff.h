@@ -79,6 +79,7 @@ class SVGPathSegListPropertyTearOff : public SVGListProperty<SVGPathSegList> {
       return 0;
     }
 
+    clearContextAndRoles();
     ListItemType newItem = passNewItem;
     return Base::initializeValues(newItem, ec);
   }
@@ -98,18 +99,9 @@ class SVGPathSegListPropertyTearOff : public SVGListProperty<SVGPathSegList> {
     return Base::insertItemBeforeValues(newItem, index, ec);
   }
 
-  PassListItemType replaceItem(PassListItemType passNewItem,
+  PassListItemType replaceItem(PassListItemType,
                                unsigned index,
-                               ExceptionCode& ec) {
-    // Not specified, but FF/Opera do it this way, and it's just sane.
-    if (!passNewItem) {
-      ec = SVGException::SVG_WRONG_TYPE_ERR;
-      return 0;
-    }
-
-    ListItemType newItem = passNewItem;
-    return Base::replaceItemValues(newItem, index, ec);
-  }
+                               ExceptionCode&);
 
   PassListItemType removeItem(unsigned index, ExceptionCode&);
 
@@ -135,6 +127,8 @@ class SVGPathSegListPropertyTearOff : public SVGListProperty<SVGPathSegList> {
         m_pathSegRole(pathSegRole) {}
 
   SVGPathElement* contextElement() const;
+
+  void clearContextAndRoles();
 
   using Base::m_role;
 
