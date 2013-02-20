@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2012 Apple Inc. All rights reserved.
+ * Copyright (C) 2012, 2013 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -88,7 +88,10 @@ class ScrollingTree : public ThreadSafeRefCounted<ScrollingTree> {
   void invalidate();
   void commitNewTreeState(PassOwnPtr<ScrollingStateTree>);
 
-  void setMainFramePinState(bool pinnedToTheLeft, bool pinnedToTheRight);
+  void setMainFramePinState(bool pinnedToTheLeft,
+                            bool pinnedToTheRight,
+                            bool pinnedToTheTop,
+                            bool pinnedToTheBottom);
 
   void updateMainFrameScrollPosition(
       const IntPoint& scrollPosition,
@@ -101,6 +104,11 @@ class ScrollingTree : public ThreadSafeRefCounted<ScrollingTree> {
 
   bool canGoBack();
   bool canGoForward();
+
+  bool rubberBandsAtBottom();
+  void setRubberBandsAtBottom(bool);
+  bool rubberBandsAtTop();
+  void setRubberBandsAtTop(bool);
 
   bool willWheelEventStartSwipeGesture(const PlatformWheelEvent&);
 
@@ -131,6 +139,10 @@ class ScrollingTree : public ThreadSafeRefCounted<ScrollingTree> {
   bool m_canGoForward;
   bool m_mainFramePinnedToTheLeft;
   bool m_mainFramePinnedToTheRight;
+  bool m_rubberBandsAtBottom;
+  bool m_rubberBandsAtTop;
+  bool m_mainFramePinnedToTheTop;
+  bool m_mainFramePinnedToTheBottom;
   bool m_mainFrameIsRubberBanding;
 
   bool m_scrollingPerformanceLoggingEnabled;

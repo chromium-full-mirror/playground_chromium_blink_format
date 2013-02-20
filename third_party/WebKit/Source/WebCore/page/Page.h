@@ -313,6 +313,11 @@ class Page : public Supplementable<Page> {
   }
   void setShouldSuppressScrollbarAnimations(bool suppressAnimations);
 
+  bool rubberBandsAtBottom();
+  void setRubberBandsAtBottom(bool);
+  bool rubberBandsAtTop();
+  void setRubberBandsAtTop(bool);
+
   // Page and FrameView both store a Pagination value. Page::pagination() is set
   // only by API,
   // and FrameView::pagination() is set only by CSS. Page::pagination() will
