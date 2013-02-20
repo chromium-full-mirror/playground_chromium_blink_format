@@ -390,9 +390,8 @@ class GraphicsContext {
                       ColorSpace styleColorSpace,
                       const IntRect& destRect,
                       const IntRect& srcRect,
-                      const FloatSize& tileScaleFactor,
-                      Image::TileRule hRule = Image::StretchTile,
-                      Image::TileRule vRule = Image::StretchTile,
+                      const FloatPoint& patternPhase,
+                      const AffineTransform& patternTransform,
                       CompositeOperator = CompositeSourceOver,
                       bool useLowQualityScale = false);
 

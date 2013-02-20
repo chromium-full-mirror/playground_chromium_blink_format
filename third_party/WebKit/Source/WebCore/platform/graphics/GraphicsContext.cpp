@@ -541,29 +541,22 @@ void GraphicsContext::drawTiledImage(Image* image,
                                      ColorSpace styleColorSpace,
                                      const IntRect& dest,
                                      const IntRect& srcRect,
-                                     const FloatSize& tileScaleFactor,
-                                     Image::TileRule hRule,
-                                     Image::TileRule vRule,
+                                     const FloatPoint& patternPhase,
+                                     const AffineTransform& patternTransform,
                                      CompositeOperator op,
                                      bool useLowQualityScale) {
   if (paintingDisabled() || !image)
     return;
 
-  if (hRule == Image::StretchTile && vRule == Image::StretchTile) {
-    // Just do a scale.
-    drawImage(image, styleColorSpace, dest, srcRect, op);
-    return;
-  }
-
   if (useLowQualityScale) {
     InterpolationQuality previousInterpolationQuality =
         imageInterpolationQuality();
     setImageInterpolationQuality(InterpolationLow);
-    image->drawTiled(this, dest, srcRect, tileScaleFactor, hRule, vRule,
+    image->drawTiled(this, dest, srcRect, patternPhase, patternTransform,
                      styleColorSpace, op);
     setImageInterpolationQuality(previousInterpolationQuality);
   } else
-    image->drawTiled(this, dest, srcRect, tileScaleFactor, hRule, vRule,
+    image->drawTiled(this, dest, srcRect, patternPhase, patternTransform,
                      styleColorSpace, op);
 }
 
