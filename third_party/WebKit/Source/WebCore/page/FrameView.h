@@ -164,6 +164,7 @@ class FrameView : public ScrollView {
 
   void didMoveOnscreen();
   void willMoveOffscreen();
+  void setIsInWindow(bool);
 
   void resetScrollbars();
   void resetScrollbarsAndClearContentsSize();
