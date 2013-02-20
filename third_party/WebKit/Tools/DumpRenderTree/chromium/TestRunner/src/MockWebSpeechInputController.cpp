@@ -26,21 +26,47 @@
 #include "config.h"
 #include "MockWebSpeechInputController.h"
 
-#include "Task.h"
 #include "WebSpeechInputListener.h"
+#include "WebTestDelegate.h"
 #include <public/WebCString.h>
 #include <public/WebVector.h>
-#include <wtf/text/CString.h>
-#include <wtf/text/StringBuilder.h>
 
-#if ENABLE(INPUT_SPEECH)
+#if ENABLE_INPUT_SPEECH
 
 using namespace WebKit;
-using namespace WebTestRunner;
+using namespace std;
 
-PassOwnPtr<MockWebSpeechInputController> MockWebSpeechInputController::create(
-    WebSpeechInputListener* listener) {
-  return adoptPtr(new MockWebSpeechInputController(listener));
+namespace WebTestRunner {
+
+namespace {
+
+WebSpeechInputResultArray makeRectResult(const WebRect& rect) {
+  char buffer[100];
+  snprintf(buffer, sizeof(buffer), "%d,%d,%d,%d", rect.x, rect.y, rect.width,
+           rect.height);
+
+  WebSpeechInputResult res;
+  res.assign(WebString::fromUTF8(static_cast<const char*>(buffer)), 1.0);
+
+  WebSpeechInputResultArray results;
+  results.assign(&res, 1);
+  return results;
+}
+}
+
+MockWebSpeechInputController::MockWebSpeechInputController(
+    WebSpeechInputListener* listener)
+    : m_listener(listener),
+      m_speechTask(0),
+      m_recording(false),
+      m_requestId(-1),
+      m_dumpRect(false),
+      m_delegate(0) {}
+
+MockWebSpeechInputController::~MockWebSpeechInputController() {}
+
+void MockWebSpeechInputController::setDelegate(WebTestDelegate* delegate) {
+  m_delegate = delegate;
 }
 
 void MockWebSpeechInputController::addMockRecognitionResult(
@@ -51,12 +77,12 @@ void MockWebSpeechInputController::addMockRecognitionResult(
   res.assign(result, confidence);
 
   if (language.isEmpty())
-    m_resultsForEmptyLanguage.append(res);
+    m_resultsForEmptyLanguage.push_back(res);
   else {
-    String langString = String::fromUTF8(language.utf8().data());
-    if (!m_recognitionResults.contains(langString))
-      m_recognitionResults.set(langString, Vector<WebSpeechInputResult>());
-    m_recognitionResults.find(langString)->value.append(res);
+    string langString = language.utf8();
+    if (m_recognitionResults.find(langString) == m_recognitionResults.end())
+      m_recognitionResults[langString] = vector<WebSpeechInputResult>();
+    m_recognitionResults[langString].push_back(res);
   }
 }
 
@@ -82,17 +108,17 @@ bool MockWebSpeechInputController::startRecognition(
   m_requestId = requestId;
   m_requestRect = elementRect;
   m_recording = true;
-  m_language = String::fromUTF8(language.utf8().data());
+  m_language = language.utf8();
 
   m_speechTask = new SpeechTask(this);
-  postTask(m_speechTask);
+  m_delegate->postTask(m_speechTask);
 
   return true;
 }
 
 void MockWebSpeechInputController::cancelRecognition(int requestId) {
   if (m_speechTask) {
-    ASSERT(requestId == m_requestId);
+    WEBKIT_ASSERT(requestId == m_requestId);
 
     m_speechTask->stop();
     m_recording = false;
@@ -102,37 +128,11 @@ void MockWebSpeechInputController::cancelRecognition(int requestId) {
 }
 
 void MockWebSpeechInputController::stopRecording(int requestId) {
-  ASSERT(requestId == m_requestId);
+  WEBKIT_ASSERT(requestId == m_requestId);
   if (m_speechTask && m_recording) {
     m_speechTask->stop();
     speechTaskFired();
   }
-}
-
-MockWebSpeechInputController::MockWebSpeechInputController(
-    WebSpeechInputListener* listener)
-    : m_listener(listener),
-      m_speechTask(0),
-      m_recording(false),
-      m_requestId(-1),
-      m_dumpRect(false) {}
-
-static WebSpeechInputResultArray makeRectResult(const WebRect& rect) {
-  StringBuilder sb;
-  sb.append(String::number(rect.x));
-  sb.append(",");
-  sb.append(String::number(rect.y));
-  sb.append(",");
-  sb.append(String::number(rect.width));
-  sb.append(",");
-  sb.append(String::number(rect.height));
-
-  WebSpeechInputResult res;
-  res.assign(WebString(sb.characters(), sb.length()), 1.0);
-
-  WebSpeechInputResultArray results;
-  results.assign(&res, 1);
-  return results;
 }
 
 void MockWebSpeechInputController::speechTaskFired() {
@@ -141,7 +141,7 @@ void MockWebSpeechInputController::speechTaskFired() {
     m_listener->didCompleteRecording(m_requestId);
 
     m_speechTask = new SpeechTask(this);
-    postTask(m_speechTask);
+    m_delegate->postTask(m_speechTask);
   } else {
     bool noResultsFound = false;
     // We take a copy of the requestId here so that if scripts destroyed the
@@ -154,17 +154,17 @@ void MockWebSpeechInputController::speechTaskFired() {
     if (m_dumpRect) {
       m_listener->setRecognitionResult(requestId,
                                        makeRectResult(m_requestRect));
-    } else if (m_language.isEmpty()) {
+    } else if (m_language.empty()) {
       // Empty language case must be handled separately to avoid problems with
       // HashMap and empty keys.
-      if (!m_resultsForEmptyLanguage.isEmpty())
+      if (!m_resultsForEmptyLanguage.empty())
         m_listener->setRecognitionResult(requestId, m_resultsForEmptyLanguage);
       else
         noResultsFound = true;
     } else {
-      if (m_recognitionResults.contains(m_language))
+      if (m_recognitionResults.find(m_language) != m_recognitionResults.end())
         m_listener->setRecognitionResult(requestId,
-                                         m_recognitionResults.get(m_language));
+                                         m_recognitionResults[m_language]);
       else
         noResultsFound = true;
     }
@@ -174,15 +174,15 @@ void MockWebSpeechInputController::speechTaskFired() {
       // language.
       // This would avoid generating the events used to check the results and
       // the test would timeout.
-      String error("error: no result found for language '");
+      string error("error: no result found for language '");
       error.append(m_language);
       error.append("'");
 
       WebSpeechInputResult res;
-      res.assign(WebString::fromUTF8(error.utf8().data()), 1.0);
+      res.assign(WebString::fromUTF8(error), 1.0);
 
-      Vector<WebSpeechInputResult> results;
-      results.append(res);
+      vector<WebSpeechInputResult> results;
+      results.push_back(res);
 
       m_listener->setRecognitionResult(requestId, results);
     }
@@ -196,12 +196,13 @@ MockWebSpeechInputController::SpeechTask::SpeechTask(
 void MockWebSpeechInputController::SpeechTask::stop() {
   m_object->m_speechTask = 0;
   cancel();
-  delete (this);
+  delete this;
 }
 
 void MockWebSpeechInputController::SpeechTask::runIfValid() {
   m_object->m_speechTask = 0;
   m_object->speechTaskFired();
+}
 }
 
 #endif
