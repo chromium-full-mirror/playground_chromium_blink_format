@@ -888,7 +888,7 @@ void InputHandler::requestSpellingCheckingOptions(
           spellCheckingOptionRequest.endTextPosition)
     return;
 
-  if (screenOffset.isEmpty()) {
+  if (screenOffset.width() == -1 && screenOffset.height() == -1) {
     screenOffset.setWidth(m_screenOffset.width());
     screenOffset.setHeight(m_screenOffset.height());
   } else {
