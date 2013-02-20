@@ -142,7 +142,7 @@ class RenderMultiColumnSet : public RenderRegionSet {
   LayoutRect flowThreadPortionOverflowRect(const LayoutRect& flowThreadPortion,
                                            unsigned index,
                                            unsigned colCount,
-                                           int colGap) const;
+                                           LayoutUnit colGap) const;
 
   unsigned columnIndexAtOffset(LayoutUnit) const;
 
