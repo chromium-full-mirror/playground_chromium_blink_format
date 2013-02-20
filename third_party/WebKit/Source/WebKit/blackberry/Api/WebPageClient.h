@@ -219,7 +219,9 @@ class BLACKBERRY_EXPORT WebPageClient {
       const Platform::IntRect& documentStartRect,
       const Platform::IntRect& documentEndRect,
       const Platform::IntRectRegion& documentRegion,
-      bool overrideTouchHandling = false) = 0;
+      bool overrideTouchHandling = false,
+      BlackBerry::Platform::RequestedHandlePosition =
+          BlackBerry::Platform::SmartPlacement) = 0;
   virtual void cancelSelectionVisuals() = 0;
   virtual void notifySelectionHandlesReversed() = 0;
   virtual void notifyCaretChanged(

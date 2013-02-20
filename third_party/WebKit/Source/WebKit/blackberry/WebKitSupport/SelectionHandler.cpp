@@ -1078,6 +1078,12 @@ bool SelectionHandler::inputNodeOverridesTouch() const {
              element, selectionTouchOverrideAttr) == DOMSupport::On;
 }
 
+RequestedHandlePosition SelectionHandler::requestedSelectionHandlePosition(
+    const VisibleSelection& selection) const {
+  Element* element = DOMSupport::selectionContainerElement(selection);
+  return DOMSupport::elementHandlePositionAttribute(element);
+}
+
 // Note: This is the only function in SelectionHandler in which the coordinate
 // system is not entirely WebKit.
 void SelectionHandler::selectionPositionChanged(bool forceUpdateWithoutChange) {
@@ -1221,7 +1227,8 @@ void SelectionHandler::selectionPositionChanged(bool forceUpdateWithoutChange) {
     m_webPage->m_selectionOverlay->draw(visibleSelectionRegion);
 
   m_webPage->m_client->notifySelectionDetailsChanged(
-      startCaret, endCaret, visibleSelectionRegion, inputNodeOverridesTouch());
+      startCaret, endCaret, visibleSelectionRegion, inputNodeOverridesTouch(),
+      requestedSelectionHandlePosition(frame->selection()->selection()));
   SelectionTimingLog(
       Platform::LogLevelInfo,
       "SelectionHandler::selectionPositionChanged completed at %f",
