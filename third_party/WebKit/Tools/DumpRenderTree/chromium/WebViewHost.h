@@ -131,7 +131,7 @@ class WebViewHost : public WebKit::WebViewClient,
                                const std::string& frameName) OVERRIDE;
   virtual bool allowExternalPages() OVERRIDE;
   virtual void captureHistoryForWindow(
-      size_t windowIndex,
+      WebTestRunner::WebTestProxyBase*,
       WebKit::WebVector<WebKit::WebHistoryItem>*,
       size_t* currentEntryIndex) OVERRIDE;
 
