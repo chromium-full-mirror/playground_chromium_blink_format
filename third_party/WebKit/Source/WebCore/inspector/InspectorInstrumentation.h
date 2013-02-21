@@ -406,10 +406,6 @@ class InspectorInstrumentation {
                               const String& version);
 #endif
 
-  static void didUseDOMStorage(Page*,
-                               StorageArea*,
-                               bool isLocalStorage,
-                               Frame*);
   static void didDispatchDOMStorageEvent(const String& key,
                                          const String& oldValue,
                                          const String& newValue,
@@ -840,10 +836,6 @@ class InspectorInstrumentation {
                                   const String& version);
 #endif
 
-  static void didUseDOMStorageImpl(InstrumentingAgents*,
-                                   StorageArea*,
-                                   bool isLocalStorage,
-                                   Frame*);
   static void didDispatchDOMStorageEventImpl(InstrumentingAgents*,
                                              const String& key,
                                              const String& oldValue,
@@ -2381,23 +2373,6 @@ inline void InspectorInstrumentation::didWriteHTML(
 #else
   UNUSED_PARAM(cookie);
   UNUSED_PARAM(endLine);
-#endif
-}
-
-inline void InspectorInstrumentation::didUseDOMStorage(Page* page,
-                                                       StorageArea* storageArea,
-                                                       bool isLocalStorage,
-                                                       Frame* frame) {
-#if ENABLE(INSPECTOR)
-  if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForPage(page))
-    didUseDOMStorageImpl(instrumentingAgents, storageArea, isLocalStorage,
-                         frame);
-#else
-  UNUSED_PARAM(page);
-  UNUSED_PARAM(storageArea);
-  UNUSED_PARAM(isLocalStorage);
-  UNUSED_PARAM(frame);
 #endif
 }
 

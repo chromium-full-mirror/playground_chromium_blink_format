@@ -39,8 +39,8 @@ namespace WebCore {
 
 class Frame;
 class InspectorArray;
-class InspectorDOMStorageResource;
 class InspectorFrontend;
+class InspectorPageAgent;
 class InspectorState;
 class InstrumentingAgents;
 class Page;
@@ -55,40 +55,37 @@ class InspectorDOMStorageAgent
  public:
   static PassOwnPtr<InspectorDOMStorageAgent> create(
       InstrumentingAgents* instrumentingAgents,
+      InspectorPageAgent* pageAgent,
       InspectorCompositeState* state) {
-    return adoptPtr(new InspectorDOMStorageAgent(instrumentingAgents, state));
+    return adoptPtr(
+        new InspectorDOMStorageAgent(instrumentingAgents, pageAgent, state));
   }
   ~InspectorDOMStorageAgent();
 
   virtual void setFrontend(InspectorFrontend*);
   virtual void clearFrontend();
-  void restore();
-
-  void clearResources();
 
   // Called from the front-end.
   virtual void enable(ErrorString*);
   virtual void disable(ErrorString*);
-  virtual void getDOMStorageEntries(
+  virtual void getDOMStorageItems(
       ErrorString*,
-      const String& storageId,
-      RefPtr<TypeBuilder::Array<TypeBuilder::Array<String>>>& entries);
+      const RefPtr<InspectorObject>& storageId,
+      RefPtr<TypeBuilder::Array<TypeBuilder::Array<String>>>& items);
   virtual void setDOMStorageItem(ErrorString*,
-                                 const String& storageId,
+                                 const RefPtr<InspectorObject>& storageId,
                                  const String& key,
-                                 const String& value,
-                                 bool* success);
+                                 const String& value);
   virtual void removeDOMStorageItem(ErrorString*,
-                                    const String& storageId,
-                                    const String& key,
-                                    bool* success);
+                                    const RefPtr<InspectorObject>& storageId,
+                                    const String& key);
 
   // Called from the injected script.
   String storageId(Storage*);
-  String storageId(SecurityOrigin*, bool isLocalStorage);
+  PassRefPtr<TypeBuilder::DOMStorage::StorageId> storageId(SecurityOrigin*,
+                                                           bool isLocalStorage);
 
   // Called from InspectorInstrumentation
-  void didUseDOMStorage(StorageArea*, bool isLocalStorage, Frame*);
   void didDispatchDOMStorageEvent(const String& key,
                                   const String& oldValue,
                                   const String& newValue,
@@ -99,16 +96,17 @@ class InspectorDOMStorageAgent
   virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
  private:
-  InspectorDOMStorageAgent(InstrumentingAgents*, InspectorCompositeState*);
+  InspectorDOMStorageAgent(InstrumentingAgents*,
+                           InspectorPageAgent*,
+                           InspectorCompositeState*);
 
-  InspectorDOMStorageResource* getDOMStorageResourceForId(
-      const String& storageId);
+  bool isEnabled() const;
+  PassRefPtr<StorageArea> findStorageArea(ErrorString*,
+                                          const RefPtr<InspectorObject>&,
+                                          Frame*&);
 
-  typedef HashMap<String, RefPtr<InspectorDOMStorageResource>>
-      DOMStorageResourcesMap;
-  DOMStorageResourcesMap m_resources;
+  InspectorPageAgent* m_pageAgent;
   InspectorFrontend* m_frontend;
-  bool m_enabled;
 };
 
 }  // namespace WebCore
