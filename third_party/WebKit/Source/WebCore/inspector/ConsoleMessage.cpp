@@ -199,6 +199,10 @@ static TypeBuilder::Console::ConsoleMessage::Type::Enum messageTypeValue(
       return TypeBuilder::Console::ConsoleMessage::Type::Assert;
     case TimingMessageType:
       return TypeBuilder::Console::ConsoleMessage::Type::Timing;
+    case ProfileMessageType:
+      return TypeBuilder::Console::ConsoleMessage::Type::Profile;
+    case ProfileEndMessageType:
+      return TypeBuilder::Console::ConsoleMessage::Type::ProfileEnd;
   }
   return TypeBuilder::Console::ConsoleMessage::Type::Log;
 }
