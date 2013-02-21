@@ -1273,7 +1273,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     } else
       childCrossAxisMarginBoxExtent =
           crossAxisExtentForChild(child) + crossAxisMarginExtentForChild(child);
-    if (!isColumnFlow() && style()->logicalHeight().isAuto())
+    if (!isColumnFlow())
       setLogicalHeight(std::max(
           logicalHeight(),
           crossAxisOffset + flowAwareBorderAfter() + flowAwarePaddingAfter() +
