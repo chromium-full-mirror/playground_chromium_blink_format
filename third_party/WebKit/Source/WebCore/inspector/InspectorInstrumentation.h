@@ -432,7 +432,8 @@ class InspectorInstrumentation {
   static void didCreateWebSocket(Document*,
                                  unsigned long identifier,
                                  const KURL& requestURL,
-                                 const KURL& documentURL);
+                                 const KURL& documentURL,
+                                 const String& protocol);
   static void willSendWebSocketHandshakeRequest(
       Document*,
       unsigned long identifier,
@@ -864,17 +865,22 @@ class InspectorInstrumentation {
   static void didCreateWebSocketImpl(InstrumentingAgents*,
                                      unsigned long identifier,
                                      const KURL& requestURL,
-                                     const KURL& documentURL);
+                                     const KURL& documentURL,
+                                     const String& protocol,
+                                     Document*);
   static void willSendWebSocketHandshakeRequestImpl(
       InstrumentingAgents*,
       unsigned long identifier,
-      const WebSocketHandshakeRequest&);
+      const WebSocketHandshakeRequest&,
+      Document*);
   static void didReceiveWebSocketHandshakeResponseImpl(
       InstrumentingAgents*,
       unsigned long identifier,
-      const WebSocketHandshakeResponse&);
+      const WebSocketHandshakeResponse&,
+      Document*);
   static void didCloseWebSocketImpl(InstrumentingAgents*,
-                                    unsigned long identifier);
+                                    unsigned long identifier,
+                                    Document*);
   static void didReceiveWebSocketFrameImpl(InstrumentingAgents*,
                                            unsigned long identifier,
                                            const WebSocketFrame&);
@@ -2467,17 +2473,19 @@ inline void InspectorInstrumentation::didCreateWebSocket(
     Document* document,
     unsigned long identifier,
     const KURL& requestURL,
-    const KURL& documentURL) {
+    const KURL& documentURL,
+    const String& protocol) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     didCreateWebSocketImpl(instrumentingAgents, identifier, requestURL,
-                           documentURL);
+                           documentURL, protocol, document);
 #else
   UNUSED_PARAM(document);
   UNUSED_PARAM(identifier);
   UNUSED_PARAM(requestURL);
   UNUSED_PARAM(documentURL);
+  UNUSED_PARAM(protocol);
 #endif
 }
 
@@ -2489,7 +2497,7 @@ inline void InspectorInstrumentation::willSendWebSocketHandshakeRequest(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     willSendWebSocketHandshakeRequestImpl(instrumentingAgents, identifier,
-                                          request);
+                                          request, document);
 #else
   UNUSED_PARAM(document);
   UNUSED_PARAM(identifier);
@@ -2505,7 +2513,7 @@ inline void InspectorInstrumentation::didReceiveWebSocketHandshakeResponse(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     didReceiveWebSocketHandshakeResponseImpl(instrumentingAgents, identifier,
-                                             response);
+                                             response, document);
 #else
   UNUSED_PARAM(document);
   UNUSED_PARAM(identifier);
@@ -2519,7 +2527,7 @@ inline void InspectorInstrumentation::didCloseWebSocket(
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
-    didCloseWebSocketImpl(instrumentingAgents, identifier);
+    didCloseWebSocketImpl(instrumentingAgents, identifier, document);
 #else
   UNUSED_PARAM(document);
   UNUSED_PARAM(identifier);

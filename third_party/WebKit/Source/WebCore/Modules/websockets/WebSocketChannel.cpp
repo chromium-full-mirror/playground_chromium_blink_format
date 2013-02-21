@@ -109,7 +109,7 @@ void WebSocketChannel::connect(const KURL& url, const String& protocol) {
         m_deflateFramer.createExtensionProcessor());
   if (m_identifier)
     InspectorInstrumentation::didCreateWebSocket(m_document, m_identifier, url,
-                                                 m_document->url());
+                                                 m_document->url(), protocol);
   ref();
   m_handle = SocketStreamHandle::create(m_handshake->url(), this);
 }
