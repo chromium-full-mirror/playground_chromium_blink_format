@@ -80,8 +80,19 @@ class RenderGrid : public RenderBlock {
       Vector<GridTrack>& columnTracks,
       Vector<GridTrack>& rowTracks,
       LayoutUnit& availableLogicalSpace);
+
   void insertItemIntoGrid(RenderBox*, size_t rowTrack, size_t columnTrack);
   void placeItemsOnGrid();
+  void placeSpecifiedMajorAxisItemsOnGrid(Vector<RenderBox*>);
+  void placeAutoMajorAxisItemsOnGrid(Vector<RenderBox*>);
+  void placeAutoMajorAxisItemOnGrid(RenderBox*);
+  const GridPosition& autoPlacementMajorAxisPositionForChild(
+      const RenderBox*) const;
+  const GridPosition& autoPlacementMinorAxisPositionForChild(
+      const RenderBox*) const;
+  TrackSizingDirection autoPlacementMajorAxisDirection() const;
+  TrackSizingDirection autoPlacementMinorAxisDirection() const;
+
   void layoutGridItems();
   void clearGrid();
 
