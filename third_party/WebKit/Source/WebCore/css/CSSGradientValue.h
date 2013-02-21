@@ -28,6 +28,7 @@
 
 #include "CSSImageGeneratorValue.h"
 #include "CSSPrimitiveValue.h"
+#include "StyleResolver.h"
 #include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
 
@@ -88,7 +89,8 @@ class CSSGradientValue : public CSSImageGeneratorValue {
   bool knownToBeOpaque(const RenderObject*) const;
 
   void loadSubimages(CachedResourceLoader*) {}
-  PassRefPtr<CSSGradientValue> gradientWithStylesResolved(StyleResolver*);
+  PassRefPtr<CSSGradientValue> gradientWithStylesResolved(
+      StyleResolver::State&);
 
  protected:
   CSSGradientValue(ClassType classType,

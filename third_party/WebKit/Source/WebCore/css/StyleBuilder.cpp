@@ -46,7 +46,6 @@
 #include "RenderStyle.h"
 #include "RenderView.h"
 #include "Settings.h"
-#include "StyleResolver.h"
 #include <wtf/StdLibExtras.h>
 #include <wtf/UnusedParam.h>
 
@@ -69,49 +68,49 @@ class ApplyPropertyExpanding {
  public:
   template <CSSPropertyID id>
   static inline void applyInheritValue(CSSPropertyID propertyID,
-                                       StyleResolver* styleResolver) {
+                                       StyleResolver::State& state) {
     if (id == CSSPropertyInvalid)
       return;
 
     const StyleBuilder& table = StyleBuilder::sharedStyleBuilder();
     const PropertyHandler& handler = table.propertyHandler(id);
     if (handler.isValid())
-      handler.applyInheritValue(propertyID, styleResolver);
+      handler.applyInheritValue(propertyID, state);
   }
 
   static void applyInheritValue(CSSPropertyID propertyID,
-                                StyleResolver* styleResolver) {
-    applyInheritValue<one>(propertyID, styleResolver);
-    applyInheritValue<two>(propertyID, styleResolver);
-    applyInheritValue<three>(propertyID, styleResolver);
-    applyInheritValue<four>(propertyID, styleResolver);
-    applyInheritValue<five>(propertyID, styleResolver);
+                                StyleResolver::State& state) {
+    applyInheritValue<one>(propertyID, state);
+    applyInheritValue<two>(propertyID, state);
+    applyInheritValue<three>(propertyID, state);
+    applyInheritValue<four>(propertyID, state);
+    applyInheritValue<five>(propertyID, state);
   }
 
   template <CSSPropertyID id>
   static inline void applyInitialValue(CSSPropertyID propertyID,
-                                       StyleResolver* styleResolver) {
+                                       StyleResolver::State& state) {
     if (id == CSSPropertyInvalid)
       return;
 
     const StyleBuilder& table = StyleBuilder::sharedStyleBuilder();
     const PropertyHandler& handler = table.propertyHandler(id);
     if (handler.isValid())
-      handler.applyInitialValue(propertyID, styleResolver);
+      handler.applyInitialValue(propertyID, state);
   }
 
   static void applyInitialValue(CSSPropertyID propertyID,
-                                StyleResolver* styleResolver) {
-    applyInitialValue<one>(propertyID, styleResolver);
-    applyInitialValue<two>(propertyID, styleResolver);
-    applyInitialValue<three>(propertyID, styleResolver);
-    applyInitialValue<four>(propertyID, styleResolver);
-    applyInitialValue<five>(propertyID, styleResolver);
+                                StyleResolver::State& state) {
+    applyInitialValue<one>(propertyID, state);
+    applyInitialValue<two>(propertyID, state);
+    applyInitialValue<three>(propertyID, state);
+    applyInitialValue<four>(propertyID, state);
+    applyInitialValue<five>(propertyID, state);
   }
 
   template <CSSPropertyID id>
   static inline void applyValue(CSSPropertyID propertyID,
-                                StyleResolver* styleResolver,
+                                StyleResolver::State& state,
                                 CSSValue* value) {
     if (id == CSSPropertyInvalid)
       return;
@@ -119,20 +118,20 @@ class ApplyPropertyExpanding {
     const StyleBuilder& table = StyleBuilder::sharedStyleBuilder();
     const PropertyHandler& handler = table.propertyHandler(id);
     if (handler.isValid())
-      handler.applyValue(propertyID, styleResolver, value);
+      handler.applyValue(propertyID, state, value);
   }
 
   static void applyValue(CSSPropertyID propertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!expandValue)
       return;
 
-    applyValue<one>(propertyID, styleResolver, value);
-    applyValue<two>(propertyID, styleResolver, value);
-    applyValue<three>(propertyID, styleResolver, value);
-    applyValue<four>(propertyID, styleResolver, value);
-    applyValue<five>(propertyID, styleResolver, value);
+    applyValue<one>(propertyID, state, value);
+    applyValue<two>(propertyID, state, value);
+    applyValue<three>(propertyID, state, value);
+    applyValue<four>(propertyID, state, value);
+    applyValue<five>(propertyID, state, value);
   }
   static PropertyHandler createHandler() {
     return PropertyHandler(&applyInheritValue, &applyInitialValue, &applyValue);
@@ -154,13 +153,13 @@ class ApplyPropertyDefaultBase {
     return (style->*getterFunction)();
   }
   static InitialType initial() { return (*initialFunction)(); }
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    setValue(styleResolver->style(), value(styleResolver->parentStyle()));
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    setValue(state.style(), value(state.parentStyle()));
   }
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    setValue(styleResolver->style(), initial());
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    setValue(state.style(), initial());
   }
-  static void applyValue(CSSPropertyID, StyleResolver*, CSSValue*) {}
+  static void applyValue(CSSPropertyID, StyleResolver::State&, CSSValue*) {}
   static PropertyHandler createHandler() {
     return PropertyHandler(&applyInheritValue, &applyInitialValue, &applyValue);
   }
@@ -178,10 +177,10 @@ class ApplyPropertyDefault {
     (style->*setterFunction)(value);
   }
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (value->isPrimitiveValue())
-      setValue(styleResolver->style(), *static_cast<CSSPrimitiveValue*>(value));
+      setValue(state.style(), *static_cast<CSSPrimitiveValue*>(value));
   }
   static PropertyHandler createHandler() {
     PropertyHandler handler =
@@ -204,17 +203,17 @@ class ApplyPropertyNumber {
     (style->*setterFunction)(value);
   }
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
     if (primitiveValue->getIdent() == idMapsToMinusOne)
-      setValue(styleResolver->style(), -1);
+      setValue(state.style(), -1);
     else
-      setValue(styleResolver->style(), primitiveValue->getValue<NumberType>(
-                                           CSSPrimitiveValue::CSS_NUMBER));
+      setValue(state.style(), primitiveValue->getValue<NumberType>(
+                                  CSSPrimitiveValue::CSS_NUMBER));
   }
   static PropertyHandler createHandler() {
     PropertyHandler handler =
@@ -233,10 +232,10 @@ template <StyleImage* (RenderStyle::*getterFunction)() const,
 class ApplyPropertyStyleImage {
  public:
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
-    (styleResolver->style()->*setterFunction)(
-        styleResolver->styleImage(property, value));
+    (state.style()->*setterFunction)(
+        StyleResolver::styleImage(state, property, value));
   }
   static PropertyHandler createHandler() {
     PropertyHandler handler =
@@ -267,33 +266,32 @@ class ApplyPropertyAuto {
   }
   static void setAuto(RenderStyle* style) { (style->*setAutoFunction)(); }
 
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    if (hasAuto(styleResolver->parentStyle()))
-      setAuto(styleResolver->style());
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    if (hasAuto(state.parentStyle()))
+      setAuto(state.style());
     else
-      setValue(styleResolver->style(), value(styleResolver->parentStyle()));
+      setValue(state.style(), value(state.parentStyle()));
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    setAuto(styleResolver->style());
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    setAuto(state.style());
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
     if (primitiveValue->getIdent() == autoIdentity)
-      setAuto(styleResolver->style());
+      setAuto(state.style());
     else if (valueType == Number)
-      setValue(styleResolver->style(), *primitiveValue);
+      setValue(state.style(), *primitiveValue);
     else if (valueType == ComputeLength)
-      setValue(styleResolver->style(),
-               primitiveValue->computeLength<T>(
-                   styleResolver->style(), styleResolver->rootElementStyle(),
-                   styleResolver->style()->effectiveZoom()));
+      setValue(state.style(), primitiveValue->computeLength<T>(
+                                  state.style(), state.rootElementStyle(),
+                                  state.style()->effectiveZoom()));
   }
 
   static PropertyHandler createHandler() {
@@ -303,33 +301,32 @@ class ApplyPropertyAuto {
 
 class ApplyPropertyClip {
  private:
-  static Length convertToLength(StyleResolver* styleResolver,
+  static Length convertToLength(StyleResolver::State& state,
                                 CSSPrimitiveValue* value) {
     return value->convertToLength<FixedIntegerConversion | PercentConversion |
                                   FractionConversion | AutoConversion>(
-        styleResolver->style(), styleResolver->rootElementStyle(),
-        styleResolver->style()->effectiveZoom());
+        state.style(), state.rootElementStyle(),
+        state.style()->effectiveZoom());
   }
 
  public:
   static void applyInheritValue(CSSPropertyID propertyID,
-                                StyleResolver* styleResolver) {
-    RenderStyle* parentStyle = styleResolver->parentStyle();
+                                StyleResolver::State& state) {
+    RenderStyle* parentStyle = state.parentStyle();
     if (!parentStyle->hasClip())
-      return applyInitialValue(propertyID, styleResolver);
-    styleResolver->style()->setClip(
-        parentStyle->clipTop(), parentStyle->clipRight(),
-        parentStyle->clipBottom(), parentStyle->clipLeft());
-    styleResolver->style()->setHasClip(true);
+      return applyInitialValue(propertyID, state);
+    state.style()->setClip(parentStyle->clipTop(), parentStyle->clipRight(),
+                           parentStyle->clipBottom(), parentStyle->clipLeft());
+    state.style()->setHasClip(true);
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    styleResolver->style()->setClip(Length(), Length(), Length(), Length());
-    styleResolver->style()->setHasClip(false);
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    state.style()->setClip(Length(), Length(), Length(), Length());
+    state.style()->setHasClip(false);
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
@@ -337,15 +334,15 @@ class ApplyPropertyClip {
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
 
     if (Rect* rect = primitiveValue->getRectValue()) {
-      Length top = convertToLength(styleResolver, rect->top());
-      Length right = convertToLength(styleResolver, rect->right());
-      Length bottom = convertToLength(styleResolver, rect->bottom());
-      Length left = convertToLength(styleResolver, rect->left());
-      styleResolver->style()->setClip(top, right, bottom, left);
-      styleResolver->style()->setHasClip(true);
+      Length top = convertToLength(state, rect->top());
+      Length right = convertToLength(state, rect->right());
+      Length bottom = convertToLength(state, rect->bottom());
+      Length left = convertToLength(state, rect->left());
+      state.style()->setClip(top, right, bottom, left);
+      state.style()->setHasClip(true);
     } else if (primitiveValue->getIdent() == CSSValueAuto) {
-      styleResolver->style()->setClip(Length(), Length(), Length(), Length());
-      styleResolver->style()->setHasClip(false);
+      state.style()->setClip(Length(), Length(), Length(), Length());
+      state.style()->setHasClip(false);
     }
   }
 
@@ -367,22 +364,21 @@ template <ColorInherit inheritColorFromParent,
           Color (*initialFunction)() = &defaultInitialColor>
 class ApplyPropertyColor {
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
     // Visited link style can never explicitly inherit from parent visited link
     // style so no separate getters are needed.
-    Color color = (styleResolver->parentStyle()->*getterFunction)();
-    applyColorValue(styleResolver,
-                    color.isValid()
-                        ? color
-                        : (styleResolver->parentStyle()->*defaultFunction)());
+    Color color = (state.parentStyle()->*getterFunction)();
+    applyColorValue(state, color.isValid()
+                               ? color
+                               : (state.parentStyle()->*defaultFunction)());
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    applyColorValue(styleResolver, initialFunction());
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    applyColorValue(state, initialFunction());
   }
 
   static void applyValue(CSSPropertyID propertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
@@ -390,24 +386,23 @@ class ApplyPropertyColor {
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
     if (inheritColorFromParent &&
         primitiveValue->getIdent() == CSSValueCurrentcolor)
-      applyInheritValue(propertyID, styleResolver);
+      applyInheritValue(propertyID, state);
     else {
-      if (styleResolver->applyPropertyToRegularStyle())
-        (styleResolver->style()->*setterFunction)(
-            styleResolver->colorFromPrimitiveValue(primitiveValue));
-      if (styleResolver->applyPropertyToVisitedLinkStyle())
-        (styleResolver->style()->*visitedLinkSetterFunction)(
-            styleResolver->colorFromPrimitiveValue(primitiveValue,
+      if (state.applyPropertyToRegularStyle())
+        (state.style()->*setterFunction)(
+            StyleResolver::colorFromPrimitiveValue(state, primitiveValue));
+      if (state.applyPropertyToVisitedLinkStyle())
+        (state.style()->*visitedLinkSetterFunction)(
+            StyleResolver::colorFromPrimitiveValue(state, primitiveValue,
                                                    /* forVisitedLink */ true));
     }
   }
 
-  static void applyColorValue(StyleResolver* styleResolver,
-                              const Color& color) {
-    if (styleResolver->applyPropertyToRegularStyle())
-      (styleResolver->style()->*setterFunction)(color);
-    if (styleResolver->applyPropertyToVisitedLinkStyle())
-      (styleResolver->style()->*visitedLinkSetterFunction)(color);
+  static void applyColorValue(StyleResolver::State& state, const Color& color) {
+    if (state.applyPropertyToRegularStyle())
+      (state.style()->*setterFunction)(color);
+    if (state.applyPropertyToVisitedLinkStyle())
+      (state.style()->*visitedLinkSetterFunction)(color);
   }
 
   static PropertyHandler createHandler() {
@@ -421,15 +416,13 @@ template <TextDirection (RenderStyle::*getterFunction)() const,
 class ApplyPropertyDirection {
  public:
   static void applyValue(CSSPropertyID propertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     ApplyPropertyDefault<TextDirection, getterFunction, TextDirection,
                          setterFunction, TextDirection,
-                         initialFunction>::applyValue(propertyID, styleResolver,
-                                                      value);
-    Element* element = styleResolver->element();
-    if (element &&
-        styleResolver->element() == element->document()->documentElement())
+                         initialFunction>::applyValue(propertyID, state, value);
+    Element* element = state.element();
+    if (element && state.element() == element->document()->documentElement())
       element->document()->setDirectionSetOnDocumentElement(true);
   }
 
@@ -466,7 +459,7 @@ class ApplyPropertyLength {
     (style->*setterFunction)(value);
   }
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
@@ -474,46 +467,45 @@ class ApplyPropertyLength {
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
     if (noneEnabled && primitiveValue->getIdent() == CSSValueNone) {
       if (noneUndefined)
-        setValue(styleResolver->style(), Length(Undefined));
+        setValue(state.style(), Length(Undefined));
       else
-        setValue(styleResolver->style(), Length());
+        setValue(state.style(), Length());
     }
     if (legacyIntrinsicEnabled) {
       if (primitiveValue->getIdent() == CSSValueIntrinsic)
-        setValue(styleResolver->style(), Length(Intrinsic));
+        setValue(state.style(), Length(Intrinsic));
       else if (primitiveValue->getIdent() == CSSValueMinIntrinsic)
-        setValue(styleResolver->style(), Length(MinIntrinsic));
+        setValue(state.style(), Length(MinIntrinsic));
     }
     if (intrinsicEnabled) {
       if (primitiveValue->getIdent() == CSSValueWebkitMinContent)
-        setValue(styleResolver->style(), Length(MinContent));
+        setValue(state.style(), Length(MinContent));
       else if (primitiveValue->getIdent() == CSSValueWebkitMaxContent)
-        setValue(styleResolver->style(), Length(MaxContent));
+        setValue(state.style(), Length(MaxContent));
       else if (primitiveValue->getIdent() == CSSValueWebkitFillAvailable)
-        setValue(styleResolver->style(), Length(FillAvailable));
+        setValue(state.style(), Length(FillAvailable));
       else if (primitiveValue->getIdent() == CSSValueWebkitFitContent)
-        setValue(styleResolver->style(), Length(FitContent));
+        setValue(state.style(), Length(FitContent));
     }
 
     if (autoEnabled && primitiveValue->getIdent() == CSSValueAuto)
-      setValue(styleResolver->style(), Length());
+      setValue(state.style(), Length());
     else if (primitiveValue->isLength()) {
       Length length = primitiveValue->computeLength<Length>(
-          styleResolver->style(), styleResolver->rootElementStyle(),
-          styleResolver->style()->effectiveZoom());
+          state.style(), state.rootElementStyle(),
+          state.style()->effectiveZoom());
       length.setQuirk(primitiveValue->isQuirkValue());
-      setValue(styleResolver->style(), length);
+      setValue(state.style(), length);
     } else if (primitiveValue->isPercentage())
-      setValue(styleResolver->style(),
+      setValue(state.style(),
                Length(primitiveValue->getDoubleValue(), Percent));
     else if (primitiveValue->isCalculatedPercentageWithLength())
-      setValue(styleResolver->style(),
+      setValue(state.style(),
                Length(primitiveValue->cssCalcValue()->toCalcValue(
-                   styleResolver->style(), styleResolver->rootElementStyle(),
-                   styleResolver->style()->effectiveZoom())));
+                   state.style(), state.rootElementStyle(),
+                   state.style()->effectiveZoom())));
     else if (primitiveValue->isViewportPercentageLength())
-      setValue(styleResolver->style(),
-               primitiveValue->viewportPercentageLength());
+      setValue(state.style(), primitiveValue->viewportPercentageLength());
   }
 
   static PropertyHandler createHandler() {
@@ -540,7 +532,7 @@ class ApplyPropertyString {
     (style->*setterFunction)(value);
   }
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
@@ -549,9 +541,9 @@ class ApplyPropertyString {
          primitiveValue->getIdent() == CSSValueNone) ||
         (identBehavior == MapAutoToNull &&
          primitiveValue->getIdent() == CSSValueAuto))
-      setValue(styleResolver->style(), nullAtom);
+      setValue(state.style(), nullAtom);
     else
-      setValue(styleResolver->style(), primitiveValue->getStringValue());
+      setValue(state.style(), primitiveValue->getStringValue());
   }
   static PropertyHandler createHandler() {
     PropertyHandler handler = ApplyPropertyDefaultBase<
@@ -571,7 +563,7 @@ class ApplyPropertyBorderRadius {
     (style->*setterFunction)(value);
   }
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
@@ -589,24 +581,24 @@ class ApplyPropertyBorderRadius {
       radiusWidth = pair->first()->viewportPercentageLength();
     else if (pair->first()->isCalculatedPercentageWithLength())
       radiusWidth = Length((pair->first()->cssCalcValue()->toCalcValue(
-          styleResolver->style(), styleResolver->rootElementStyle(),
-          styleResolver->style()->effectiveZoom())));
+          state.style(), state.rootElementStyle(),
+          state.style()->effectiveZoom())));
     else
       radiusWidth = pair->first()->computeLength<Length>(
-          styleResolver->style(), styleResolver->rootElementStyle(),
-          styleResolver->style()->effectiveZoom());
+          state.style(), state.rootElementStyle(),
+          state.style()->effectiveZoom());
     if (pair->second()->isPercentage())
       radiusHeight = Length(pair->second()->getDoubleValue(), Percent);
     else if (pair->second()->isViewportPercentageLength())
       radiusHeight = pair->second()->viewportPercentageLength();
     else if (pair->second()->isCalculatedPercentageWithLength())
       radiusHeight = Length((pair->second()->cssCalcValue()->toCalcValue(
-          styleResolver->style(), styleResolver->rootElementStyle(),
-          styleResolver->style()->effectiveZoom())));
+          state.style(), state.rootElementStyle(),
+          state.style()->effectiveZoom())));
     else
       radiusHeight = pair->second()->computeLength<Length>(
-          styleResolver->style(), styleResolver->rootElementStyle(),
-          styleResolver->style()->effectiveZoom());
+          state.style(), state.rootElementStyle(),
+          state.style()->effectiveZoom());
     int width = radiusWidth.value();
     int height = radiusHeight.value();
     if (width < 0 || height < 0)
@@ -617,7 +609,7 @@ class ApplyPropertyBorderRadius {
       radiusWidth = radiusHeight;  // Null out the other value.
 
     LengthSize size(radiusWidth, radiusHeight);
-    setValue(styleResolver->style(), size);
+    setValue(state.style(), size);
   }
   static PropertyHandler createHandler() {
     PropertyHandler handler =
@@ -658,11 +650,10 @@ template <
         CSSToStyleMap::*mapFillFunction)(CSSPropertyID, FillLayer*, CSSValue*)>
 class ApplyPropertyFillLayer {
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    FillLayer* currChild = (styleResolver->style()->*accessLayersFunction)();
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    FillLayer* currChild = (state.style()->*accessLayersFunction)();
     FillLayer* prevChild = 0;
-    const FillLayer* currParent =
-        (styleResolver->parentStyle()->*layersFunction)();
+    const FillLayer* currParent = (state.parentStyle()->*layersFunction)();
     while (currParent && (currParent->*testFunction)()) {
       if (!currChild) {
         /* Need to make a new layer.*/
@@ -682,8 +673,8 @@ class ApplyPropertyFillLayer {
     }
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    FillLayer* currChild = (styleResolver->style()->*accessLayersFunction)();
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    FillLayer* currChild = (state.style()->*accessLayersFunction)();
     (currChild->*setFunction)((*initialFunction)(fillLayerType));
     for (currChild = currChild->next(); currChild;
          currChild = currChild->next())
@@ -691,10 +682,11 @@ class ApplyPropertyFillLayer {
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
-    FillLayer* currChild = (styleResolver->style()->*accessLayersFunction)();
+    FillLayer* currChild = (state.style()->*accessLayersFunction)();
     FillLayer* prevChild = 0;
+    CSSToStyleMap styleMap(state);
     if (value->isValueList()
 #if ENABLE(CSS_IMAGE_SET)
         && !value->isImageSetValue()
@@ -709,14 +701,13 @@ class ApplyPropertyFillLayer {
           currChild = new FillLayer(fillLayerType);
           prevChild->setNext(currChild);
         }
-        (styleResolver->styleMap()->*mapFillFunction)(
-            propertyId, currChild, valueList->itemWithoutBoundsCheck(i));
+        (styleMap.*mapFillFunction)(propertyId, currChild,
+                                    valueList->itemWithoutBoundsCheck(i));
         prevChild = currChild;
         currChild = currChild->next();
       }
     } else {
-      (styleResolver->styleMap()->*mapFillFunction)(propertyId, currChild,
-                                                    value);
+      (styleMap.*mapFillFunction)(propertyId, currChild, value);
       currChild = currChild->next();
     }
     while (currChild) {
@@ -747,7 +738,7 @@ class ApplyPropertyComputeLength {
     (style->*setterFunction)(value);
   }
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     // note: CSSPropertyLetter/WordSpacing right now sets to zero if it's not a
     // primitive value for some reason...
@@ -767,18 +758,18 @@ class ApplyPropertyComputeLength {
     } else if (thicknessEnabled && ident == CSSValueThick) {
       length = 5;
     } else if (ident == CSSValueInvalid) {
-      float zoom = (svgZoomEnabled && styleResolver->useSVGZoomRules())
+      float zoom = (svgZoomEnabled && state.useSVGZoomRules())
                        ? 1.0f
-                       : styleResolver->style()->effectiveZoom();
+                       : state.style()->effectiveZoom();
 
       // Any original result that was >= 1 should not be allowed to fall below
       // 1.
       // This keeps border lines from vanishing.
-      length = primitiveValue->computeLength<T>(
-          styleResolver->style(), styleResolver->rootElementStyle(), zoom);
+      length = primitiveValue->computeLength<T>(state.style(),
+                                                state.rootElementStyle(), zoom);
       if (zoom < 1.0f && length < 1.0) {
         T originalLength = primitiveValue->computeLength<T>(
-            styleResolver->style(), styleResolver->rootElementStyle(), 1.0);
+            state.style(), state.rootElementStyle(), 1.0);
         if (originalLength >= 1.0)
           length = 1.0;
       }
@@ -788,7 +779,7 @@ class ApplyPropertyComputeLength {
       length = 0;
     }
 
-    setValue(styleResolver->style(), length);
+    setValue(state.style(), length);
   }
   static PropertyHandler createHandler() {
     PropertyHandler handler =
@@ -805,28 +796,28 @@ template <typename T,
           T initialValue>
 class ApplyPropertyFont {
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    FontDescription fontDescription = styleResolver->fontDescription();
-    (fontDescription.*setterFunction)(
-        (styleResolver->parentFontDescription().*getterFunction)());
-    styleResolver->setFontDescription(fontDescription);
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    FontDescription fontDescription = state.fontDescription();
+    (fontDescription.*
+     setterFunction)((state.parentFontDescription().*getterFunction)());
+    state.setFontDescription(fontDescription);
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    FontDescription fontDescription = styleResolver->fontDescription();
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    FontDescription fontDescription = state.fontDescription();
     (fontDescription.*setterFunction)(initialValue);
-    styleResolver->setFontDescription(fontDescription);
+    state.setFontDescription(fontDescription);
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
-    FontDescription fontDescription = styleResolver->fontDescription();
+    FontDescription fontDescription = state.fontDescription();
     (fontDescription.*setterFunction)(*primitiveValue);
-    styleResolver->setFontDescription(fontDescription);
+    state.setFontDescription(fontDescription);
   }
 
   static PropertyHandler createHandler() {
@@ -855,55 +846,53 @@ class ApplyPropertyFontSize {
   }
 
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    float size =
-        styleResolver->parentStyle()->fontDescription().specifiedSize();
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    float size = state.parentStyle()->fontDescription().specifiedSize();
 
     if (size < 0)
       return;
 
-    FontDescription fontDescription = styleResolver->style()->fontDescription();
+    FontDescription fontDescription = state.style()->fontDescription();
     fontDescription.setKeywordSize(
-        styleResolver->parentStyle()->fontDescription().keywordSize());
-    styleResolver->setFontSize(fontDescription, size);
-    styleResolver->setFontDescription(fontDescription);
+        state.parentStyle()->fontDescription().keywordSize());
+    StyleResolver::setFontSize(state, fontDescription, size);
+    state.setFontDescription(fontDescription);
     return;
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    FontDescription fontDescription = styleResolver->style()->fontDescription();
-    float size = styleResolver->fontSizeForKeyword(
-        styleResolver->document(), CSSValueMedium,
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    FontDescription fontDescription = state.style()->fontDescription();
+    float size = StyleResolver::fontSizeForKeyword(
+        state.document(), CSSValueMedium,
         fontDescription.useFixedDefaultSize());
 
     if (size < 0)
       return;
 
     fontDescription.setKeywordSize(CSSValueMedium - CSSValueXxSmall + 1);
-    styleResolver->setFontSize(fontDescription, size);
-    styleResolver->setFontDescription(fontDescription);
+    StyleResolver::setFontSize(state, fontDescription, size);
+    state.setFontDescription(fontDescription);
     return;
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
 
-    FontDescription fontDescription = styleResolver->style()->fontDescription();
+    FontDescription fontDescription = state.style()->fontDescription();
     fontDescription.setKeywordSize(0);
     float parentSize = 0;
     bool parentIsAbsoluteSize = false;
     float size = 0;
 
-    if (styleResolver->parentStyle()) {
-      parentSize =
-          styleResolver->parentStyle()->fontDescription().specifiedSize();
+    if (state.parentStyle()) {
+      parentSize = state.parentStyle()->fontDescription().specifiedSize();
       parentIsAbsoluteSize =
-          styleResolver->parentStyle()->fontDescription().isAbsoluteSize();
+          state.parentStyle()->fontDescription().isAbsoluteSize();
     }
 
     if (int ident = primitiveValue->getIdent()) {
@@ -917,9 +906,8 @@ class ApplyPropertyFontSize {
         case CSSValueXLarge:
         case CSSValueXxLarge:
         case CSSValueWebkitXxxLarge:
-          size = styleResolver->fontSizeForKeyword(
-              styleResolver->document(), ident,
-              fontDescription.useFixedDefaultSize());
+          size = StyleResolver::fontSizeForKeyword(
+              state.document(), ident, fontDescription.useFixedDefaultSize());
           fontDescription.setKeywordSize(ident - CSSValueXxSmall + 1);
           break;
         case CSSValueLarger:
@@ -942,18 +930,16 @@ class ApplyPropertyFontSize {
             primitiveValue->isFontRelativeLength()));
       if (primitiveValue->isLength())
         size = primitiveValue->computeLength<float>(
-            styleResolver->parentStyle(), styleResolver->rootElementStyle(),
-            1.0, true);
+            state.parentStyle(), state.rootElementStyle(), 1.0, true);
       else if (primitiveValue->isPercentage())
         size = (primitiveValue->getFloatValue() * parentSize) / 100.0f;
       else if (primitiveValue->isCalculatedPercentageWithLength())
         size = primitiveValue->cssCalcValue()
-                   ->toCalcValue(styleResolver->parentStyle(),
-                                 styleResolver->rootElementStyle())
+                   ->toCalcValue(state.parentStyle(), state.rootElementStyle())
                    ->evaluate(parentSize);
       else if (primitiveValue->isViewportPercentageLength())
         size = valueForLength(primitiveValue->viewportPercentageLength(), 0,
-                              styleResolver->document()->renderView());
+                              state.document()->renderView());
       else
         return;
     }
@@ -966,8 +952,8 @@ class ApplyPropertyFontSize {
     // Cap font size here to make sure that doesn't happen.
     size = min(maximumAllowedFontSize, size);
 
-    styleResolver->setFontSize(fontDescription, size);
-    styleResolver->setFontDescription(fontDescription);
+    StyleResolver::setFontSize(state, fontDescription, size);
+    state.setFontDescription(fontDescription);
     return;
   }
 
@@ -979,12 +965,12 @@ class ApplyPropertyFontSize {
 class ApplyPropertyFontWeight {
  public:
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
-    FontDescription fontDescription = styleResolver->fontDescription();
+    FontDescription fontDescription = state.fontDescription();
     switch (primitiveValue->getIdent()) {
       case CSSValueInvalid:
         ASSERT_NOT_REACHED();
@@ -998,7 +984,7 @@ class ApplyPropertyFontWeight {
       default:
         fontDescription.setWeight(*primitiveValue);
     }
-    styleResolver->setFontDescription(fontDescription);
+    state.setFontDescription(fontDescription);
   }
   static PropertyHandler createHandler() {
     PropertyHandler handler =
@@ -1012,10 +998,10 @@ class ApplyPropertyFontWeight {
 
 class ApplyPropertyFontVariantLigatures {
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
     const FontDescription& parentFontDescription =
-        styleResolver->parentFontDescription();
-    FontDescription fontDescription = styleResolver->fontDescription();
+        state.parentFontDescription();
+    FontDescription fontDescription = state.fontDescription();
 
     fontDescription.setCommonLigaturesState(
         parentFontDescription.commonLigaturesState());
@@ -1024,11 +1010,11 @@ class ApplyPropertyFontVariantLigatures {
     fontDescription.setHistoricalLigaturesState(
         parentFontDescription.historicalLigaturesState());
 
-    styleResolver->setFontDescription(fontDescription);
+    state.setFontDescription(fontDescription);
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    FontDescription fontDescription = styleResolver->fontDescription();
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    FontDescription fontDescription = state.fontDescription();
 
     fontDescription.setCommonLigaturesState(
         FontDescription::NormalLigaturesState);
@@ -1037,11 +1023,11 @@ class ApplyPropertyFontVariantLigatures {
     fontDescription.setHistoricalLigaturesState(
         FontDescription::NormalLigaturesState);
 
-    styleResolver->setFontDescription(fontDescription);
+    state.setFontDescription(fontDescription);
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     FontDescription::LigaturesState commonLigaturesState =
         FontDescription::NormalLigaturesState;
@@ -1095,11 +1081,11 @@ class ApplyPropertyFontVariantLigatures {
     }
 #endif
 
-    FontDescription fontDescription = styleResolver->fontDescription();
+    FontDescription fontDescription = state.fontDescription();
     fontDescription.setCommonLigaturesState(commonLigaturesState);
     fontDescription.setDiscretionaryLigaturesState(discretionaryLigaturesState);
     fontDescription.setHistoricalLigaturesState(historicalLigaturesState);
-    styleResolver->setFontDescription(fontDescription);
+    state.setFontDescription(fontDescription);
   }
 
   static PropertyHandler createHandler() {
@@ -1115,13 +1101,14 @@ template <BorderImageType borderImageType,
 class ApplyPropertyBorderImage {
  public:
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     NinePieceImage image;
     if (borderImageType == BorderMask)
       image.setMaskDefaults();
-    styleResolver->styleMap()->mapNinePieceImage(property, value, image);
-    (styleResolver->style()->*setterFunction)(image);
+    CSSToStyleMap styleMap(state);
+    styleMap.mapNinePieceImage(property, value, image);
+    (state.style()->*setterFunction)(image);
   }
 
   static PropertyHandler createHandler() {
@@ -1147,27 +1134,27 @@ class ApplyPropertyBorderImageModifier {
   }
 
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    NinePieceImage image(getValue(styleResolver->style()));
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    NinePieceImage image(getValue(state.style()));
     switch (modifier) {
       case Outset:
-        image.copyOutsetFrom(getValue(styleResolver->parentStyle()));
+        image.copyOutsetFrom(getValue(state.parentStyle()));
         break;
       case Repeat:
-        image.copyRepeatFrom(getValue(styleResolver->parentStyle()));
+        image.copyRepeatFrom(getValue(state.parentStyle()));
         break;
       case Slice:
-        image.copyImageSlicesFrom(getValue(styleResolver->parentStyle()));
+        image.copyImageSlicesFrom(getValue(state.parentStyle()));
         break;
       case Width:
-        image.copyBorderSlicesFrom(getValue(styleResolver->parentStyle()));
+        image.copyBorderSlicesFrom(getValue(state.parentStyle()));
         break;
     }
-    setValue(styleResolver->style(), image);
+    setValue(state.style(), image);
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    NinePieceImage image(getValue(styleResolver->style()));
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    NinePieceImage image(getValue(state.style()));
     switch (modifier) {
       case Outset:
         image.setOutset(LengthBox(0));
@@ -1196,30 +1183,29 @@ class ApplyPropertyBorderImageModifier {
                 : LengthBox());
         break;
     }
-    setValue(styleResolver->style(), image);
+    setValue(state.style(), image);
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
-    NinePieceImage image(getValue(styleResolver->style()));
+    NinePieceImage image(getValue(state.style()));
+    CSSToStyleMap styleMap(state);
     switch (modifier) {
       case Outset:
-        image.setOutset(
-            styleResolver->styleMap()->mapNinePieceImageQuad(value));
+        image.setOutset(styleMap.mapNinePieceImageQuad(value));
         break;
       case Repeat:
-        styleResolver->styleMap()->mapNinePieceImageRepeat(value, image);
+        styleMap.mapNinePieceImageRepeat(value, image);
         break;
       case Slice:
-        styleResolver->styleMap()->mapNinePieceImageSlice(value, image);
+        styleMap.mapNinePieceImageSlice(value, image);
         break;
       case Width:
-        image.setBorderSlices(
-            styleResolver->styleMap()->mapNinePieceImageQuad(value));
+        image.setBorderSlices(styleMap.mapNinePieceImageQuad(value));
         break;
     }
-    setValue(styleResolver->style(), image);
+    setValue(state.style(), image);
   }
 
   static PropertyHandler createHandler() {
@@ -1234,10 +1220,10 @@ template <CSSPropertyID id,
 class ApplyPropertyBorderImageSource {
  public:
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
-    (styleResolver->style()->*setterFunction)(
-        styleResolver->styleImage(id, value));
+    (state.style()->*setterFunction)(
+        StyleResolver::styleImage(state, id, value));
   }
   static PropertyHandler createHandler() {
     PropertyHandler handler =
@@ -1253,12 +1239,11 @@ enum CounterBehavior { Increment = 0, Reset };
 template <CounterBehavior counterBehavior>
 class ApplyPropertyCounter {
  public:
-  static void emptyFunction(CSSPropertyID, StyleResolver*) {}
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    CounterDirectiveMap& map =
-        styleResolver->style()->accessCounterDirectives();
+  static void emptyFunction(CSSPropertyID, StyleResolver::State&) {}
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    CounterDirectiveMap& map = state.style()->accessCounterDirectives();
     CounterDirectiveMap& parentMap =
-        styleResolver->parentStyle()->accessCounterDirectives();
+        state.parentStyle()->accessCounterDirectives();
 
     typedef CounterDirectiveMap::iterator Iterator;
     Iterator end = parentMap.end();
@@ -1273,15 +1258,14 @@ class ApplyPropertyCounter {
     }
   }
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isValueList())
       return;
 
     CSSValueList* list = static_cast<CSSValueList*>(value);
 
-    CounterDirectiveMap& map =
-        styleResolver->style()->accessCounterDirectives();
+    CounterDirectiveMap& map = state.style()->accessCounterDirectives();
     typedef CounterDirectiveMap::iterator Iterator;
 
     Iterator end = map.end();
@@ -1321,49 +1305,50 @@ class ApplyPropertyCounter {
 
 class ApplyPropertyCursor {
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    styleResolver->style()->setCursor(styleResolver->parentStyle()->cursor());
-    styleResolver->style()->setCursorList(
-        styleResolver->parentStyle()->cursors());
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    state.style()->setCursor(state.parentStyle()->cursor());
+    state.style()->setCursorList(state.parentStyle()->cursors());
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    styleResolver->style()->clearCursorList();
-    styleResolver->style()->setCursor(RenderStyle::initialCursor());
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    state.style()->clearCursorList();
+    state.style()->setCursor(RenderStyle::initialCursor());
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
-    styleResolver->style()->clearCursorList();
+    state.style()->clearCursorList();
     if (value->isValueList()) {
       CSSValueList* list = static_cast<CSSValueList*>(value);
       int len = list->length();
-      styleResolver->style()->setCursor(CURSOR_AUTO);
+      state.style()->setCursor(CURSOR_AUTO);
       for (int i = 0; i < len; i++) {
         CSSValue* item = list->itemWithoutBoundsCheck(i);
         if (item->isCursorImageValue()) {
           CSSCursorImageValue* image = static_cast<CSSCursorImageValue*>(item);
-          if (image->updateIfSVGCursorIsUsed(
-                  styleResolver->element()))  // Elements with SVG cursors are
-                                              // not allowed to share style.
-            styleResolver->style()->setUnique();
-          styleResolver->style()->addCursor(
-              styleResolver->styleImage(CSSPropertyCursor, image),
+          if (image->updateIfSVGCursorIsUsed(state.element()))  // Elements with
+                                                                // SVG cursors
+                                                                // are not
+                                                                // allowed to
+                                                                // share style.
+            state.style()->setUnique();
+          state.style()->addCursor(
+              StyleResolver::styleImage(state, CSSPropertyCursor, image),
               image->hotSpot());
         } else if (item->isPrimitiveValue()) {
           CSSPrimitiveValue* primitiveValue =
               static_cast<CSSPrimitiveValue*>(item);
           if (primitiveValue->isIdent())
-            styleResolver->style()->setCursor(*primitiveValue);
+            state.style()->setCursor(*primitiveValue);
         }
       }
     } else if (value->isPrimitiveValue()) {
       CSSPrimitiveValue* primitiveValue =
           static_cast<CSSPrimitiveValue*>(value);
       if (primitiveValue->isIdent() &&
-          styleResolver->style()->cursor() != ECursor(*primitiveValue))
-        styleResolver->style()->setCursor(*primitiveValue);
+          state.style()->cursor() != ECursor(*primitiveValue))
+        state.style()->setCursor(*primitiveValue);
     }
   }
 
@@ -1375,7 +1360,7 @@ class ApplyPropertyCursor {
 class ApplyPropertyTextAlign {
  public:
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
@@ -1383,18 +1368,15 @@ class ApplyPropertyTextAlign {
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
 
     if (primitiveValue->getIdent() != CSSValueWebkitMatchParent)
-      styleResolver->style()->setTextAlign(*primitiveValue);
-    else if (styleResolver->parentStyle()->textAlign() == TASTART)
-      styleResolver->style()->setTextAlign(
-          styleResolver->parentStyle()->isLeftToRightDirection() ? LEFT
-                                                                 : RIGHT);
-    else if (styleResolver->parentStyle()->textAlign() == TAEND)
-      styleResolver->style()->setTextAlign(
-          styleResolver->parentStyle()->isLeftToRightDirection() ? RIGHT
-                                                                 : LEFT);
+      state.style()->setTextAlign(*primitiveValue);
+    else if (state.parentStyle()->textAlign() == TASTART)
+      state.style()->setTextAlign(
+          state.parentStyle()->isLeftToRightDirection() ? LEFT : RIGHT);
+    else if (state.parentStyle()->textAlign() == TAEND)
+      state.style()->setTextAlign(
+          state.parentStyle()->isLeftToRightDirection() ? RIGHT : LEFT);
     else
-      styleResolver->style()->setTextAlign(
-          styleResolver->parentStyle()->textAlign());
+      state.style()->setTextAlign(state.parentStyle()->textAlign());
   }
   static PropertyHandler createHandler() {
     PropertyHandler handler = ApplyPropertyDefaultBase<
@@ -1409,7 +1391,7 @@ class ApplyPropertyTextAlign {
 class ApplyPropertyTextDecoration {
  public:
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     ETextDecoration t = RenderStyle::initialTextDecoration();
     for (CSSValueListIterator i(value); i.hasMore(); i.advance()) {
@@ -1417,7 +1399,7 @@ class ApplyPropertyTextDecoration {
       ASSERT_WITH_SECURITY_IMPLICATION(item->isPrimitiveValue());
       t |= *static_cast<CSSPrimitiveValue*>(item);
     }
-    styleResolver->style()->setTextDecoration(t);
+    state.style()->setTextDecoration(t);
   }
   static PropertyHandler createHandler() {
     PropertyHandler handler = ApplyPropertyDefaultBase<
@@ -1432,7 +1414,7 @@ class ApplyPropertyTextDecoration {
 class ApplyPropertyLineHeight {
  public:
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
@@ -1443,19 +1425,17 @@ class ApplyPropertyLineHeight {
     if (primitiveValue->getIdent() == CSSValueNormal)
       lineHeight = RenderStyle::initialLineHeight();
     else if (primitiveValue->isLength()) {
-      double multiplier = styleResolver->style()->effectiveZoom();
-      if (styleResolver->style()->textSizeAdjust()) {
-        if (Frame* frame = styleResolver->document()->frame())
+      double multiplier = state.style()->effectiveZoom();
+      if (state.style()->textSizeAdjust()) {
+        if (Frame* frame = state.document()->frame())
           multiplier *= frame->textZoomFactor();
       }
       lineHeight = primitiveValue->computeLength<Length>(
-          styleResolver->style(), styleResolver->rootElementStyle(),
-          multiplier);
+          state.style(), state.rootElementStyle(), multiplier);
     } else if (primitiveValue->isPercentage()) {
       // FIXME: percentage should not be restricted to an integer here.
       lineHeight = Length(
-          (styleResolver->style()->fontSize() * primitiveValue->getIntValue()) /
-              100,
+          (state.style()->fontSize() * primitiveValue->getIntValue()) / 100,
           Fixed);
     } else if (primitiveValue->isNumber()) {
       // FIXME: number and percentage values should produce the same type of
@@ -1465,7 +1445,7 @@ class ApplyPropertyLineHeight {
       lineHeight = primitiveValue->viewportPercentageLength();
     else
       return;
-    styleResolver->style()->setLineHeight(lineHeight);
+    state.style()->setLineHeight(lineHeight);
   }
   static PropertyHandler createHandler() {
     PropertyHandler handler = ApplyPropertyDefaultBase<
@@ -1564,12 +1544,12 @@ class ApplyPropertyPageSize {
   }
 
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver*) {}
-  static void applyInitialValue(CSSPropertyID, StyleResolver*) {}
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State&) {}
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State&) {}
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
-    styleResolver->style()->resetPageSizeType();
+    state.style()->resetPageSizeType();
     Length width;
     Length height;
     PageSizeType pageSizeType = PAGE_SIZE_AUTO;
@@ -1588,10 +1568,10 @@ class ApplyPropertyPageSize {
           // <length>{2}
           if (!second->isLength())
             return;
-          width = first->computeLength<Length>(
-              styleResolver->style(), styleResolver->rootElementStyle());
-          height = second->computeLength<Length>(
-              styleResolver->style(), styleResolver->rootElementStyle());
+          width = first->computeLength<Length>(state.style(),
+                                               state.rootElementStyle());
+          height = second->computeLength<Length>(state.style(),
+                                                 state.rootElementStyle());
         } else {
           // <page-size> <orientation>
           // The value order is guaranteed. See CSSParser::parseSizeParameter.
@@ -1611,7 +1591,7 @@ class ApplyPropertyPageSize {
           // <length>
           pageSizeType = PAGE_SIZE_RESOLVED;
           width = height = primitiveValue->computeLength<Length>(
-              styleResolver->style(), styleResolver->rootElementStyle());
+              state.style(), state.rootElementStyle());
         } else {
           switch (primitiveValue->getIdent()) {
             case 0:
@@ -1637,8 +1617,8 @@ class ApplyPropertyPageSize {
       default:
         return;
     }
-    styleResolver->style()->setPageSizeType(pageSizeType);
-    styleResolver->style()->setPageSize(LengthSize(width, height));
+    state.style()->setPageSizeType(pageSizeType);
+    state.style()->setPageSize(LengthSize(width, height));
   }
   static PropertyHandler createHandler() {
     return PropertyHandler(&applyInheritValue, &applyInitialValue, &applyValue);
@@ -1647,26 +1627,22 @@ class ApplyPropertyPageSize {
 
 class ApplyPropertyTextEmphasisStyle {
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    styleResolver->style()->setTextEmphasisFill(
-        styleResolver->parentStyle()->textEmphasisFill());
-    styleResolver->style()->setTextEmphasisMark(
-        styleResolver->parentStyle()->textEmphasisMark());
-    styleResolver->style()->setTextEmphasisCustomMark(
-        styleResolver->parentStyle()->textEmphasisCustomMark());
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    state.style()->setTextEmphasisFill(state.parentStyle()->textEmphasisFill());
+    state.style()->setTextEmphasisMark(state.parentStyle()->textEmphasisMark());
+    state.style()->setTextEmphasisCustomMark(
+        state.parentStyle()->textEmphasisCustomMark());
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    styleResolver->style()->setTextEmphasisFill(
-        RenderStyle::initialTextEmphasisFill());
-    styleResolver->style()->setTextEmphasisMark(
-        RenderStyle::initialTextEmphasisMark());
-    styleResolver->style()->setTextEmphasisCustomMark(
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    state.style()->setTextEmphasisFill(RenderStyle::initialTextEmphasisFill());
+    state.style()->setTextEmphasisMark(RenderStyle::initialTextEmphasisMark());
+    state.style()->setTextEmphasisCustomMark(
         RenderStyle::initialTextEmphasisCustomMark());
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (value->isValueList()) {
       CSSValueList* list = static_cast<CSSValueList*>(value);
@@ -1681,11 +1657,11 @@ class ApplyPropertyTextEmphasisStyle {
         CSSPrimitiveValue* value = static_cast<CSSPrimitiveValue*>(item);
         if (value->getIdent() == CSSValueFilled ||
             value->getIdent() == CSSValueOpen)
-          styleResolver->style()->setTextEmphasisFill(*value);
+          state.style()->setTextEmphasisFill(*value);
         else
-          styleResolver->style()->setTextEmphasisMark(*value);
+          state.style()->setTextEmphasisMark(*value);
       }
-      styleResolver->style()->setTextEmphasisCustomMark(nullAtom);
+      state.style()->setTextEmphasisCustomMark(nullAtom);
       return;
     }
 
@@ -1694,22 +1670,22 @@ class ApplyPropertyTextEmphasisStyle {
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
 
     if (primitiveValue->isString()) {
-      styleResolver->style()->setTextEmphasisFill(TextEmphasisFillFilled);
-      styleResolver->style()->setTextEmphasisMark(TextEmphasisMarkCustom);
-      styleResolver->style()->setTextEmphasisCustomMark(
+      state.style()->setTextEmphasisFill(TextEmphasisFillFilled);
+      state.style()->setTextEmphasisMark(TextEmphasisMarkCustom);
+      state.style()->setTextEmphasisCustomMark(
           primitiveValue->getStringValue());
       return;
     }
 
-    styleResolver->style()->setTextEmphasisCustomMark(nullAtom);
+    state.style()->setTextEmphasisCustomMark(nullAtom);
 
     if (primitiveValue->getIdent() == CSSValueFilled ||
         primitiveValue->getIdent() == CSSValueOpen) {
-      styleResolver->style()->setTextEmphasisFill(*primitiveValue);
-      styleResolver->style()->setTextEmphasisMark(TextEmphasisMarkAuto);
+      state.style()->setTextEmphasisFill(*primitiveValue);
+      state.style()->setTextEmphasisMark(TextEmphasisMarkAuto);
     } else {
-      styleResolver->style()->setTextEmphasisFill(TextEmphasisFillFilled);
-      styleResolver->style()->setTextEmphasisMark(*primitiveValue);
+      state.style()->setTextEmphasisFill(TextEmphasisFillFilled);
+      state.style()->setTextEmphasisMark(*primitiveValue);
     }
   }
 
@@ -1741,10 +1717,11 @@ class ApplyPropertyAnimation {
   }
   static void clear(Animation* animation) { (animation->*clearFunction)(); }
   static T initial() { return (*initialFunction)(); }
-  static void map(StyleResolver* styleResolver,
+  static void map(StyleResolver::State& state,
                   Animation* animation,
                   CSSValue* value) {
-    (styleResolver->styleMap()->*mapFunction)(animation, value);
+    CSSToStyleMap styleMap(state);
+    (styleMap.*mapFunction)(animation, value);
   }
   static AnimationList* accessAnimations(RenderStyle* style) {
     return (style->*animationGetterFunction)();
@@ -1753,9 +1730,9 @@ class ApplyPropertyAnimation {
     return (style->*immutableAnimationGetterFunction)();
   }
 
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    AnimationList* list = accessAnimations(styleResolver->style());
-    const AnimationList* parentList = animations(styleResolver->parentStyle());
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    AnimationList* list = accessAnimations(state.style());
+    const AnimationList* parentList = animations(state.parentStyle());
     size_t i = 0, parentSize = parentList ? parentList->size() : 0;
     for (; i < parentSize && test(parentList->animation(i)); ++i) {
       if (list->size() <= i)
@@ -1771,8 +1748,8 @@ class ApplyPropertyAnimation {
   }
 
   static void applyInitialValue(CSSPropertyID propertyID,
-                                StyleResolver* styleResolver) {
-    AnimationList* list = accessAnimations(styleResolver->style());
+                                StyleResolver::State& state) {
+    AnimationList* list = accessAnimations(state.style());
     if (list->isEmpty())
       list->append(Animation::create());
     setValue(list->animation(0), initial());
@@ -1783,9 +1760,9 @@ class ApplyPropertyAnimation {
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
-    AnimationList* list = accessAnimations(styleResolver->style());
+    AnimationList* list = accessAnimations(state.style());
     size_t childIndex = 0;
     if (value->isValueList()) {
       /* Walk each value and put it into an animation, creating new animations
@@ -1793,13 +1770,13 @@ class ApplyPropertyAnimation {
       for (CSSValueListIterator i = value; i.hasMore(); i.advance()) {
         if (childIndex <= list->size())
           list->append(Animation::create());
-        map(styleResolver, list->animation(childIndex), i.value());
+        map(state, list->animation(childIndex), i.value());
         ++childIndex;
       }
     } else {
       if (list->isEmpty())
         list->append(Animation::create());
-      map(styleResolver, list->animation(childIndex), value);
+      map(state, list->animation(childIndex), value);
       childIndex = 1;
     }
     for (; childIndex < list->size(); ++childIndex) {
@@ -1816,47 +1793,43 @@ class ApplyPropertyAnimation {
 class ApplyPropertyOutlineStyle {
  public:
   static void applyInheritValue(CSSPropertyID propertyID,
-                                StyleResolver* styleResolver) {
-    ApplyPropertyDefaultBase<OutlineIsAuto, &RenderStyle::outlineStyleIsAuto,
-                             OutlineIsAuto, &RenderStyle::setOutlineStyleIsAuto,
-                             OutlineIsAuto,
-                             &RenderStyle::initialOutlineStyleIsAuto>::
-        applyInheritValue(propertyID, styleResolver);
+                                StyleResolver::State& state) {
+    ApplyPropertyDefaultBase<
+        OutlineIsAuto, &RenderStyle::outlineStyleIsAuto, OutlineIsAuto,
+        &RenderStyle::setOutlineStyleIsAuto, OutlineIsAuto,
+        &RenderStyle::initialOutlineStyleIsAuto>::applyInheritValue(propertyID,
+                                                                    state);
     ApplyPropertyDefaultBase<
         EBorderStyle, &RenderStyle::outlineStyle, EBorderStyle,
         &RenderStyle::setOutlineStyle, EBorderStyle,
-        &RenderStyle::initialBorderStyle>::applyInheritValue(propertyID,
-                                                             styleResolver);
+        &RenderStyle::initialBorderStyle>::applyInheritValue(propertyID, state);
   }
 
   static void applyInitialValue(CSSPropertyID propertyID,
-                                StyleResolver* styleResolver) {
-    ApplyPropertyDefaultBase<OutlineIsAuto, &RenderStyle::outlineStyleIsAuto,
-                             OutlineIsAuto, &RenderStyle::setOutlineStyleIsAuto,
-                             OutlineIsAuto,
-                             &RenderStyle::initialOutlineStyleIsAuto>::
-        applyInitialValue(propertyID, styleResolver);
+                                StyleResolver::State& state) {
+    ApplyPropertyDefaultBase<
+        OutlineIsAuto, &RenderStyle::outlineStyleIsAuto, OutlineIsAuto,
+        &RenderStyle::setOutlineStyleIsAuto, OutlineIsAuto,
+        &RenderStyle::initialOutlineStyleIsAuto>::applyInitialValue(propertyID,
+                                                                    state);
     ApplyPropertyDefaultBase<
         EBorderStyle, &RenderStyle::outlineStyle, EBorderStyle,
         &RenderStyle::setOutlineStyle, EBorderStyle,
-        &RenderStyle::initialBorderStyle>::applyInitialValue(propertyID,
-                                                             styleResolver);
+        &RenderStyle::initialBorderStyle>::applyInitialValue(propertyID, state);
   }
 
   static void applyValue(CSSPropertyID propertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     ApplyPropertyDefault<
         OutlineIsAuto, &RenderStyle::outlineStyleIsAuto, OutlineIsAuto,
         &RenderStyle::setOutlineStyleIsAuto, OutlineIsAuto,
-        &RenderStyle::initialOutlineStyleIsAuto>::applyValue(propertyID,
-                                                             styleResolver,
+        &RenderStyle::initialOutlineStyleIsAuto>::applyValue(propertyID, state,
                                                              value);
     ApplyPropertyDefault<
         EBorderStyle, &RenderStyle::outlineStyle, EBorderStyle,
         &RenderStyle::setOutlineStyle, EBorderStyle,
-        &RenderStyle::initialBorderStyle>::applyValue(propertyID, styleResolver,
-                                                      value);
+        &RenderStyle::initialBorderStyle>::applyValue(propertyID, state, value);
   }
 
   static PropertyHandler createHandler() {
@@ -1867,7 +1840,7 @@ class ApplyPropertyOutlineStyle {
 class ApplyPropertyResize {
  public:
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
@@ -1879,13 +1852,13 @@ class ApplyPropertyResize {
       case 0:
         return;
       case CSSValueAuto:
-        if (Settings* settings = styleResolver->document()->settings())
+        if (Settings* settings = state.document()->settings())
           r = settings->textAreasAreResizable() ? RESIZE_BOTH : RESIZE_NONE;
         break;
       default:
         r = *primitiveValue;
     }
-    styleResolver->style()->setResize(r);
+    state.style()->setResize(r);
   }
 
   static PropertyHandler createHandler() {
@@ -1901,7 +1874,7 @@ class ApplyPropertyResize {
 class ApplyPropertyVerticalAlign {
  public:
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
@@ -1909,14 +1882,14 @@ class ApplyPropertyVerticalAlign {
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
 
     if (primitiveValue->getIdent())
-      return styleResolver->style()->setVerticalAlign(*primitiveValue);
+      return state.style()->setVerticalAlign(*primitiveValue);
 
-    styleResolver->style()->setVerticalAlignLength(
+    state.style()->setVerticalAlignLength(
         primitiveValue->convertToLength<
             FixedIntegerConversion | PercentConversion | CalculatedConversion |
-            ViewportPercentageConversion>(
-            styleResolver->style(), styleResolver->rootElementStyle(),
-            styleResolver->style()->effectiveZoom()));
+            ViewportPercentageConversion>(state.style(),
+                                          state.rootElementStyle(),
+                                          state.style()->effectiveZoom()));
   }
 
   static PropertyHandler createHandler() {
@@ -1931,39 +1904,37 @@ class ApplyPropertyVerticalAlign {
 
 class ApplyPropertyAspectRatio {
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    if (!styleResolver->parentStyle()->hasAspectRatio())
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    if (!state.parentStyle()->hasAspectRatio())
       return;
-    styleResolver->style()->setHasAspectRatio(true);
-    styleResolver->style()->setAspectRatioDenominator(
-        styleResolver->parentStyle()->aspectRatioDenominator());
-    styleResolver->style()->setAspectRatioNumerator(
-        styleResolver->parentStyle()->aspectRatioNumerator());
+    state.style()->setHasAspectRatio(true);
+    state.style()->setAspectRatioDenominator(
+        state.parentStyle()->aspectRatioDenominator());
+    state.style()->setAspectRatioNumerator(
+        state.parentStyle()->aspectRatioNumerator());
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    styleResolver->style()->setHasAspectRatio(
-        RenderStyle::initialHasAspectRatio());
-    styleResolver->style()->setAspectRatioDenominator(
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    state.style()->setHasAspectRatio(RenderStyle::initialHasAspectRatio());
+    state.style()->setAspectRatioDenominator(
         RenderStyle::initialAspectRatioDenominator());
-    styleResolver->style()->setAspectRatioNumerator(
+    state.style()->setAspectRatioNumerator(
         RenderStyle::initialAspectRatioNumerator());
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isAspectRatioValue()) {
-      styleResolver->style()->setHasAspectRatio(false);
+      state.style()->setHasAspectRatio(false);
       return;
     }
     CSSAspectRatioValue* aspectRatioValue =
         static_cast<CSSAspectRatioValue*>(value);
-    styleResolver->style()->setHasAspectRatio(true);
-    styleResolver->style()->setAspectRatioDenominator(
+    state.style()->setHasAspectRatio(true);
+    state.style()->setAspectRatioDenominator(
         aspectRatioValue->denominatorValue());
-    styleResolver->style()->setAspectRatioNumerator(
-        aspectRatioValue->numeratorValue());
+    state.style()->setAspectRatioNumerator(aspectRatioValue->numeratorValue());
   }
 
   static PropertyHandler createHandler() {
@@ -1973,52 +1944,51 @@ class ApplyPropertyAspectRatio {
 
 class ApplyPropertyZoom {
  private:
-  static void resetEffectiveZoom(StyleResolver* styleResolver) {
+  static void resetEffectiveZoom(StyleResolver::State& state) {
     // Reset the zoom in effect. This allows the setZoom method to accurately
     // compute a new zoom in effect.
-    styleResolver->setEffectiveZoom(
-        styleResolver->parentStyle()
-            ? styleResolver->parentStyle()->effectiveZoom()
-            : RenderStyle::initialZoom());
+    state.setEffectiveZoom(state.parentStyle()
+                               ? state.parentStyle()->effectiveZoom()
+                               : RenderStyle::initialZoom());
   }
 
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    resetEffectiveZoom(styleResolver);
-    styleResolver->setZoom(styleResolver->parentStyle()->zoom());
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    resetEffectiveZoom(state);
+    state.setZoom(state.parentStyle()->zoom());
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    resetEffectiveZoom(styleResolver);
-    styleResolver->setZoom(RenderStyle::initialZoom());
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    resetEffectiveZoom(state);
+    state.setZoom(RenderStyle::initialZoom());
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     ASSERT_WITH_SECURITY_IMPLICATION(value->isPrimitiveValue());
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
 
     if (primitiveValue->getIdent() == CSSValueNormal) {
-      resetEffectiveZoom(styleResolver);
-      styleResolver->setZoom(RenderStyle::initialZoom());
+      resetEffectiveZoom(state);
+      state.setZoom(RenderStyle::initialZoom());
     } else if (primitiveValue->getIdent() == CSSValueReset) {
-      styleResolver->setEffectiveZoom(RenderStyle::initialZoom());
-      styleResolver->setZoom(RenderStyle::initialZoom());
+      state.setEffectiveZoom(RenderStyle::initialZoom());
+      state.setZoom(RenderStyle::initialZoom());
     } else if (primitiveValue->getIdent() == CSSValueDocument) {
-      float docZoom = styleResolver->rootElementStyle()
-                          ? styleResolver->rootElementStyle()->zoom()
+      float docZoom = state.rootElementStyle()
+                          ? state.rootElementStyle()->zoom()
                           : RenderStyle::initialZoom();
-      styleResolver->setEffectiveZoom(docZoom);
-      styleResolver->setZoom(docZoom);
+      state.setEffectiveZoom(docZoom);
+      state.setZoom(docZoom);
     } else if (primitiveValue->isPercentage()) {
-      resetEffectiveZoom(styleResolver);
+      resetEffectiveZoom(state);
       if (float percent = primitiveValue->getFloatValue())
-        styleResolver->setZoom(percent / 100.0f);
+        state.setZoom(percent / 100.0f);
     } else if (primitiveValue->isNumber()) {
-      resetEffectiveZoom(styleResolver);
+      resetEffectiveZoom(state);
       if (float number = primitiveValue->getFloatValue())
-        styleResolver->setZoom(number);
+        state.setZoom(number);
     }
   }
 
@@ -2029,44 +1999,44 @@ class ApplyPropertyZoom {
 
 class ApplyPropertyDisplay {
  private:
-  static inline bool isValidDisplayValue(StyleResolver* styleResolver,
+  static inline bool isValidDisplayValue(StyleResolver::State& state,
                                          EDisplay displayPropertyValue) {
 #if ENABLE(SVG)
-    if (styleResolver->element() && styleResolver->element()->isSVGElement() &&
-        styleResolver->style()->styleType() == NOPSEUDO)
+    if (state.element() && state.element()->isSVGElement() &&
+        state.style()->styleType() == NOPSEUDO)
       return (displayPropertyValue == INLINE || displayPropertyValue == BLOCK ||
               displayPropertyValue == NONE);
 #else
-    UNUSED_PARAM(styleResolver);
+    UNUSED_PARAM(state);
     UNUSED_PARAM(displayPropertyValue);
 #endif
     return true;
   }
 
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
-    EDisplay display = styleResolver->parentStyle()->display();
-    if (!isValidDisplayValue(styleResolver, display))
+  static void applyInheritValue(CSSPropertyID, StyleResolver::State& state) {
+    EDisplay display = state.parentStyle()->display();
+    if (!isValidDisplayValue(state, display))
       return;
-    styleResolver->style()->setDisplay(display);
+    state.style()->setDisplay(display);
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
-    styleResolver->style()->setDisplay(RenderStyle::initialDisplay());
+  static void applyInitialValue(CSSPropertyID, StyleResolver::State& state) {
+    state.style()->setDisplay(RenderStyle::initialDisplay());
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
     EDisplay display = *static_cast<CSSPrimitiveValue*>(value);
 
-    if (!isValidDisplayValue(styleResolver, display))
+    if (!isValidDisplayValue(state, display))
       return;
 
-    styleResolver->style()->setDisplay(display);
+    state.style()->setDisplay(display);
   }
 
   static PropertyHandler createHandler() {
@@ -2084,27 +2054,26 @@ class ApplyPropertyClipPath {
     (style->*setterFunction)(value);
   }
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (value->isPrimitiveValue()) {
       CSSPrimitiveValue* primitiveValue =
           static_cast<CSSPrimitiveValue*>(value);
       if (primitiveValue->getIdent() == CSSValueNone)
-        setValue(styleResolver->style(), 0);
+        setValue(state.style(), 0);
       else if (primitiveValue->isShape()) {
-        setValue(styleResolver->style(),
+        setValue(state.style(),
                  ShapeClipPathOperation::create(basicShapeForValue(
-                     styleResolver, primitiveValue->getShapeValue())));
+                     state, primitiveValue->getShapeValue())));
       }
 #if ENABLE(SVG)
       else if (primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_URI) {
         String cssURLValue = primitiveValue->getStringValue();
-        KURL url = styleResolver->document()->completeURL(cssURLValue);
+        KURL url = state.document()->completeURL(cssURLValue);
         // FIXME: It doesn't work with forward or external SVG references (see
         // https://bugs.webkit.org/show_bug.cgi?id=90405)
-        setValue(styleResolver->style(),
-                 ReferenceClipPathOperation::create(cssURLValue,
-                                                    url.fragmentIdentifier()));
+        setValue(state.style(), ReferenceClipPathOperation::create(
+                                    cssURLValue, url.fragmentIdentifier()));
       }
 #endif
     }
@@ -2129,23 +2098,22 @@ class ApplyPropertyExclusionShape {
     (style->*setterFunction)(value);
   }
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (value->isPrimitiveValue()) {
       CSSPrimitiveValue* primitiveValue =
           static_cast<CSSPrimitiveValue*>(value);
       if (primitiveValue->getIdent() == CSSValueAuto)
-        setValue(styleResolver->style(), 0);
+        setValue(state.style(), 0);
       // FIXME Bug 102571: Layout for the value 'outside-shape' is not yet
       // implemented
       else if (primitiveValue->getIdent() == CSSValueOutsideShape)
-        setValue(styleResolver->style(),
-                 ExclusionShapeValue::createOutsideValue());
+        setValue(state.style(), ExclusionShapeValue::createOutsideValue());
       else if (primitiveValue->isShape()) {
         RefPtr<ExclusionShapeValue> shape =
-            ExclusionShapeValue::createShapeValue(basicShapeForValue(
-                styleResolver, primitiveValue->getShapeValue()));
-        setValue(styleResolver->style(), shape.release());
+            ExclusionShapeValue::createShapeValue(
+                basicShapeForValue(state, primitiveValue->getShapeValue()));
+        setValue(state.style(), shape.release());
       }
     }
   }
@@ -2163,45 +2131,47 @@ class ApplyPropertyExclusionShape {
 class ApplyPropertyImageResolution {
  public:
   static void applyInheritValue(CSSPropertyID propertyID,
-                                StyleResolver* styleResolver) {
+                                StyleResolver::State& state) {
     ApplyPropertyDefaultBase<
         ImageResolutionSource, &RenderStyle::imageResolutionSource,
         ImageResolutionSource, &RenderStyle::setImageResolutionSource,
         ImageResolutionSource, &RenderStyle::initialImageResolutionSource>::
-        applyInheritValue(propertyID, styleResolver);
+        applyInheritValue(propertyID, state);
     ApplyPropertyDefaultBase<
         ImageResolutionSnap, &RenderStyle::imageResolutionSnap,
         ImageResolutionSnap, &RenderStyle::setImageResolutionSnap,
-        ImageResolutionSnap, &RenderStyle::initialImageResolutionSnap>::
-        applyInheritValue(propertyID, styleResolver);
+        ImageResolutionSnap,
+        &RenderStyle::initialImageResolutionSnap>::applyInheritValue(propertyID,
+                                                                     state);
     ApplyPropertyDefaultBase<
         float, &RenderStyle::imageResolution, float,
         &RenderStyle::setImageResolution, float,
         &RenderStyle::initialImageResolution>::applyInheritValue(propertyID,
-                                                                 styleResolver);
+                                                                 state);
   }
 
   static void applyInitialValue(CSSPropertyID propertyID,
-                                StyleResolver* styleResolver) {
+                                StyleResolver::State& state) {
     ApplyPropertyDefaultBase<
         ImageResolutionSource, &RenderStyle::imageResolutionSource,
         ImageResolutionSource, &RenderStyle::setImageResolutionSource,
         ImageResolutionSource, &RenderStyle::initialImageResolutionSource>::
-        applyInitialValue(propertyID, styleResolver);
+        applyInitialValue(propertyID, state);
     ApplyPropertyDefaultBase<
         ImageResolutionSnap, &RenderStyle::imageResolutionSnap,
         ImageResolutionSnap, &RenderStyle::setImageResolutionSnap,
-        ImageResolutionSnap, &RenderStyle::initialImageResolutionSnap>::
-        applyInitialValue(propertyID, styleResolver);
+        ImageResolutionSnap,
+        &RenderStyle::initialImageResolutionSnap>::applyInitialValue(propertyID,
+                                                                     state);
     ApplyPropertyDefaultBase<
         float, &RenderStyle::imageResolution, float,
         &RenderStyle::setImageResolution, float,
         &RenderStyle::initialImageResolution>::applyInitialValue(propertyID,
-                                                                 styleResolver);
+                                                                 state);
   }
 
   static void applyValue(CSSPropertyID,
-                         StyleResolver* styleResolver,
+                         StyleResolver::State& state,
                          CSSValue* value) {
     if (!value->isValueList())
       return;
@@ -2222,9 +2192,9 @@ class ApplyPropertyImageResolution {
         resolution =
             primitiveValue->getDoubleValue(CSSPrimitiveValue::CSS_DPPX);
     }
-    styleResolver->style()->setImageResolutionSource(source);
-    styleResolver->style()->setImageResolutionSnap(snap);
-    styleResolver->style()->setImageResolution(resolution);
+    state.style()->setImageResolutionSource(source);
+    state.style()->setImageResolutionSnap(snap);
+    state.style()->setImageResolution(resolution);
   }
 
   static PropertyHandler createHandler() {

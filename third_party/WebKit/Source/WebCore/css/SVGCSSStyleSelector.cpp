@@ -99,13 +99,14 @@ static Color colorFromSVGColorCSSValue(SVGColor* svgColor,
   return color;
 }
 
-void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
+void StyleResolver::applySVGProperty(const State& state,
+                                     CSSPropertyID id,
+                                     CSSValue* value) {
   ASSERT(value);
   CSSPrimitiveValue* primitiveValue = 0;
   if (value->isPrimitiveValue())
     primitiveValue = static_cast<CSSPrimitiveValue*>(value);
 
-  const State& state = m_state;
   SVGRenderStyle* svgstyle = state.style()->accessSVGStyle();
 
   bool isInherit = state.parentNode() && value->isInheritedValue();
@@ -218,16 +219,16 @@ void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
         const SVGRenderStyle* svgParentStyle = state.parentStyle()->svgStyle();
         svgstyle->setFillPaint(
             svgParentStyle->fillPaintType(), svgParentStyle->fillPaintColor(),
-            svgParentStyle->fillPaintUri(), applyPropertyToRegularStyle(),
-            applyPropertyToVisitedLinkStyle());
+            svgParentStyle->fillPaintUri(), state.applyPropertyToRegularStyle(),
+            state.applyPropertyToVisitedLinkStyle());
         return;
       }
       if (isInitial) {
         svgstyle->setFillPaint(SVGRenderStyle::initialFillPaintType(),
                                SVGRenderStyle::initialFillPaintColor(),
                                SVGRenderStyle::initialFillPaintUri(),
-                               applyPropertyToRegularStyle(),
-                               applyPropertyToVisitedLinkStyle());
+                               state.applyPropertyToRegularStyle(),
+                               state.applyPropertyToVisitedLinkStyle());
         return;
       }
       if (value->isSVGPaint()) {
@@ -235,8 +236,8 @@ void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
         svgstyle->setFillPaint(
             svgPaint->paintType(),
             colorFromSVGColorCSSValue(svgPaint, state.style()->color()),
-            svgPaint->uri(), applyPropertyToRegularStyle(),
-            applyPropertyToVisitedLinkStyle());
+            svgPaint->uri(), state.applyPropertyToRegularStyle(),
+            state.applyPropertyToVisitedLinkStyle());
       }
       break;
     }
@@ -246,16 +247,16 @@ void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
         svgstyle->setStrokePaint(svgParentStyle->strokePaintType(),
                                  svgParentStyle->strokePaintColor(),
                                  svgParentStyle->strokePaintUri(),
-                                 applyPropertyToRegularStyle(),
-                                 applyPropertyToVisitedLinkStyle());
+                                 state.applyPropertyToRegularStyle(),
+                                 state.applyPropertyToVisitedLinkStyle());
         return;
       }
       if (isInitial) {
         svgstyle->setStrokePaint(SVGRenderStyle::initialStrokePaintType(),
                                  SVGRenderStyle::initialStrokePaintColor(),
                                  SVGRenderStyle::initialStrokePaintUri(),
-                                 applyPropertyToRegularStyle(),
-                                 applyPropertyToVisitedLinkStyle());
+                                 state.applyPropertyToRegularStyle(),
+                                 state.applyPropertyToVisitedLinkStyle());
         return;
       }
       if (value->isSVGPaint()) {
@@ -263,8 +264,8 @@ void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
         svgstyle->setStrokePaint(
             svgPaint->paintType(),
             colorFromSVGColorCSSValue(svgPaint, state.style()->color()),
-            svgPaint->uri(), applyPropertyToRegularStyle(),
-            applyPropertyToVisitedLinkStyle());
+            svgPaint->uri(), state.applyPropertyToRegularStyle(),
+            state.applyPropertyToVisitedLinkStyle());
       }
       break;
     }
@@ -584,7 +585,8 @@ void StyleResolver::applySVGProperty(CSSPropertyID id, CSSValue* value) {
                      : 0;
       Color color;
       if (item->color)
-        color = colorFromPrimitiveValue(item->color.get());
+        color =
+            StyleResolver::colorFromPrimitiveValue(state, item->color.get());
 
       // -webkit-svg-shadow does should not have a spread or style
       ASSERT(!item->spread);
