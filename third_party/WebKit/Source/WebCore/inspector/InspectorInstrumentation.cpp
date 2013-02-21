@@ -1172,6 +1172,9 @@ void InspectorInstrumentation::didCommitLoadImpl(
             instrumentingAgents->inspectorDatabaseAgent())
       databaseAgent->clearResources();
 #endif
+    if (InspectorDOMStorageAgent* domStorageAgent =
+            instrumentingAgents->inspectorDOMStorageAgent())
+      domStorageAgent->clearResources();
     if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
       domAgent->setDocument(mainFrame->document());
 #if USE(ACCELERATED_COMPOSITING)
@@ -1442,6 +1445,19 @@ void InspectorInstrumentation::didOpenDatabaseImpl(
     dbAgent->didOpenDatabase(database, domain, name, version);
 }
 #endif
+
+void InspectorInstrumentation::didUseDOMStorageImpl(
+    InstrumentingAgents* instrumentingAgents,
+    StorageArea* storageArea,
+    bool isLocalStorage,
+    Frame* frame) {
+  InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent();
+  if (!inspectorAgent || !inspectorAgent->developerExtrasEnabled())
+    return;
+  if (InspectorDOMStorageAgent* domStorageAgent =
+          instrumentingAgents->inspectorDOMStorageAgent())
+    domStorageAgent->didUseDOMStorage(storageArea, isLocalStorage, frame);
+}
 
 void InspectorInstrumentation::didDispatchDOMStorageEventImpl(
     InstrumentingAgents* instrumentingAgents,

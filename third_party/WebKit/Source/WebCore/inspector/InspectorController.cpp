@@ -130,7 +130,7 @@ InspectorController::InspectorController(Page* page,
                                                    pageAgent, m_state.get()));
 #endif
   OwnPtr<InspectorDOMStorageAgent> domStorageAgentPtr(
-      InspectorDOMStorageAgent::create(m_instrumentingAgents.get(), m_pageAgent,
+      InspectorDOMStorageAgent::create(m_instrumentingAgents.get(),
                                        m_state.get()));
   InspectorDOMStorageAgent* domStorageAgent = domStorageAgentPtr.get();
   m_agents.append(domStorageAgentPtr.release());
