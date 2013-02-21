@@ -307,7 +307,7 @@ class MajorGCWrapperVisitor : public v8::PersistentHandleVisitor {
       HashSet<Node*> observedNodes = observer->getObservedNodes();
       for (HashSet<Node*>::iterator it = observedNodes.begin();
            it != observedNodes.end(); ++it)
-        m_grouper.addNodeToGroup(
+        m_grouper.addObjectToGroup(
             V8GCController::opaqueRootForGC(*it, m_isolate), wrapper);
     } else {
       ActiveDOMObject* activeDOMObject = type->toActiveDOMObject(wrapper);
