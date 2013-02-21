@@ -96,6 +96,8 @@ class InspectorClientImpl : public WebCore::InspectorClient,
 
   virtual bool handleJavaScriptDialog(bool accept);
 
+  virtual bool canSetFileInputFiles();
+
  private:
   WebDevToolsAgentImpl* devToolsAgent();
 

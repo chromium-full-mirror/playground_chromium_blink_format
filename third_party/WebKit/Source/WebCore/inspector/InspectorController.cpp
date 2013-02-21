@@ -104,7 +104,7 @@ InspectorController::InspectorController(Page* page,
 
   OwnPtr<InspectorDOMAgent> domAgentPtr(InspectorDOMAgent::create(
       m_instrumentingAgents.get(), pageAgent, m_state.get(),
-      m_injectedScriptManager.get(), m_overlay.get()));
+      m_injectedScriptManager.get(), m_overlay.get(), inspectorClient));
   m_domAgent = domAgentPtr.get();
   m_agents.append(domAgentPtr.release());
 

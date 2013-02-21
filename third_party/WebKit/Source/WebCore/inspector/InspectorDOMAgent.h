@@ -57,6 +57,7 @@ class DOMEditor;
 class Document;
 class Element;
 class Event;
+class InspectorClient;
 class InspectorFrontend;
 class InspectorHistory;
 class InspectorOverlay;
@@ -107,10 +108,11 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
       InspectorPageAgent* pageAgent,
       InspectorCompositeState* inspectorState,
       InjectedScriptManager* injectedScriptManager,
-      InspectorOverlay* overlay) {
+      InspectorOverlay* overlay,
+      InspectorClient* client) {
     return adoptPtr(new InspectorDOMAgent(instrumentingAgents, pageAgent,
                                           inspectorState, injectedScriptManager,
-                                          overlay));
+                                          overlay, client));
   }
 
   static String toErrorString(const ExceptionCode&);
@@ -208,6 +210,9 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   virtual void redo(ErrorString*);
   virtual void markUndoableState(ErrorString*);
   virtual void focus(ErrorString*, int nodeId);
+  virtual void setFileInputFiles(ErrorString*,
+                                 int nodeId,
+                                 const RefPtr<InspectorArray>& files);
 
   void getEventListeners(Node*,
                          Vector<EventListenerInfo>& listenersArray,
@@ -277,7 +282,8 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
                     InspectorPageAgent*,
                     InspectorCompositeState*,
                     InjectedScriptManager*,
-                    InspectorOverlay*);
+                    InspectorOverlay*,
+                    InspectorClient*);
 
   void setSearchingForNode(ErrorString*,
                            bool enabled,
@@ -326,6 +332,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   InspectorPageAgent* m_pageAgent;
   InjectedScriptManager* m_injectedScriptManager;
   InspectorOverlay* m_overlay;
+  InspectorClient* m_client;
   InspectorFrontend::DOM* m_frontend;
   DOMListener* m_domListener;
   NodeToIdMap m_documentNodeToIdMap;

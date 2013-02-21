@@ -96,6 +96,8 @@ class InspectorClient : public InspectorStateClient {
 
   virtual bool handleJavaScriptDialog(bool) { return false; }
 
+  virtual bool canSetFileInputFiles() { return false; }
+
   static bool doDispatchMessageOnFrontendPage(Page* frontendPage,
                                               const String& message);
 };
