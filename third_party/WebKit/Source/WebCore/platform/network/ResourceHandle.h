@@ -235,6 +235,15 @@ class ResourceHandle : public RefCounted<ResourceHandle>
   static void registerBuiltinConstructor(const AtomicString& protocol,
                                          BuiltinConstructor);
 
+  typedef void (*BuiltinSynchronousLoader)(NetworkingContext*,
+                                           const ResourceRequest&,
+                                           StoredCredentials,
+                                           ResourceError&,
+                                           ResourceResponse&,
+                                           Vector<char>& data);
+  static void registerBuiltinSynchronousLoader(const AtomicString& protocol,
+                                               BuiltinSynchronousLoader);
+
  protected:
   ResourceHandle(NetworkingContext*,
                  const ResourceRequest&,
