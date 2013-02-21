@@ -30,7 +30,7 @@
 
 #if ENABLE(SQL_DATABASE)
 
-#include "DatabaseBackendAsync.h"
+#include "DatabaseBackend.h"
 #include "DatabaseBasicTypes.h"
 #include "DatabaseError.h"
 #include "SQLTransactionBackend.h"
@@ -80,7 +80,7 @@ class DatabaseTask {
 
   void performTask();
 
-  DatabaseBackendAsync* database() const { return m_database; }
+  DatabaseBackend* database() const { return m_database; }
 #ifndef NDEBUG
   bool hasSynchronizer() const { return m_synchronizer; }
   bool hasCheckedForTermination() const {
@@ -89,12 +89,12 @@ class DatabaseTask {
 #endif
 
  protected:
-  DatabaseTask(DatabaseBackendAsync*, DatabaseTaskSynchronizer*);
+  DatabaseTask(DatabaseBackend*, DatabaseTaskSynchronizer*);
 
  private:
   virtual void doPerformTask() = 0;
 
-  DatabaseBackendAsync* m_database;
+  DatabaseBackend* m_database;
   DatabaseTaskSynchronizer* m_synchronizer;
 
 #if !LOG_DISABLED
@@ -103,10 +103,10 @@ class DatabaseTask {
 #endif
 };
 
-class DatabaseBackendAsync::DatabaseOpenTask : public DatabaseTask {
+class DatabaseBackend::DatabaseOpenTask : public DatabaseTask {
  public:
   static PassOwnPtr<DatabaseOpenTask> create(
-      DatabaseBackendAsync* db,
+      DatabaseBackend* db,
       bool setVersionInNewDatabase,
       DatabaseTaskSynchronizer* synchronizer,
       DatabaseError& error,
@@ -118,7 +118,7 @@ class DatabaseBackendAsync::DatabaseOpenTask : public DatabaseTask {
   }
 
  private:
-  DatabaseOpenTask(DatabaseBackendAsync*,
+  DatabaseOpenTask(DatabaseBackend*,
                    bool setVersionInNewDatabase,
                    DatabaseTaskSynchronizer*,
                    DatabaseError&,
@@ -136,16 +136,16 @@ class DatabaseBackendAsync::DatabaseOpenTask : public DatabaseTask {
   bool& m_success;
 };
 
-class DatabaseBackendAsync::DatabaseCloseTask : public DatabaseTask {
+class DatabaseBackend::DatabaseCloseTask : public DatabaseTask {
  public:
   static PassOwnPtr<DatabaseCloseTask> create(
-      DatabaseBackendAsync* db,
+      DatabaseBackend* db,
       DatabaseTaskSynchronizer* synchronizer) {
     return adoptPtr(new DatabaseCloseTask(db, synchronizer));
   }
 
  private:
-  DatabaseCloseTask(DatabaseBackendAsync*, DatabaseTaskSynchronizer*);
+  DatabaseCloseTask(DatabaseBackend*, DatabaseTaskSynchronizer*);
 
   virtual void doPerformTask();
 #if !LOG_DISABLED
@@ -153,7 +153,7 @@ class DatabaseBackendAsync::DatabaseCloseTask : public DatabaseTask {
 #endif
 };
 
-class DatabaseBackendAsync::DatabaseTransactionTask : public DatabaseTask {
+class DatabaseBackend::DatabaseTransactionTask : public DatabaseTask {
  public:
   virtual ~DatabaseTransactionTask();
 
@@ -177,17 +177,17 @@ class DatabaseBackendAsync::DatabaseTransactionTask : public DatabaseTask {
   bool m_didPerformTask;
 };
 
-class DatabaseBackendAsync::DatabaseTableNamesTask : public DatabaseTask {
+class DatabaseBackend::DatabaseTableNamesTask : public DatabaseTask {
  public:
   static PassOwnPtr<DatabaseTableNamesTask> create(
-      DatabaseBackendAsync* db,
+      DatabaseBackend* db,
       DatabaseTaskSynchronizer* synchronizer,
       Vector<String>& names) {
     return adoptPtr(new DatabaseTableNamesTask(db, synchronizer, names));
   }
 
  private:
-  DatabaseTableNamesTask(DatabaseBackendAsync*,
+  DatabaseTableNamesTask(DatabaseBackend*,
                          DatabaseTaskSynchronizer*,
                          Vector<String>& names);
 

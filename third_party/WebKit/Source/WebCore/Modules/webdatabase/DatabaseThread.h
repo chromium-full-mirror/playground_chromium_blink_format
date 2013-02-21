@@ -42,7 +42,7 @@
 
 namespace WebCore {
 
-class DatabaseBackendAsync;
+class DatabaseBackend;
 class DatabaseTask;
 class DatabaseTaskSynchronizer;
 class Document;
@@ -71,10 +71,10 @@ class DatabaseThread : public ThreadSafeRefCounted<DatabaseThread> {
                                                          // deadlocks when
                                                          // waiting for
                                                          // completion.
-  void unscheduleDatabaseTasks(DatabaseBackendAsync*);
+  void unscheduleDatabaseTasks(DatabaseBackend*);
 
-  void recordDatabaseOpen(DatabaseBackendAsync*);
-  void recordDatabaseClosed(DatabaseBackendAsync*);
+  void recordDatabaseOpen(DatabaseBackend*);
+  void recordDatabaseClosed(DatabaseBackend*);
   ThreadIdentifier getThreadID() { return m_threadID; }
 
   SQLTransactionClient* transactionClient() {
@@ -98,7 +98,7 @@ class DatabaseThread : public ThreadSafeRefCounted<DatabaseThread> {
 
   // This set keeps track of the open databases that have been used on this
   // thread.
-  typedef HashSet<RefPtr<DatabaseBackendAsync>> DatabaseSet;
+  typedef HashSet<RefPtr<DatabaseBackend>> DatabaseSet;
   DatabaseSet m_openDatabaseSet;
 
   OwnPtr<SQLTransactionClient> m_transactionClient;
