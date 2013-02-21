@@ -34,6 +34,9 @@ class FEMerge : public FilterEffect {
   static PassRefPtr<FEMerge> create(Filter*);
 
   virtual void platformApplySoftware();
+#if ENABLE(OPENCL)
+  virtual bool platformApplyOpenCL();
+#endif
   virtual void dump();
 
   virtual TextStream& externalRepresentation(TextStream&, int indention) const;
