@@ -53,9 +53,9 @@ void SVGImageForContainer::drawPattern(GraphicsContext* context,
                                        CompositeOperator compositeOp,
                                        const FloatRect& dstRect,
                                        BlendMode) {
-  m_image->drawPatternForContainer(context, m_containerSize, m_pageScale,
-                                   m_zoom, srcRect, patternTransform, phase,
-                                   colorSpace, compositeOp, dstRect);
+  m_image->drawPatternForContainer(context, m_containerSize, m_zoom, srcRect,
+                                   patternTransform, phase, colorSpace,
+                                   compositeOp, dstRect);
 }
 
 }  // namespace WebCore

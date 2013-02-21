@@ -118,8 +118,6 @@ class CachedImage : public CachedResource, public ImageObserver {
   virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
  private:
-  Image* lookupOrCreateImageForRenderer(const RenderObject*);
-
   void clear();
 
   void createImage();

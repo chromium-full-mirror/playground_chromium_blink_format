@@ -105,7 +105,6 @@ class SVGImage : public Image {
   void drawPatternForContainer(GraphicsContext*,
                                const FloatSize,
                                float,
-                               float,
                                const FloatRect&,
                                const AffineTransform&,
                                const FloatPoint&,
