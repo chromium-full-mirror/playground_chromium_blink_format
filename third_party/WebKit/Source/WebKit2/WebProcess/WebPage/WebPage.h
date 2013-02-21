@@ -925,7 +925,7 @@ class WebPage : public APIObject,
                                      uint32_t count);
 #endif
 
-  void viewExposedRectChanged(const WebCore::IntRect& exposedRect);
+  void viewExposedRectChanged(const WebCore::FloatRect& exposedRect);
   void setMainFrameIsScrollable(bool);
 
   void unapplyEditCommand(uint64_t commandID);

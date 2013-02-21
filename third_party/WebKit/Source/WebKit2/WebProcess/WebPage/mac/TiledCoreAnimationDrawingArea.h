@@ -30,6 +30,7 @@
 
 #include "DrawingArea.h"
 #include "LayerTreeContext.h"
+#include <WebCore/FloatRect.h>
 #include <WebCore/GraphicsLayerClient.h>
 #include <WebCore/LayerFlushScheduler.h>
 #include <WebCore/LayerFlushSchedulerClient.h>
@@ -77,7 +78,7 @@ class TiledCoreAnimationDrawingArea : public DrawingArea,
   virtual void updatePreferences(const WebPreferencesStore&) OVERRIDE;
   virtual void mainFrameContentSizeChanged(const WebCore::IntSize&) OVERRIDE;
 
-  virtual void setExposedRect(const WebCore::IntRect&) OVERRIDE;
+  virtual void setExposedRect(const WebCore::FloatRect&) OVERRIDE;
   virtual void mainFrameScrollabilityChanged(bool) OVERRIDE;
 
   virtual void dispatchAfterEnsuringUpdatedScrollPosition(
@@ -131,7 +132,7 @@ class TiledCoreAnimationDrawingArea : public DrawingArea,
   bool m_isPaintingSuspended;
   bool m_hasRootCompositingLayer;
 
-  WebCore::IntRect m_exposedRect;
+  WebCore::FloatRect m_exposedRect;
 
   WebCore::IntSize m_lastSentIntrinsicContentSize;
   bool m_inUpdateGeometry;

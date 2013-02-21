@@ -1761,7 +1761,7 @@ void GraphicsLayerCA::updateVisibleRect(const FloatRect& oldVisibleRect) {
     tileArea = adjustTiledLayerVisibleRect(tiledBacking(), oldVisibleRect,
                                            m_sizeAtLastVisibleRectUpdate);
 
-  tiledBacking()->setVisibleRect(enclosingIntRect(tileArea));
+  tiledBacking()->setVisibleRect(tileArea);
 
   m_sizeAtLastVisibleRectUpdate = m_size;
 }

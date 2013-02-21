@@ -3157,7 +3157,7 @@ void WebPage::windowAndViewFramesChanged(
 }
 #endif
 
-void WebPage::viewExposedRectChanged(const IntRect& exposedRect) {
+void WebPage::viewExposedRectChanged(const FloatRect& exposedRect) {
   m_drawingArea->setExposedRect(exposedRect);
 }
 
